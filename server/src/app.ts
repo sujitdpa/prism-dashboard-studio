@@ -101,6 +101,12 @@ export function createApp(options?: { serveStatic?: boolean }): express.Express 
       });
       return;
     }
+    if (/timed out|timeout|abort/i.test(msg)) {
+      res.status(504).json({
+        error: msg.slice(0, 260),
+      });
+      return;
+    }
 
     const sanitized = msg.replace(/AIza[0-9A-Za-z\-_]{20,}/g, '[REDACTED]').slice(0, 260);
     res.status(500).json({

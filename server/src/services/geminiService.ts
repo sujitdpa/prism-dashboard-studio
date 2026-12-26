@@ -2,8 +2,6 @@ import { GoogleGenAI } from '@google/genai';
 import { zodToJsonSchema } from 'zod-to-json-schema';
 import {
   DashboardPlanSchema,
-  DashboardSpecSchema,
-  RefineResponseSchema,
   type DashboardBrief,
   type DashboardPlan,
   type DashboardSpec,
@@ -15,8 +13,10 @@ import {
   buildGenerateUserPrompt,
   buildPlanUserPrompt,
   buildRefineUserPrompt,
+  DASHBOARD_SPEC_CONTRACT,
   GENERATE_SYSTEM_INSTRUCTION,
   PLAN_SYSTEM_INSTRUCTION,
+  REFINE_CONTRACT,
   REFINE_SYSTEM_INSTRUCTION,
 } from './prompts.js';
 import {
@@ -52,10 +52,6 @@ const UNSUPPORTED_SCHEMA_KEYS = new Set([
   'maxItems',
 ]);
 
-/**
- * Unwraps zod-to-json-schema's `{ $ref, definitions, $schema }` wrapper and removes
- * keywords unsupported or overly restrictive in Gemini Interactions API JSON schemas.
- */
 function buildCleanJsonSchema(
   zodSchema: Parameters<typeof zodToJsonSchema>[0]
 ): Record<string, unknown> {
@@ -97,37 +93,50 @@ function isSchemaTooComplexError(err: unknown): boolean {
   return /\b400\b|INVALID_ARGUMENT|schema/i.test(msg) && !/legacy Interactions API/i.test(msg);
 }
 
+// Keep total serverless runtime safely inside Vercel's 60s maxDuration.
+const TOTAL_BUDGET_MS = 50_000;
+const REPAIR_CUTOFF_MS = 22_000;
+
 async function callInteractionsJson(params: {
   ai: GoogleGenAI;
   model: string;
   systemInstruction: string;
   input: string;
-  jsonSchema: Record<string, unknown>;
-  enforceSchema: boolean;
+  jsonSchema?: Record<string, unknown>;
+  thinkingLevel: 'minimal' | 'low';
+  maxOutputTokens: number;
+  timeoutMs: number;
 }): Promise<string> {
-  // Modern @google/genai >= 2.0/3.x Interactions API:
-  // mime_type and schema live inside response_format (no legacy response_mime_type, no sampling params).
   const createWithMode = async (withSchema: boolean) => {
-    const promptInput = withSchema
-      ? params.input
-      : `${params.input}\n\nReturn ONLY a single valid JSON object strictly matching this JSON Schema:\n${JSON.stringify(params.jsonSchema)}`;
-
-    const interaction = await params.ai.interactions.create({
-      model: params.model,
-      input: promptInput,
-      system_instruction: params.systemInstruction,
-      response_format: {
-        type: 'text',
-        mime_type: 'application/json',
-        ...(withSchema ? { schema: params.jsonSchema } : {}),
-      },
-    });
-    return extractTextFromInteraction(
-      interaction as { output_text?: string; outputs?: Array<{ type?: string; text?: string }> }
-    );
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), Math.max(5_000, params.timeoutMs));
+    try {
+      const interaction = await params.ai.interactions.create(
+        {
+          model: params.model,
+          input: params.input,
+          system_instruction: params.systemInstruction,
+          generation_config: {
+            thinking_level: params.thinkingLevel,
+            max_output_tokens: params.maxOutputTokens,
+          },
+          response_format: {
+            type: 'text',
+            mime_type: 'application/json',
+            ...(withSchema && params.jsonSchema ? { schema: params.jsonSchema } : {}),
+          },
+        },
+        { signal: controller.signal }
+      );
+      return extractTextFromInteraction(
+        interaction as { output_text?: string; outputs?: Array<{ type?: string; text?: string }> }
+      );
+    } finally {
+      clearTimeout(timer);
+    }
   };
 
-  if (!params.enforceSchema) {
+  if (!params.jsonSchema) {
     return createWithMode(false);
   }
 
@@ -135,7 +144,6 @@ async function callInteractionsJson(params: {
     return await createWithMode(true);
   } catch (err) {
     if (isSchemaTooComplexError(err)) {
-      console.warn(`[gemini] Enforced schema rejected for ${params.model}; retrying with JSON mode + prompt schema`);
       return createWithMode(false);
     }
     throw err;
@@ -147,11 +155,13 @@ async function runStructuredInteraction<T>(params: {
   fallbackModel?: string;
   systemInstruction: string;
   input: string;
-  jsonSchema: Record<string, unknown>;
-  enforceSchema: boolean;
+  jsonSchema?: Record<string, unknown>;
+  thinkingLevel: 'minimal' | 'low';
+  maxOutputTokens: number;
   validate: (raw: string) => { ok: true; data: T } | { ok: false; error: string };
 }): Promise<{ data: T; usedModel: string }> {
   const ai = getClient();
+  const startedAt = Date.now();
   const candidates = Array.from(
     new Set(
       [params.model, params.fallbackModel, 'gemini-3.6-flash', 'gemini-3.5-flash-lite'].filter(Boolean)
@@ -161,6 +171,9 @@ async function runStructuredInteraction<T>(params: {
   let lastError: unknown;
 
   for (const candidate of candidates) {
+    const remaining = TOTAL_BUDGET_MS - (Date.now() - startedAt);
+    if (remaining < 8_000) break;
+
     try {
       const firstRaw = await callInteractionsJson({
         ai,
@@ -168,13 +181,20 @@ async function runStructuredInteraction<T>(params: {
         systemInstruction: params.systemInstruction,
         input: params.input,
         jsonSchema: params.jsonSchema,
-        enforceSchema: params.enforceSchema,
+        thinkingLevel: params.thinkingLevel,
+        maxOutputTokens: params.maxOutputTokens,
+        timeoutMs: remaining,
       });
 
       const firstCheck = params.validate(firstRaw);
       if (firstCheck.ok) return { data: firstCheck.data, usedModel: candidate };
 
-      // Single targeted auto-repair pass on schema mismatch
+      // Skip auto-repair if we're already too close to serverless timeout
+      const elapsed = Date.now() - startedAt;
+      if (elapsed > REPAIR_CUTOFF_MS) {
+        throw new Error(`Gemini output failed schema validation: ${firstCheck.error}`);
+      }
+
       const repairInput = `${params.input}\n\nPREVIOUS OUTPUT FAILED SCHEMA VALIDATION:\n${firstCheck.error}\n\nFix every listed issue and return ONLY corrected JSON.`;
       const repairRaw = await callInteractionsJson({
         ai,
@@ -182,7 +202,9 @@ async function runStructuredInteraction<T>(params: {
         systemInstruction: params.systemInstruction,
         input: repairInput,
         jsonSchema: params.jsonSchema,
-        enforceSchema: params.enforceSchema,
+        thinkingLevel: 'minimal',
+        maxOutputTokens: params.maxOutputTokens,
+        timeoutMs: TOTAL_BUDGET_MS - elapsed,
       });
       const repairCheck = params.validate(repairRaw);
       if (repairCheck.ok) return { data: repairCheck.data, usedModel: candidate };
@@ -192,6 +214,11 @@ async function runStructuredInteraction<T>(params: {
       lastError = err;
       if (isModelNotFoundError(err)) {
         continue;
+      }
+      if (err instanceof Error && (err.name === 'AbortError' || /abort|timed out/i.test(err.message))) {
+        throw new Error(
+          `Gemini request timed out on ${candidate}. Try fewer tabs/metrics or set GEMINI_MODEL=gemini-3.5-flash-lite for faster responses.`
+        );
       }
       throw err;
     }
@@ -216,11 +243,13 @@ export async function createDashboardPlan(
 
   const schema = buildCleanJsonSchema(DashboardPlanSchema);
   const { data: plan, usedModel } = await runStructuredInteraction({
-    model: config.geminiPrimaryModel,
+    model: config.geminiFastModel,
+    fallbackModel: config.geminiPrimaryModel,
     systemInstruction: PLAN_SYSTEM_INSTRUCTION,
     input: buildPlanUserPrompt(brief, profile),
     jsonSchema: schema,
-    enforceSchema: true,
+    thinkingLevel: 'minimal',
+    maxOutputTokens: 4096,
     validate: parseAndValidatePlan,
   });
 
@@ -244,15 +273,25 @@ export async function generateFullDashboard(
     };
   }
 
-  const schema = buildCleanJsonSchema(DashboardSpecSchema);
+  const dataSource: DashboardSpec['dataSource'] = profile
+    ? {
+        type: 'dataset',
+        datasetId: profile.id,
+        datasetName: profile.filename,
+        rowCount: profile.rowCount,
+        mode: profile.mode,
+      }
+    : { type: 'synthetic' };
+
   const { data: dashboard, usedModel } = await runStructuredInteraction({
     model: config.geminiPrimaryModel,
-    systemInstruction: GENERATE_SYSTEM_INSTRUCTION,
+    fallbackModel: config.geminiFastModel,
+    systemInstruction: `${GENERATE_SYSTEM_INSTRUCTION}\n\n${DASHBOARD_SPEC_CONTRACT}`,
     input: buildGenerateUserPrompt(brief, plan, profile),
-    jsonSchema: schema,
-    // Complex 15-variant discriminated union: use JSON mode + schema contract + Zod validation/auto-repair
-    enforceSchema: false,
-    validate: parseAndValidateDashboard,
+    thinkingLevel: 'low',
+    maxOutputTokens: 16384,
+    validate: (raw) =>
+      parseAndValidateDashboard(raw, { brief, dataSource, model: config.geminiPrimaryModel }),
   });
 
   return {
@@ -276,20 +315,19 @@ export async function refineExistingDashboard(
     return refineDemoDashboard(dashboard, instruction, activeTabId);
   }
 
-  const schema = buildCleanJsonSchema(RefineResponseSchema);
   const preferredModel =
-    instruction.length < 80 && /theme|dark|light|compact|spacious|rename|title/i.test(instruction)
+    instruction.length < 100 && /theme|dark|light|compact|spacious|rename|title/i.test(instruction)
       ? config.geminiFastModel
       : config.geminiPrimaryModel;
 
   const { data: result, usedModel } = await runStructuredInteraction({
     model: preferredModel,
-    fallbackModel: config.geminiPrimaryModel,
-    systemInstruction: REFINE_SYSTEM_INSTRUCTION,
+    fallbackModel: config.geminiFastModel,
+    systemInstruction: `${REFINE_SYSTEM_INSTRUCTION}\n\n${REFINE_CONTRACT}`,
     input: buildRefineUserPrompt(dashboard, instruction, activeTabId, profile),
-    jsonSchema: schema,
-    enforceSchema: false,
-    validate: parseAndValidateRefine,
+    thinkingLevel: 'minimal',
+    maxOutputTokens: 16384,
+    validate: (raw) => parseAndValidateRefine(raw, dashboard),
   });
 
   return {

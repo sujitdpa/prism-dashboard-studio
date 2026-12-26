@@ -94,11 +94,28 @@ export function parseAndValidatePlan(raw: string): { ok: true; data: DashboardPl
 }
 
 export function parseAndValidateDashboard(
-  raw: string
+  raw: string,
+  defaults?: {
+    brief?: DashboardSpec['brief'];
+    dataSource?: DashboardSpec['dataSource'];
+    model?: string;
+  }
 ): { ok: true; data: DashboardSpec } | { ok: false; error: string } {
   try {
-    const parsed = JSON.parse(extractJsonString(raw));
-    const validated = DashboardSpecSchema.safeParse(parsed);
+    const parsed = JSON.parse(extractJsonString(raw)) as Record<string, unknown>;
+    const now = new Date().toISOString();
+    const hydrated: Record<string, unknown> = {
+      schemaVersion: '1.0',
+      id: typeof parsed.id === 'string' && parsed.id ? parsed.id : `dash_${Date.now().toString(36)}`,
+      createdAt: typeof parsed.createdAt === 'string' ? parsed.createdAt : now,
+      updatedAt: now,
+      generatedBy: 'gemini',
+      ...(defaults?.brief && !parsed.brief ? { brief: defaults.brief } : {}),
+      ...(defaults?.dataSource && !parsed.dataSource ? { dataSource: defaults.dataSource } : {}),
+      ...(defaults?.model ? { model: defaults.model } : {}),
+      ...parsed,
+    };
+    const validated = DashboardSpecSchema.safeParse(hydrated);
     if (!validated.success) {
       return { ok: false, error: validated.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') };
     }
@@ -109,10 +126,25 @@ export function parseAndValidateDashboard(
 }
 
 export function parseAndValidateRefine(
-  raw: string
+  raw: string,
+  fallbackDashboard?: DashboardSpec
 ): { ok: true; data: RefineResponse } | { ok: false; error: string } {
   try {
-    const parsed = JSON.parse(extractJsonString(raw));
+    const parsed = JSON.parse(extractJsonString(raw)) as Record<string, unknown>;
+    if (parsed.dashboard && typeof parsed.dashboard === 'object' && fallbackDashboard) {
+      const d = parsed.dashboard as Record<string, unknown>;
+      parsed.dashboard = {
+        schemaVersion: '1.0',
+        id: fallbackDashboard.id,
+        createdAt: fallbackDashboard.createdAt,
+        updatedAt: new Date().toISOString(),
+        brief: fallbackDashboard.brief,
+        dataSource: fallbackDashboard.dataSource,
+        generatedBy: 'gemini',
+        ...d,
+      };
+    }
+    if (!parsed.source) parsed.source = 'gemini';
     const validated = RefineResponseSchema.safeParse(parsed);
     if (!validated.success) {
       return { ok: false, error: validated.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') };

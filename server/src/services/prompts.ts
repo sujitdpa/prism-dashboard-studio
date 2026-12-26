@@ -62,6 +62,45 @@ Rules:
 ${SECURITY_INSTRUCTION}
 `.trim();
 
+export const DASHBOARD_SPEC_CONTRACT = `
+Return a single JSON object with these exact keys:
+{
+  "title": string,
+  "subtitle": string,
+  "themeId": "minimal_light"|"obsidian_dark"|"executive_slate"|"modern_ocean"|"warm_editorial",
+  "density": "compact"|"comfortable"|"spacious",
+  "datasets": { "<key>": [ { ...row } ] },
+  "globalFilters": [{ "id": string, "label": string, "type": "select"|"search"|"date_range"|"multi_select", "field": string, "options"?: string[] }],
+  "tabs": [{
+    "id": string, "label": string, "icon": "layout-dashboard"|"activity"|"globe"|"table-2"|"bar-chart-3", "description"?: string,
+    "layout": [{ "i": "<widget.id>", "x": 0..11, "y": int, "w": 1..12, "h": 2..12 }],
+    "widgets": [ ... ]
+  }]
+}
+Widget shapes (every widget has id, title, type, optional subtitle/datasetKey/format/unit; format is "number"|"currency"|"percent"|"compact"|"duration"|"integer"):
+- kpi_card: { value, delta?, deltaDirection:"up"|"down"|"neutral", goodDirection:"up"|"down", comparisonLabel?, sparkline?:number[], status:"positive"|"warning"|"negative"|"neutral" }
+- line|area|bar|horizontal_bar: { xKey, series:[{key,label,type?}], smooth?, showLegend?, inlineData?:row[] }
+- donut|pie|funnel: { nameKey, valueKey, centerLabel?, showLegend?, inlineData?:row[] }
+- scatter: { xKey, yKey, xLabel?, yLabel?, sizeKey?, groupKey?, labelKey?, inlineData?:row[] }
+- heatmap: { xLabels:string[], yLabels:string[], matrix:[[xIdx,yIdx,val]], min?, max? }
+- radar: { indicators:[{name,max}], series:[{name,values:number[]}] }
+- gauge: { value, min:0, max:100, target?, label? }
+- geo_map: { mapScope:"world"|"us", mode:"choropleth"|"bubble", regions:[{name,value}] }
+- data_table: { columns:[{key,label,format?,align?:"left"|"right"|"center",sortable?:true,badge?}], pageSize:8, searchable:true, defaultSortKey?, defaultSortDir?:"asc"|"desc", inlineData?:row[] }
+- insight_card: { headline, summary, tone:"positive"|"info"|"warning"|"critical", highlights:string[], recommendedActions:string[] }
+Keep datasets concise (8-12 rows per series/table) for fast response times.
+`.trim();
+
+export const REFINE_CONTRACT = `
+Return a single JSON object:
+{
+  "dashboard": <full updated DashboardSpec preserving untouched tabs/widgets/datasets>,
+  "summary": string,
+  "changes": string[],
+  "suggestions": string[]
+}
+`.trim();
+
 export function formatDatasetContextForPrompt(profile: DatasetProfile | undefined): string {
   if (!profile) {
     return 'No dataset uploaded. Generate realistic, internally consistent synthetic domain data.';
