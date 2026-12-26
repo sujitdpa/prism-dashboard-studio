@@ -164,6 +164,34 @@ describe('demoFallback & validator', () => {
     }
   });
 
+  it('repairs trailing commas, unquoted keys, comments, and raw newlines in Gemini JSON', () => {
+    const plan = generateDemoPlan(saasBrief);
+    const planTab = plan.tabs[0];
+    const brokenJson = `\`\`\`json
+{
+  // Generated tab payload
+  widgets: [
+    {
+      id: "k_arr",
+      "type": "kpi_card",
+      "title": "ARR Run-Rate",
+      "value": 4860000,
+      "format": "currency",
+      "delta": "+18.4%",
+      "comparisonLabel": "line one
+line two",
+    },
+  ],
+}
+\`\`\``;
+    const parsed = parseAndValidateTab(brokenJson, planTab);
+    expect(parsed.ok, parsed.ok ? '' : parsed.error).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.data.widgets.length).toBe(1);
+      expect(parsed.data.widgets[0].title).toBe('ARR Run-Rate');
+    }
+  });
+
   it('validates all 26 real-world starter demos end-to-end with unique titles and valid layouts', () => {
     expect(STARTER_DEMOS.length).toBe(26);
     const titles = new Set<string>();

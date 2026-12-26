@@ -33,6 +33,7 @@ import {
 import {
   ensureTenDashboardTabs,
   ensureTenPlanTabs,
+  materializeSupplementalTab,
 } from './tenViewsExpander.js';
 
 function getClient(): GoogleGenAI {
@@ -302,18 +303,28 @@ export async function generateFullDashboard(
   for (let start = 0; start < plan.tabs.length; start += batchSize) {
     const slice = plan.tabs.slice(start, start + batchSize);
     const batch = await Promise.all(
-      slice.map((planTab, offset) =>
-        runStructuredInteraction<DashboardTab>({
-          model: config.geminiPrimaryModel,
-          fallbackModel: config.geminiFastModel,
-          systemInstruction: `${GENERATE_SYSTEM_INSTRUCTION}\n\n${TAB_SPEC_CONTRACT}`,
-          input: buildTabUserPrompt(brief, plan, planTab, profile, start + offset === 0),
-          thinkingLevel: 'minimal',
-          maxOutputTokens: 4096,
-          budgetMs: TOTAL_BUDGET_MS,
-          validate: (raw) => parseAndValidateTab(raw, planTab),
-        })
-      )
+      slice.map(async (planTab, offset) => {
+        try {
+          return await runStructuredInteraction<DashboardTab>({
+            model: config.geminiPrimaryModel,
+            fallbackModel: config.geminiFastModel,
+            systemInstruction: `${GENERATE_SYSTEM_INSTRUCTION}\n\n${TAB_SPEC_CONTRACT}`,
+            input: buildTabUserPrompt(brief, plan, planTab, profile, start + offset === 0),
+            thinkingLevel: 'minimal',
+            maxOutputTokens: 6144,
+            budgetMs: TOTAL_BUDGET_MS,
+            validate: (raw) => parseAndValidateTab(raw, planTab),
+          });
+        } catch (err) {
+          console.warn(
+            `[gemini] tab "${planTab.id}" failed (${err instanceof Error ? err.message : String(err)}); using domain preset fallback`
+          );
+          return {
+            data: materializeSupplementalTab(planTab, plan.title, brief.context),
+            usedModel: config.geminiPrimaryModel,
+          };
+        }
+      })
     );
     tabResults.push(...batch);
   }

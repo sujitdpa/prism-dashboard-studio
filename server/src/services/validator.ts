@@ -22,7 +22,163 @@ export function extractJsonString(raw: string): string {
   if (firstBrace !== -1 && lastBrace > firstBrace) {
     return trimmed.slice(firstBrace, lastBrace + 1);
   }
+  if (firstBrace !== -1) {
+    return trimmed.slice(firstBrace);
+  }
   return trimmed;
+}
+
+function repairJsonString(input: string): string {
+  // Replace smart double quotes outside normal escaping
+  let s = input.replace(/[\u201C\u201D]/g, '"').replace(/[\u2018\u2019]/g, "'");
+
+  // Single-pass state machine: strip comments outside strings, escape raw control chars inside strings
+  let out = '';
+  let inString = false;
+  let escape = false;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    const next = s[i + 1];
+
+    if (inString) {
+      if (escape) {
+        out += ch;
+        escape = false;
+        continue;
+      }
+      if (ch === '\\') {
+        out += ch;
+        escape = true;
+        continue;
+      }
+      if (ch === '"') {
+        out += ch;
+        inString = false;
+        continue;
+      }
+      if (ch === '\n') {
+        out += '\\n';
+        continue;
+      }
+      if (ch === '\r') {
+        out += '\\r';
+        continue;
+      }
+      if (ch === '\t') {
+        out += '\\t';
+        continue;
+      }
+      out += ch;
+      continue;
+    }
+
+    // Outside string: strip // and /* */ comments
+    if (ch === '/' && next === '/') {
+      while (i < s.length && s[i] !== '\n') i++;
+      out += '\n';
+      continue;
+    }
+    if (ch === '/' && next === '*') {
+      i += 2;
+      while (i < s.length && !(s[i] === '*' && s[i + 1] === '/')) i++;
+      i++;
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+    }
+    out += ch;
+  }
+
+  // Quote simple unquoted object keys and strip trailing commas ONLY outside strings
+  let safe = '';
+  inString = false;
+  escape = false;
+  for (let i = 0; i < out.length; i++) {
+    const ch = out[i];
+    if (inString) {
+      safe += ch;
+      if (escape) {
+        escape = false;
+      } else if (ch === '\\') {
+        escape = true;
+      } else if (ch === '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+      safe += ch;
+      continue;
+    }
+    // Quote bare identifier keys immediately after { or ,
+    if (ch === '{' || ch === ',') {
+      safe += ch;
+      const rest = out.slice(i + 1);
+      const keyMatch = rest.match(/^(\s*)([A-Za-z_][A-Za-z0-9_]*)(\s*:)/);
+      if (keyMatch) {
+        safe += `${keyMatch[1]}"${keyMatch[2]}"${keyMatch[3]}`;
+        i += keyMatch[0].length;
+        continue;
+      }
+      // Drop trailing comma before } or ]
+      if (ch === ',') {
+        const closeMatch = rest.match(/^\s*([}\]])/);
+        if (closeMatch) {
+          safe = safe.slice(0, -1);
+        }
+      }
+      continue;
+    }
+    safe += ch;
+  }
+  out = safe;
+
+  // If still truncated (unclosed string / brackets / braces), close safely
+  const stack: string[] = [];
+  inString = false;
+  escape = false;
+  for (let i = 0; i < out.length; i++) {
+    const ch = out[i];
+    if (inString) {
+      if (escape) {
+        escape = false;
+      } else if (ch === '\\') {
+        escape = true;
+      } else if (ch === '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (ch === '"') inString = true;
+    else if (ch === '{') stack.push('}');
+    else if (ch === '[') stack.push(']');
+    else if ((ch === '}' || ch === ']') && stack.length > 0 && stack[stack.length - 1] === ch) {
+      stack.pop();
+    }
+  }
+  if (inString) out += '"';
+  if (stack.length > 0) {
+    // Drop dangling trailing comma or lone key before closing
+    out = out.replace(/,\s*"[^"]*"\s*:\s*$/, '');
+    out = out.replace(/,\s*$/, '');
+    while (stack.length > 0) {
+      out = out.replace(/,\s*$/, '');
+      out += stack.pop();
+    }
+  }
+
+  return out;
+}
+
+export function parseJsonLenient(raw: string): unknown {
+  const extracted = extractJsonString(raw);
+  try {
+    return JSON.parse(extracted);
+  } catch {
+    return JSON.parse(repairJsonString(extracted));
+  }
 }
 
 export function repairTabLayout(widgets: WidgetSpec[], existing: GridItem[]): GridItem[] {
@@ -85,7 +241,7 @@ export function sanitizeDashboardSpec(spec: DashboardSpec): DashboardSpec {
 
 export function parseAndValidatePlan(raw: string): { ok: true; data: DashboardPlan } | { ok: false; error: string } {
   try {
-    const parsed = JSON.parse(extractJsonString(raw));
+    const parsed = parseJsonLenient(raw);
     const validated = DashboardPlanSchema.safeParse(parsed);
     if (!validated.success) {
       return { ok: false, error: validated.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') };
@@ -342,7 +498,7 @@ export function parseAndValidateDashboard(
   }
 ): { ok: true; data: DashboardSpec } | { ok: false; error: string } {
   try {
-    const parsed = JSON.parse(extractJsonString(raw)) as Record<string, unknown>;
+    const parsed = parseJsonLenient(raw) as Record<string, unknown>;
     const now = new Date().toISOString();
     const hydrated: Record<string, unknown> = {
       schemaVersion: '1.0',
@@ -375,7 +531,7 @@ export function parseAndValidateRefine(
   fallbackDashboard?: DashboardSpec
 ): { ok: true; data: RefineResponse } | { ok: false; error: string } {
   try {
-    const parsed = JSON.parse(extractJsonString(raw)) as Record<string, unknown>;
+    const parsed = parseJsonLenient(raw) as Record<string, unknown>;
     if (parsed.dashboard && typeof parsed.dashboard === 'object' && fallbackDashboard) {
       const d = parsed.dashboard as Record<string, unknown>;
       parsed.dashboard = {
@@ -416,7 +572,7 @@ export function parseAndValidateTab(
   planTab: PlanTab
 ): { ok: true; data: DashboardTab } | { ok: false; error: string } {
   try {
-    const parsed = JSON.parse(extractJsonString(raw)) as Record<string, unknown>;
+    const parsed = parseJsonLenient(raw) as Record<string, unknown>;
     const hydrated: Record<string, unknown> = normalizeRawTab({
       id: typeof parsed.id === 'string' && parsed.id ? parsed.id : planTab.id,
       label: typeof parsed.label === 'string' && parsed.label ? parsed.label : planTab.label,
