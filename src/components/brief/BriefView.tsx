@@ -10,11 +10,14 @@ import {
   X,
 } from 'lucide-react';
 import {
+  STARTER_CATEGORIES,
+  STARTER_DEMOS,
   THEME_LIST,
   type DashboardBrief,
   type DashboardPurpose,
   type DatasetProfile,
   type Density,
+  type StarterCategory,
   type ThemeId,
 } from '@shared/index.js';
 import { uploadDataset } from '@/lib/api.js';
@@ -26,84 +29,6 @@ const PURPOSES: DashboardPurpose[] = [
   'Product Analytics',
   'Financial Review',
   'Presentation',
-];
-
-const STARTER_EXAMPLES: Array<{
-  label: string;
-  brief: Partial<DashboardBrief>;
-}> = [
-  {
-    label: 'B2B SaaS Board Brief',
-    brief: {
-      context: 'Series B B2B SaaS workflow platform selling Enterprise, Mid-Market, and SMB subscriptions across North America, EMEA, and APAC.',
-      intent: 'Monitor ARR momentum, Net Revenue Retention, churn risks, and AI add-on attach rate.',
-      outcome: 'Decide which accounts need QBR rescue and where to fund EMEA Enterprise hiring.',
-      purpose: 'Executive Monitoring',
-      audience: 'CEO, CFO & Board',
-      keyMetrics: ['Annual Recurring Revenue', 'Net Revenue Retention', 'Logo Churn Rate'],
-      preferredTheme: 'auto',
-    },
-  },
-  {
-    label: 'Healthcare Clinic Flow',
-    brief: {
-      context: 'Multi-specialty regional outpatient clinic with Cardiology, Pediatrics, Orthopedics, and ER Triage staffed by attending physicians and float RNs.',
-      intent: 'Understand patient satisfaction (HCAHPS), ER wait-time surges, outpatient referral drop-off, and 30-day readmissions.',
-      outcome: 'Rebalance RN shift schedules to cut median ER wait time under 24 minutes.',
-      purpose: 'Presentation',
-      audience: 'Medical Director & Chief Nursing Officer',
-      keyMetrics: ['Patient Satisfaction (HCAHPS)', 'Median ER Wait Time', '30-Day Readmission Rate'],
-      preferredTheme: 'auto',
-    },
-  },
-  {
-    label: 'Real Estate Portfolio',
-    brief: {
-      context: 'Regional multifamily and mixed-use property operator owning 1,350 units across Austin, Seattle, Denver, Raleigh, and Phoenix.',
-      intent: 'Compare state-by-state Net Operating Income, cap rates, lease renewal pacing, and rent collection variance.',
-      outcome: 'Decide which market to underwrite for Q2 expansion and where to offer renewal incentives.',
-      purpose: 'Financial Review',
-      audience: 'Investment Committee & Asset Managers',
-      keyMetrics: ['Annual Portfolio NOI', 'Weighted Occupancy', 'Blended Cap Rate'],
-      preferredTheme: 'auto',
-    },
-  },
-  {
-    label: 'Restaurant & Menu Margin',
-    brief: {
-      context: 'Neighborhood coastal bistro serving lunch, dinner, and weekend brunch with mains, starters, desserts, and craft beverages.',
-      intent: 'Evaluate dish popularity vs gross margin, reservation-to-seated conversion, and dining room peak seat occupancy.',
-      outcome: 'Re-price low-margin dishes and fill slow Tuesday/Wednesday lunch slots.',
-      purpose: 'Growth Analysis',
-      audience: 'Executive Chef & General Manager',
-      keyMetrics: ['Weekly Covers', 'Avg Check Size', 'Food Cost %', 'Avg Table Turn'],
-      preferredTheme: 'auto',
-    },
-  },
-  {
-    label: 'HR Talent Pipeline',
-    brief: {
-      context: 'Fast-growing 180-person tech company actively hiring across Platform Engineering, Enterprise Sales, Product Design, and Customer Success.',
-      intent: 'Track recruiting funnel drop-off, sourcing channel cost vs offer acceptance rate, and aging critical requisitions.',
-      outcome: 'Unblock Staff Backend and Senior Designer hiring without blowing agency budget.',
-      purpose: 'Product Analytics',
-      audience: 'VP People & Hiring Managers',
-      keyMetrics: ['Median Time-to-Fill', 'Offer Acceptance Rate', 'Open Critical Reqs', 'Annualized Attrition'],
-      preferredTheme: 'auto',
-    },
-  },
-  {
-    label: 'Cloud SRE Telemetry',
-    brief: {
-      context: 'Multi-region cloud API platform running edge-gateway, auth-token-svc, stripe-webhook-worker, search-indexer-eu, and pg-primary-us-east.',
-      intent: 'Monitor 30-day rolling uptime SLO, P95 latency bottlenecks, UTC 5xx error bursts, and remaining error budget.',
-      outcome: 'Prioritize autoscaling and maintenance windows to protect the 99.95% SLO.',
-      purpose: 'Operational Tracking',
-      audience: 'SRE & Platform Engineering',
-      keyMetrics: ['Platform Uptime SLO', 'P95 API Latency', 'MTTR', 'Open SEV-1/2 Alerts'],
-      preferredTheme: 'auto',
-    },
-  },
 ];
 
 interface BriefViewProps {
@@ -126,11 +51,17 @@ export const BriefView: React.FC<BriefViewProps> = ({
   mode,
 }) => {
   const [brief, setBrief] = useState<DashboardBrief>(initialBrief);
+  const [selectedCategory, setSelectedCategory] = useState<'All' | StarterCategory>('All');
   const [metricInput, setMetricInput] = useState('');
   const [uploading, setUploading] = useState(false);
   const [uploadErr, setUploadErr] = useState<string | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
+
+  const visibleDemos =
+    selectedCategory === 'All'
+      ? STARTER_DEMOS
+      : STARTER_DEMOS.filter((d) => d.category === selectedCategory);
 
   const addMetric = () => {
     const val = metricInput.trim();
@@ -187,30 +118,52 @@ export const BriefView: React.FC<BriefViewProps> = ({
           Describe the context, intent, and purpose — optionally attach a CSV or JSON dataset. Prism drafts an editable multi-tab plan before generating your interactive studio.
         </p>
 
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-          <span className="text-xs font-medium" style={{ color: 'var(--d-text-muted)' }}>
-            Try a brief:
-          </span>
-          {STARTER_EXAMPLES.map((ex) => (
-            <button
-              key={ex.label}
-              type="button"
-              onClick={() =>
-                setBrief((prev) => ({
-                  ...prev,
-                  ...ex.brief,
-                }))
-              }
-              className="rounded-full border px-3 py-1 text-xs font-medium transition hover:opacity-80 cursor-pointer"
-              style={{
-                borderColor: 'var(--d-border)',
-                backgroundColor: 'var(--d-surface)',
-                color: 'var(--d-text-secondary)',
-              }}
-            >
-              {ex.label}
-            </button>
-          ))}
+        <div className="mt-6 space-y-3">
+          <div className="flex flex-wrap items-center justify-center gap-1.5">
+            {(['All', ...STARTER_CATEGORIES] as const).map((cat) => {
+              const active = selectedCategory === cat;
+              const count =
+                cat === 'All'
+                  ? STARTER_DEMOS.length
+                  : STARTER_DEMOS.filter((d) => d.category === cat).length;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className="rounded-lg px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer"
+                  style={{
+                    backgroundColor: active ? 'var(--d-primary)' : 'var(--d-surface-muted)',
+                    color: active ? 'var(--d-primary-text)' : 'var(--d-text-secondary)',
+                  }}
+                >
+                  {cat} <span className="opacity-75">({count})</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-1.5 max-h-40 overflow-y-auto px-1 py-0.5">
+            {visibleDemos.map((ex) => (
+              <button
+                key={ex.id}
+                type="button"
+                onClick={() =>
+                  setBrief((prev) => ({
+                    ...prev,
+                    ...ex.brief,
+                  }))
+                }
+                className="rounded-full border px-3 py-1 text-xs font-medium transition hover:opacity-80 cursor-pointer"
+                style={{
+                  borderColor: 'var(--d-border)',
+                  backgroundColor: 'var(--d-surface)',
+                  color: 'var(--d-text-secondary)',
+                }}
+              >
+                {ex.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 

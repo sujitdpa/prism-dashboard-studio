@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { DashboardSpecSchema, type DashboardBrief } from '../../../shared/src/index.js';
+import {
+  DashboardBriefSchema,
+  DashboardSpecSchema,
+  STARTER_DEMOS,
+  type DashboardBrief,
+} from '../../../shared/src/index.js';
 import {
   generateDemoDashboard,
   generateDemoPlan,
@@ -123,5 +128,38 @@ describe('demoFallback & validator', () => {
       expect(parsed.data.label).toBe(planTab.label);
       expect(parsed.data.layout.length).toBe(spec.tabs[0].widgets.length);
     }
+  });
+
+  it('validates all 26 real-world starter demos end-to-end with unique titles and valid layouts', () => {
+    expect(STARTER_DEMOS.length).toBe(26);
+    const titles = new Set<string>();
+    const themes = new Set<string>();
+    const archetypes = new Set<string>();
+
+    for (const demo of STARTER_DEMOS) {
+      const brief = DashboardBriefSchema.parse(demo.brief);
+      const plan = generateDemoPlan(brief);
+      const spec = generateDemoDashboard(brief, plan);
+      const validated = DashboardSpecSchema.safeParse(spec);
+      expect(validated.success, `Invalid spec for ${demo.id}`).toBe(true);
+      expect(JSON.stringify(spec), `Placeholder found in ${demo.id}`).not.toMatch(
+        /Cohort [A-Z]\b|Item 1\b|Product A\b|Service A\b/
+      );
+      titles.add(spec.title);
+      themes.add(spec.themeId);
+      if (spec.layoutArchetype) archetypes.add(spec.layoutArchetype);
+
+      for (const tab of spec.tabs) {
+        expect(tab.layout.length).toBe(tab.widgets.length);
+        for (const item of tab.layout) {
+          expect(item.x).toBeGreaterThanOrEqual(0);
+          expect(item.x + item.w).toBeLessThanOrEqual(12);
+        }
+      }
+    }
+
+    expect(titles.size).toBe(26);
+    expect(themes.size).toBe(5);
+    expect(archetypes.size).toBe(6);
   });
 });

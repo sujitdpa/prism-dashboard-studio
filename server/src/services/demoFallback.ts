@@ -19,6 +19,7 @@ import {
   type WidgetType,
 } from '../../../shared/src/index.js';
 import { repairTabLayout, sanitizeDashboardSpec } from './validator.js';
+import { matchExtraDemoBlueprint } from './extraDemoBlueprints.js';
 
 type DomainKey =
   | 'healthcare'
@@ -34,18 +35,20 @@ function detectDomain(brief: DashboardBrief): DomainKey {
   const text = `${brief.context} ${brief.intent} ${brief.outcome ?? ''} ${brief.purpose}`.toLowerCase();
   if (/\b(clinic|hospital|patient|healthcare|health|medical|doctor|nurse|ward|triage|hcahps|readmission|appointment)\b/.test(text))
     return 'healthcare';
-  if (/\b(hr|hiring|recruit|recruiting|talent|headcount|attrition|employee|candidate|interview|people ops|payroll)\b/.test(text))
+  if (/\b(saas|arr|mrr|nrr|net revenue retention|logo churn|annual recurring revenue)\b/.test(text))
+    return 'saas';
+  if (/\b(hr|recruiting|recruit|talent|headcount|attrition|employee|candidate|interview|people ops|payroll|requisition)\b/.test(text))
     return 'hr';
-  if (/\b(real estate|property|lease|tenant|rent|noi|cap rate|multifamily|apartment|occupancy|housing|mortgage)\b/.test(text))
-    return 'realestate';
-  if (/\b(restaurant|cafe|coffee|hotel|hospitality|menu|kitchen|dining|food cost|brunch|chef|table turn|booking)\b/.test(text))
+  if (/\b(restaurant|cafe|coffee|hotel|hospitality|menu|kitchen|dining|food cost|brunch|chef|table turn|bistro)\b/.test(text))
     return 'hospitality';
-  if (/\b(finance|financial|treasury|cashflow|cash flow|p&l|budget|expense|burn|ebitda|accounting|cfo|runway|ledger)\b/.test(text))
+  if (/\b(real estate|property|lease|tenant|rent|noi|cap rate|multifamily|apartment|housing|mortgage)\b/.test(text))
+    return 'realestate';
+  if (/\b(sre|infra|infrastructure|incident|sla|latency|uptime|warehouse|fleet|telemetry|devops|error budget|slo)\b/.test(text))
+    return 'ops';
+  if (/\b(finance|financial|treasury|cashflow|cash flow|p&l|expense|burn|ebitda|accounting|cfo|runway|ledger)\b/.test(text))
     return 'finance';
   if (/\b(e-commerce|ecommerce|shop|store|retail|orders|aov|cart|sku|shopify|roas|merchandising|d2c)\b/.test(text))
     return 'ecommerce';
-  if (/\b(ops|operations|sre|infra|infrastructure|incident|sla|latency|uptime|warehouse|fleet|telemetry|devops|security)\b/.test(text))
-    return 'ops';
   return 'saas';
 }
 
@@ -1492,6 +1495,24 @@ function buildDomainBlueprint(
 }
 
 export function generateDemoPlan(brief: DashboardBrief, profile?: DatasetProfile): DashboardPlan {
+  const extra = matchExtraDemoBlueprint(brief, profile);
+  if (extra) {
+    const title = profile
+      ? `${profile.filename.replace(/\.(csv|json|tsv)$/i, '').replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())} Studio`
+      : extra.title;
+    return {
+      title,
+      subtitle: `${brief.purpose} · For ${brief.audience}${brief.outcome?.trim() ? ` · ${brief.outcome.trim().slice(0, 64)}` : ''}`,
+      recommendedTheme: extra.themeId,
+      themeRationale: extra.themeRationale,
+      layoutArchetype: extra.archetype,
+      archetypeRationale: extra.archetypeRationale,
+      density: brief.density,
+      filters: profile ? buildFiltersFromProfile(profile) : extra.filters,
+      tabs: extra.tabs,
+    };
+  }
+
   const domain = detectDomain(brief);
   const { themeId, rationale: themeRationale } = pickTheme(brief, domain);
   const { archetype, rationale: archetypeRationale } = pickArchetype(brief, domain);
@@ -1519,8 +1540,9 @@ export function generateDemoDashboard(
   plan: DashboardPlan,
   profile?: DatasetProfile
 ): DashboardSpec {
+  const extra = matchExtraDemoBlueprint(brief, profile);
   const domain = detectDomain(brief);
-  const blueprint = buildDomainBlueprint(brief, domain, profile);
+  const blueprint = extra ?? buildDomainBlueprint(brief, domain, profile);
   const now = new Date().toISOString();
 
   const tabs: DashboardTab[] = plan.tabs.map((planTab) => {
