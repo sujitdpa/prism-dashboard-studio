@@ -96,6 +96,243 @@ export function parseAndValidatePlan(raw: string): { ok: true; data: DashboardPl
   }
 }
 
+function parseLooseNumber(val: unknown): number | undefined {
+  if (typeof val === 'number' && Number.isFinite(val)) return val;
+  if (typeof val !== 'string') return undefined;
+  const cleaned = val.replace(/[,$%\s]+/g, '');
+  const match = cleaned.match(/[+-]?\d+(?:\.\d+)?/);
+  if (!match) return undefined;
+  const n = Number(match[0]);
+  return Number.isFinite(n) ? n : undefined;
+}
+
+function clamp(n: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizeRawWidget(raw: unknown, idx: number): Record<string, unknown> {
+  const w: Record<string, unknown> =
+    raw && typeof raw === 'object' ? { ...(raw as Record<string, unknown>) } : {};
+
+  if (typeof w.id !== 'string' || !w.id.trim()) w.id = `w_gen_${idx}`;
+  if (typeof w.title !== 'string' || !w.title.trim()) w.title = `Widget ${idx + 1}`;
+  if (typeof w.type !== 'string' || !(w.type in WIDGET_REGISTRY)) w.type = 'bar';
+
+  // Common LLM alias: "data" -> "inlineData"
+  if (!Array.isArray(w.inlineData) && Array.isArray(w.data)) {
+    w.inlineData = w.data;
+  }
+
+  // Coerce known enum typos gracefully
+  const validFormats = new Set(['number', 'currency', 'percent', 'compact', 'duration', 'integer']);
+  if (typeof w.format === 'string' && !validFormats.has(w.format)) {
+    delete w.format;
+  }
+
+  switch (w.type) {
+    case 'kpi_card': {
+      if (w.value === undefined || w.value === null) w.value = 0;
+      if (typeof w.delta === 'string') {
+        if (!w.deltaLabel) w.deltaLabel = w.delta;
+        const parsedDelta = parseLooseNumber(w.delta);
+        if (parsedDelta !== undefined) w.delta = parsedDelta;
+        else delete w.delta;
+      } else if (w.delta !== undefined && typeof w.delta !== 'number') {
+        delete w.delta;
+      }
+      if (typeof w.target === 'string') {
+        const t = parseLooseNumber(w.target);
+        if (t !== undefined) w.target = t;
+        else delete w.target;
+      }
+      if (Array.isArray(w.sparkline)) {
+        const nums = w.sparkline
+          .map((x) => parseLooseNumber(x))
+          .filter((x): x is number => x !== undefined);
+        w.sparkline = nums.length ? nums : undefined;
+      }
+      if (!['up', 'down', 'neutral'].includes(String(w.deltaDirection))) {
+        const d = typeof w.delta === 'number' ? w.delta : 0;
+        w.deltaDirection = d > 0 ? 'up' : d < 0 ? 'down' : 'neutral';
+      }
+      if (!['up', 'down'].includes(String(w.goodDirection))) w.goodDirection = 'up';
+      if (!['positive', 'warning', 'negative', 'neutral'].includes(String(w.status))) {
+        w.status = 'neutral';
+      }
+      break;
+    }
+
+    case 'radar': {
+      const hasIndicators = Array.isArray(w.indicators) && w.indicators.length > 0;
+      const hasSeries = Array.isArray(w.series) && w.series.length > 0;
+      if ((!hasIndicators || !hasSeries) && Array.isArray(w.inlineData) && w.inlineData.length > 0) {
+        const rows = w.inlineData.filter((r): r is Record<string, unknown> => Boolean(r && typeof r === 'object'));
+        if (rows.length > 0) {
+          const sample = rows[0];
+          const labelKey =
+            Object.keys(sample).find((k) => typeof sample[k] === 'string') || Object.keys(sample)[0];
+          const numKeys = Object.keys(sample).filter(
+            (k) => k !== labelKey && parseLooseNumber(sample[k]) !== undefined
+          );
+          if (numKeys.length > 0) {
+            const allNums = rows.flatMap((r) => numKeys.map((k) => parseLooseNumber(r[k]) ?? 0));
+            const maxVal = Math.max(100, ...allNums);
+            w.indicators = rows.map((r) => ({
+              name: String(r[labelKey] ?? 'Metric'),
+              max: maxVal,
+            }));
+            w.series = numKeys.map((k) => ({
+              name: k,
+              values: rows.map((r) => parseLooseNumber(r[k]) ?? 0),
+            }));
+          }
+        }
+      }
+      if (!Array.isArray(w.indicators) || w.indicators.length === 0) {
+        w.indicators = [
+          { name: 'Performance', max: 100 },
+          { name: 'Quality', max: 100 },
+          { name: 'Efficiency', max: 100 },
+          { name: 'Velocity', max: 100 },
+        ];
+      } else {
+        w.indicators = (w.indicators as unknown[]).map((ind, i) => {
+          const o = ind && typeof ind === 'object' ? (ind as Record<string, unknown>) : {};
+          return {
+            name: String(o.name ?? o.label ?? `Axis ${i + 1}`),
+            max: parseLooseNumber(o.max) ?? 100,
+          };
+        });
+      }
+      const indLen = (w.indicators as unknown[]).length;
+      if (!Array.isArray(w.series) || w.series.length === 0) {
+        w.series = [{ name: 'Current', values: Array.from({ length: indLen }, () => 78) }];
+      } else {
+        w.series = (w.series as unknown[]).map((s, si) => {
+          const o = s && typeof s === 'object' ? (s as Record<string, unknown>) : {};
+          const rawVals = Array.isArray(o.values) ? o.values : Array.isArray(o.data) ? o.data : [];
+          const vals = Array.from({ length: indLen }, (_, i) => parseLooseNumber(rawVals[i]) ?? 70);
+          return {
+            name: String(o.name ?? o.label ?? `Series ${si + 1}`),
+            values: vals,
+          };
+        });
+      }
+      break;
+    }
+
+    case 'gauge': {
+      w.value = parseLooseNumber(w.value) ?? 75;
+      w.min = parseLooseNumber(w.min) ?? 0;
+      w.max = parseLooseNumber(w.max) ?? 100;
+      if (w.target !== undefined) {
+        const t = parseLooseNumber(w.target);
+        if (t !== undefined) w.target = t;
+        else delete w.target;
+      }
+      break;
+    }
+
+    case 'line':
+    case 'area':
+    case 'bar':
+    case 'horizontal_bar': {
+      if (typeof w.xKey !== 'string' || !w.xKey) w.xKey = 'label';
+      if (!Array.isArray(w.series) || w.series.length === 0) {
+        const rows = Array.isArray(w.inlineData) ? (w.inlineData as Record<string, unknown>[]) : [];
+        const sample = rows[0] || {};
+        const fallbackKey = Object.keys(sample).find((k) => k !== w.xKey && parseLooseNumber(sample[k]) !== undefined) || 'value';
+        w.series = [{ key: fallbackKey, label: String(w.title || 'Value') }];
+      }
+      break;
+    }
+
+    case 'donut':
+    case 'pie':
+    case 'funnel': {
+      if (typeof w.nameKey !== 'string' || !w.nameKey) w.nameKey = 'name';
+      if (typeof w.valueKey !== 'string' || !w.valueKey) w.valueKey = 'value';
+      break;
+    }
+
+    case 'floor_plan': {
+      if (Array.isArray(w.zones)) {
+        w.zones = (w.zones as Record<string, unknown>[]).map((z, i) => ({
+          ...z,
+          id: typeof z.id === 'string' && z.id ? z.id : `z_${i}`,
+          label: String(z.label ?? `Zone ${i + 1}`),
+          x: parseLooseNumber(z.x) ?? (i % 3) * 32 + 4,
+          y: parseLooseNumber(z.y) ?? Math.floor(i / 3) * 28 + 4,
+          w: parseLooseNumber(z.w) ?? 28,
+          h: parseLooseNumber(z.h) ?? 22,
+          utilization: clamp(parseLooseNumber(z.utilization) ?? 72, 0, 100),
+          metric: String(z.metric ?? 'Active'),
+          status: ['optimal', 'healthy', 'watch', 'critical'].includes(String(z.status)) ? z.status : 'healthy',
+        }));
+      }
+      break;
+    }
+
+    case 'route_map': {
+      if (Array.isArray(w.hubs)) {
+        w.hubs = (w.hubs as Record<string, unknown>[]).map((h, i) => ({
+          ...h,
+          id: typeof h.id === 'string' && h.id ? h.id : `h_${i}`,
+          label: String(h.label ?? `Hub ${i + 1}`),
+          code: String(h.code ?? `H${i + 1}`),
+          x: clamp(parseLooseNumber(h.x) ?? 15 + i * 20, 0, 100),
+          y: clamp(parseLooseNumber(h.y) ?? 50, 0, 100),
+          volume: parseLooseNumber(h.volume) ?? 60,
+          status: ['optimal', 'healthy', 'watch', 'critical'].includes(String(h.status)) ? h.status : 'healthy',
+        }));
+      }
+      break;
+    }
+
+    case 'timeline_roadmap': {
+      if (w.todayPct !== undefined) {
+        const tp = parseLooseNumber(w.todayPct);
+        w.todayPct = tp !== undefined ? clamp(tp, 0, 100) : undefined;
+      }
+      if (Array.isArray(w.phases)) {
+        w.phases = (w.phases as Record<string, unknown>[]).map((ph, i) => ({
+          ...ph,
+          id: typeof ph.id === 'string' && ph.id ? ph.id : `p_${i}`,
+          label: String(ph.label ?? `Phase ${i + 1}`),
+          startPct: clamp(parseLooseNumber(ph.startPct) ?? i * 20, 0, 100),
+          endPct: clamp(parseLooseNumber(ph.endPct) ?? Math.min(100, i * 20 + 35), 0, 100),
+          progress: clamp(parseLooseNumber(ph.progress) ?? 50, 0, 100),
+          status: ['complete', 'on_track', 'at_risk', 'upcoming'].includes(String(ph.status)) ? ph.status : 'on_track',
+        }));
+      }
+      break;
+    }
+
+    case 'allocation_grid': {
+      if (Array.isArray(w.segments)) {
+        w.segments = (w.segments as Record<string, unknown>[]).map((s, i) => ({
+          ...s,
+          label: String(s.label ?? `Segment ${i + 1}`),
+          value: parseLooseNumber(s.value) ?? 25,
+          ...(s.percent !== undefined ? { percent: parseLooseNumber(s.percent) } : {}),
+        }));
+      }
+      break;
+    }
+  }
+
+  return w;
+}
+
+function normalizeRawTab(tab: Record<string, unknown>): Record<string, unknown> {
+  return {
+    ...tab,
+    widgets: Array.isArray(tab.widgets)
+      ? tab.widgets.map((w, idx) => normalizeRawWidget(w, idx))
+      : [],
+  };
+}
+
 export function parseAndValidateDashboard(
   raw: string,
   defaults?: {
@@ -117,6 +354,11 @@ export function parseAndValidateDashboard(
       ...(defaults?.dataSource && !parsed.dataSource ? { dataSource: defaults.dataSource } : {}),
       ...(defaults?.model ? { model: defaults.model } : {}),
       ...parsed,
+      tabs: Array.isArray(parsed.tabs)
+        ? parsed.tabs.map((t) =>
+            t && typeof t === 'object' ? normalizeRawTab(t as Record<string, unknown>) : t
+          )
+        : parsed.tabs,
     };
     const validated = DashboardSpecSchema.safeParse(hydrated);
     if (!validated.success) {
@@ -145,6 +387,11 @@ export function parseAndValidateRefine(
         dataSource: fallbackDashboard.dataSource,
         generatedBy: 'gemini',
         ...d,
+        tabs: Array.isArray(d.tabs)
+          ? d.tabs.map((t) =>
+              t && typeof t === 'object' ? normalizeRawTab(t as Record<string, unknown>) : t
+            )
+          : d.tabs,
       };
     }
     if (!parsed.source) parsed.source = 'gemini';
@@ -170,14 +417,14 @@ export function parseAndValidateTab(
 ): { ok: true; data: DashboardTab } | { ok: false; error: string } {
   try {
     const parsed = JSON.parse(extractJsonString(raw)) as Record<string, unknown>;
-    const hydrated: Record<string, unknown> = {
+    const hydrated: Record<string, unknown> = normalizeRawTab({
       id: typeof parsed.id === 'string' && parsed.id ? parsed.id : planTab.id,
       label: typeof parsed.label === 'string' && parsed.label ? parsed.label : planTab.label,
       icon: typeof parsed.icon === 'string' && parsed.icon ? parsed.icon : planTab.icon,
       description: typeof parsed.description === 'string' ? parsed.description : planTab.purpose,
       layout: Array.isArray(parsed.layout) ? parsed.layout : [],
       widgets: Array.isArray(parsed.widgets) ? parsed.widgets : [],
-    };
+    });
     const validated = DashboardTabSchema.safeParse(hydrated);
     if (!validated.success) {
       return { ok: false, error: validated.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') };

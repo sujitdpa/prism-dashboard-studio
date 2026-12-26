@@ -102,7 +102,7 @@ Return a single JSON object with these exact keys:
   }]
 }
 Widget shapes (every widget has id, title, type, optional subtitle/datasetKey/format/unit; format is "number"|"currency"|"percent"|"compact"|"duration"|"integer"):
-- kpi_card: { value, delta?, deltaDirection:"up"|"down"|"neutral", goodDirection:"up"|"down", comparisonLabel?, sparkline?:number[], status:"positive"|"warning"|"negative"|"neutral" }
+- kpi_card: { value, delta?:number (pure number e.g. 4.2 or -1.8, NEVER a string like "+4.2%"), deltaLabel?, deltaDirection:"up"|"down"|"neutral", goodDirection:"up"|"down", comparisonLabel?, sparkline?:number[], status:"positive"|"warning"|"negative"|"neutral" }
 - line|area|bar|horizontal_bar: { xKey, series:[{key,label,type?}], smooth?, showLegend?, inlineData?:row[] }
 - donut|pie|funnel: { nameKey, valueKey, centerLabel?, showLegend?, inlineData?:row[] }
 - scatter: { xKey, yKey, xLabel?, yLabel?, sizeKey?, groupKey?, labelKey?, inlineData?:row[] }
@@ -135,7 +135,7 @@ Rules:
 - Embed 6-10 rows of realistic, real-world-named data directly in each widget's "inlineData" array (do NOT reference external datasetKey).
 - ZERO generic placeholders ("Cohort A", "Item 1", "Product A", "Service A", "User 1").
 - Every widget has: id, title, type, optional subtitle/format/unit (format: "number"|"currency"|"percent"|"compact"|"duration"|"integer").
-- kpi_card: { value, delta?, deltaDirection:"up"|"down"|"neutral", goodDirection:"up"|"down", comparisonLabel?, sparkline?:number[], status:"positive"|"warning"|"negative"|"neutral" }
+- kpi_card: { value, delta?:number (pure number e.g. 4.2 or -1.8, NEVER a string like "+4.2%"), deltaLabel?, deltaDirection:"up"|"down"|"neutral", goodDirection:"up"|"down", comparisonLabel?, sparkline?:number[], status:"positive"|"warning"|"negative"|"neutral" }
 - line|area|bar|horizontal_bar: { xKey, series:[{key,label,type?}], smooth?, showLegend?, inlineData:row[] }
 - donut|pie|funnel: { nameKey, valueKey, centerLabel?, showLegend?, inlineData:row[] }
 - scatter: { xKey, yKey, xLabel?, yLabel?, sizeKey?, groupKey?, labelKey?, inlineData:row[] }

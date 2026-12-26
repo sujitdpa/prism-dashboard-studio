@@ -131,6 +131,39 @@ describe('demoFallback & validator', () => {
     }
   });
 
+  it('normalizes string KPI deltas and missing radar indicators/series from Gemini output', () => {
+    const plan = generateDemoPlan(healthcareBrief);
+    const planTab = plan.tabs[0];
+    const noisyRaw = JSON.stringify({
+      widgets: [
+        { id: 'k1', type: 'kpi_card', title: 'HCAHPS Score', value: 91.2, format: 'percent', delta: '+3.1%', status: 'positive' },
+        { id: 'k2', type: 'kpi_card', title: 'ER Wait Time', value: 28, format: 'integer', delta: '-4 min', status: 'positive' },
+        { id: 'k3', type: 'kpi_card', title: 'Readmissions', value: 7.9, format: 'percent', delta: '-0.8 pts', status: 'positive' },
+        {
+          id: 'r1',
+          type: 'radar',
+          title: 'Quality Scorecard',
+          inlineData: [
+            { metric: 'Safety', current: 92, target: 90 },
+            { metric: 'Speed', current: 78, target: 85 },
+            { metric: 'Satisfaction', current: 91, target: 88 },
+          ],
+        },
+      ],
+    });
+    const parsed = parseAndValidateTab(noisyRaw, planTab);
+    expect(parsed.ok, parsed.ok ? '' : parsed.error).toBe(true);
+    if (parsed.ok) {
+      const k1 = parsed.data.widgets[0];
+      const k2 = parsed.data.widgets[1];
+      const r1 = parsed.data.widgets[3];
+      expect(k1.type === 'kpi_card' && k1.delta).toBe(3.1);
+      expect(k2.type === 'kpi_card' && k2.delta).toBe(-4);
+      expect(r1.type === 'radar' && r1.indicators.length).toBe(3);
+      expect(r1.type === 'radar' && r1.series.length).toBe(2);
+    }
+  });
+
   it('validates all 26 real-world starter demos end-to-end with unique titles and valid layouts', () => {
     expect(STARTER_DEMOS.length).toBe(26);
     const titles = new Set<string>();
