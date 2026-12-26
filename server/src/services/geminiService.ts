@@ -37,18 +37,35 @@ function getClient(): GoogleGenAI {
   return new GoogleGenAI({ apiKey: config.geminiApiKey });
 }
 
+const UNSUPPORTED_SCHEMA_KEYS = new Set([
+  '$schema',
+  'additionalProperties',
+  'minLength',
+  'maxLength',
+  'minProperties',
+  'maxProperties',
+  'uniqueItems',
+  'contains',
+  'minContains',
+  'maxContains',
+  'minItems',
+  'maxItems',
+]);
+
 /**
- * Unwraps zod-to-json-schema's `{ $ref, definitions, $schema }` wrapper into a
- * plain root JSON Schema object acceptable to Gemini structured outputs.
+ * Unwraps zod-to-json-schema's `{ $ref, definitions, $schema }` wrapper and removes
+ * keywords unsupported or overly restrictive in Gemini Interactions API JSON schemas.
  */
-function buildCleanJsonSchema(zodSchema: Parameters<typeof zodToJsonSchema>[0]): Record<string, unknown> {
+function buildCleanJsonSchema(
+  zodSchema: Parameters<typeof zodToJsonSchema>[0]
+): Record<string, unknown> {
   const raw = zodToJsonSchema(zodSchema, { $refStrategy: 'none' }) as Record<string, unknown>;
   const stripUnsupported = (node: unknown): unknown => {
     if (Array.isArray(node)) return node.map(stripUnsupported);
     if (!node || typeof node !== 'object') return node;
     const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(node as Record<string, unknown>)) {
-      if (k === '$schema' || k === 'additionalProperties') continue;
+      if (UNSUPPORTED_SCHEMA_KEYS.has(k)) continue;
       out[k] = stripUnsupported(v);
     }
     return out;
@@ -75,55 +92,54 @@ function isModelNotFoundError(err: unknown): boolean {
   return /\b404\b|not found|is not supported for/i.test(msg);
 }
 
-function isAuthOrQuotaError(err: unknown): boolean {
+function isSchemaTooComplexError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
-  return /\b(401|403|429)\b|API_KEY_INVALID|invalid api key|PERMISSION_DENIED|RESOURCE_EXHAUSTED|quota/i.test(msg);
+  return /\b400\b|INVALID_ARGUMENT|schema/i.test(msg) && !/legacy Interactions API/i.test(msg);
 }
 
-async function callGeminiJson(params: {
+async function callInteractionsJson(params: {
   ai: GoogleGenAI;
   model: string;
   systemInstruction: string;
   input: string;
-  jsonSchema?: Record<string, unknown>;
+  jsonSchema: Record<string, unknown>;
+  enforceSchema: boolean;
 }): Promise<string> {
-  // Primary path: current @google/genai generateContent with JSON mode + schema contract in prompt.
-  // Works reliably across all Gemini API key tiers and handles complex 15-variant discriminated unions.
-  try {
-    const schemaHint = params.jsonSchema
-      ? `\n\nReturn ONLY a single valid JSON object matching this JSON Schema:\n${JSON.stringify(params.jsonSchema)}`
-      : '';
-    const response = await params.ai.models.generateContent({
+  // Modern @google/genai >= 2.0/3.x Interactions API:
+  // mime_type and schema live inside response_format (no legacy response_mime_type, no sampling params).
+  const createWithMode = async (withSchema: boolean) => {
+    const promptInput = withSchema
+      ? params.input
+      : `${params.input}\n\nReturn ONLY a single valid JSON object strictly matching this JSON Schema:\n${JSON.stringify(params.jsonSchema)}`;
+
+    const interaction = await params.ai.interactions.create({
       model: params.model,
-      contents: `${params.input}${schemaHint}`,
-      config: {
-        systemInstruction: params.systemInstruction,
-        responseMimeType: 'application/json',
+      input: promptInput,
+      system_instruction: params.systemInstruction,
+      response_format: {
+        type: 'text',
+        mime_type: 'application/json',
+        ...(withSchema ? { schema: params.jsonSchema } : {}),
       },
     });
-    const text = response.text?.trim();
-    if (text) return text;
-  } catch (err) {
-    if (isAuthOrQuotaError(err) || isModelNotFoundError(err)) {
-      throw err;
-    }
-    // Fall through to Interactions API (May 2026 response_format shape)
+    return extractTextFromInteraction(
+      interaction as { output_text?: string; outputs?: Array<{ type?: string; text?: string }> }
+    );
+  };
+
+  if (!params.enforceSchema) {
+    return createWithMode(false);
   }
 
-  // Fallback path: Interactions API (response_mime_type removed per May 2026 breaking change)
-  const interaction = await params.ai.interactions.create({
-    model: params.model,
-    input: params.input,
-    system_instruction: params.systemInstruction,
-    response_format: {
-      type: 'text',
-      mime_type: 'application/json',
-      ...(params.jsonSchema ? { schema: params.jsonSchema } : {}),
-    },
-  });
-  return extractTextFromInteraction(
-    interaction as { output_text?: string; outputs?: Array<{ type?: string; text?: string }> }
-  );
+  try {
+    return await createWithMode(true);
+  } catch (err) {
+    if (isSchemaTooComplexError(err)) {
+      console.warn(`[gemini] Enforced schema rejected for ${params.model}; retrying with JSON mode + prompt schema`);
+      return createWithMode(false);
+    }
+    throw err;
+  }
 }
 
 async function runStructuredInteraction<T>(params: {
@@ -132,47 +148,49 @@ async function runStructuredInteraction<T>(params: {
   systemInstruction: string;
   input: string;
   jsonSchema: Record<string, unknown>;
+  enforceSchema: boolean;
   validate: (raw: string) => { ok: true; data: T } | { ok: false; error: string };
 }): Promise<{ data: T; usedModel: string }> {
   const ai = getClient();
   const candidates = Array.from(
-    new Set([params.model, params.fallbackModel, 'gemini-3.6-flash', 'gemini-3.5-flash-lite'].filter(Boolean))
+    new Set(
+      [params.model, params.fallbackModel, 'gemini-3.6-flash', 'gemini-3.5-flash-lite'].filter(Boolean)
+    )
   ) as string[];
 
-  let activeModel = candidates[0];
   let lastError: unknown;
 
   for (const candidate of candidates) {
     try {
-      const firstRaw = await callGeminiJson({
+      const firstRaw = await callInteractionsJson({
         ai,
         model: candidate,
         systemInstruction: params.systemInstruction,
         input: params.input,
         jsonSchema: params.jsonSchema,
+        enforceSchema: params.enforceSchema,
       });
-      activeModel = candidate;
 
       const firstCheck = params.validate(firstRaw);
-      if (firstCheck.ok) return { data: firstCheck.data, usedModel: activeModel };
+      if (firstCheck.ok) return { data: firstCheck.data, usedModel: candidate };
 
       // Single targeted auto-repair pass on schema mismatch
       const repairInput = `${params.input}\n\nPREVIOUS OUTPUT FAILED SCHEMA VALIDATION:\n${firstCheck.error}\n\nFix every listed issue and return ONLY corrected JSON.`;
-      const repairRaw = await callGeminiJson({
+      const repairRaw = await callInteractionsJson({
         ai,
         model: candidate,
         systemInstruction: params.systemInstruction,
         input: repairInput,
         jsonSchema: params.jsonSchema,
+        enforceSchema: params.enforceSchema,
       });
       const repairCheck = params.validate(repairRaw);
-      if (repairCheck.ok) return { data: repairCheck.data, usedModel: activeModel };
+      if (repairCheck.ok) return { data: repairCheck.data, usedModel: candidate };
 
       throw new Error(`Gemini output failed schema validation: ${repairCheck.error}`);
     } catch (err) {
       lastError = err;
       if (isModelNotFoundError(err)) {
-        // Try next available model candidate
         continue;
       }
       throw err;
@@ -202,6 +220,7 @@ export async function createDashboardPlan(
     systemInstruction: PLAN_SYSTEM_INSTRUCTION,
     input: buildPlanUserPrompt(brief, profile),
     jsonSchema: schema,
+    enforceSchema: true,
     validate: parseAndValidatePlan,
   });
 
@@ -231,6 +250,8 @@ export async function generateFullDashboard(
     systemInstruction: GENERATE_SYSTEM_INSTRUCTION,
     input: buildGenerateUserPrompt(brief, plan, profile),
     jsonSchema: schema,
+    // Complex 15-variant discriminated union: use JSON mode + schema contract + Zod validation/auto-repair
+    enforceSchema: false,
     validate: parseAndValidateDashboard,
   });
 
@@ -267,6 +288,7 @@ export async function refineExistingDashboard(
     systemInstruction: REFINE_SYSTEM_INSTRUCTION,
     input: buildRefineUserPrompt(dashboard, instruction, activeTabId, profile),
     jsonSchema: schema,
+    enforceSchema: false,
     validate: parseAndValidateRefine,
   });
 
