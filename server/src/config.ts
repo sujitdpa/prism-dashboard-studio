@@ -19,7 +19,7 @@ const rawOrigin = process.env.CORS_ORIGIN?.trim();
 export const config: ServerConfig = {
   port: Number(process.env.PORT || 3001),
   geminiApiKey: process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_API_KEY?.trim() || undefined,
-  geminiPrimaryModel: process.env.GEMINI_MODEL?.trim() || 'gemini-3.6-flash',
+  geminiPrimaryModel: process.env.GEMINI_MODEL?.trim() || 'gemini-3.8-flash',
   geminiFastModel: process.env.GEMINI_FAST_MODEL?.trim() || 'gemini-3.5-flash-lite',
   maxUploadBytes: process.env.VERCEL ? 4 * 1024 * 1024 : 10 * 1024 * 1024, // 4 MB on Vercel serverless, 10 MB standalone
   datasetTtlMs: 2 * 60 * 60 * 1000, // 2 hours

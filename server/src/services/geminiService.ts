@@ -37,7 +37,32 @@ function getClient(): GoogleGenAI {
   return new GoogleGenAI({ apiKey: config.geminiApiKey });
 }
 
-function extractTextFromInteraction(interaction: { outputs?: Array<{ type?: string; text?: string }> }): string {
+/**
+ * Unwraps zod-to-json-schema's `{ $ref, definitions, $schema }` wrapper into a
+ * plain root JSON Schema object acceptable to Gemini structured outputs.
+ */
+function buildCleanJsonSchema(zodSchema: Parameters<typeof zodToJsonSchema>[0]): Record<string, unknown> {
+  const raw = zodToJsonSchema(zodSchema, { $refStrategy: 'none' }) as Record<string, unknown>;
+  const stripUnsupported = (node: unknown): unknown => {
+    if (Array.isArray(node)) return node.map(stripUnsupported);
+    if (!node || typeof node !== 'object') return node;
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(node as Record<string, unknown>)) {
+      if (k === '$schema' || k === 'additionalProperties') continue;
+      out[k] = stripUnsupported(v);
+    }
+    return out;
+  };
+  return stripUnsupported(raw) as Record<string, unknown>;
+}
+
+function extractTextFromInteraction(interaction: {
+  output_text?: string;
+  outputs?: Array<{ type?: string; text?: string }>;
+}): string {
+  if (typeof interaction.output_text === 'string' && interaction.output_text.trim()) {
+    return interaction.output_text.trim();
+  }
   const outputs = interaction.outputs ?? [];
   const textParts = outputs
     .filter((o) => o && (o.type === 'text' || typeof o.text === 'string'))
@@ -45,38 +70,118 @@ function extractTextFromInteraction(interaction: { outputs?: Array<{ type?: stri
   return textParts.join('\n').trim();
 }
 
+function isModelNotFoundError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  return /\b404\b|not found|is not supported for/i.test(msg);
+}
+
+function isAuthOrQuotaError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  return /\b(401|403|429)\b|API_KEY_INVALID|invalid api key|PERMISSION_DENIED|RESOURCE_EXHAUSTED|quota/i.test(msg);
+}
+
+async function callGeminiJson(params: {
+  ai: GoogleGenAI;
+  model: string;
+  systemInstruction: string;
+  input: string;
+  jsonSchema?: Record<string, unknown>;
+}): Promise<string> {
+  // Primary path: current @google/genai generateContent with JSON mode + schema contract in prompt.
+  // Works reliably across all Gemini API key tiers and handles complex 15-variant discriminated unions.
+  try {
+    const schemaHint = params.jsonSchema
+      ? `\n\nReturn ONLY a single valid JSON object matching this JSON Schema:\n${JSON.stringify(params.jsonSchema)}`
+      : '';
+    const response = await params.ai.models.generateContent({
+      model: params.model,
+      contents: `${params.input}${schemaHint}`,
+      config: {
+        systemInstruction: params.systemInstruction,
+        responseMimeType: 'application/json',
+      },
+    });
+    const text = response.text?.trim();
+    if (text) return text;
+  } catch (err) {
+    if (isAuthOrQuotaError(err) || isModelNotFoundError(err)) {
+      throw err;
+    }
+    // Fall through to Interactions API (May 2026 response_format shape)
+  }
+
+  // Fallback path: Interactions API (response_mime_type removed per May 2026 breaking change)
+  const interaction = await params.ai.interactions.create({
+    model: params.model,
+    input: params.input,
+    system_instruction: params.systemInstruction,
+    response_format: {
+      type: 'text',
+      mime_type: 'application/json',
+      ...(params.jsonSchema ? { schema: params.jsonSchema } : {}),
+    },
+  });
+  return extractTextFromInteraction(
+    interaction as { output_text?: string; outputs?: Array<{ type?: string; text?: string }> }
+  );
+}
+
 async function runStructuredInteraction<T>(params: {
   model: string;
+  fallbackModel?: string;
   systemInstruction: string;
   input: string;
   jsonSchema: Record<string, unknown>;
   validate: (raw: string) => { ok: true; data: T } | { ok: false; error: string };
-}): Promise<T> {
+}): Promise<{ data: T; usedModel: string }> {
   const ai = getClient();
+  const candidates = Array.from(
+    new Set([params.model, params.fallbackModel, 'gemini-3.6-flash', 'gemini-3.5-flash-lite'].filter(Boolean))
+  ) as string[];
 
-  const callModel = async (promptInput: string) => {
-    // Current @google/genai Interactions API: no deprecated sampling params (temperature/top_p/top_k)
-    const response = await ai.interactions.create({
-      model: params.model,
-      input: promptInput,
-      system_instruction: params.systemInstruction,
-      response_mime_type: 'application/json',
-      response_format: params.jsonSchema,
-    });
-    return extractTextFromInteraction(response as { outputs?: Array<{ type?: string; text?: string }> });
-  };
+  let activeModel = candidates[0];
+  let lastError: unknown;
 
-  const firstRaw = await callModel(params.input);
-  const firstCheck = params.validate(firstRaw);
-  if (firstCheck.ok) return firstCheck.data;
+  for (const candidate of candidates) {
+    try {
+      const firstRaw = await callGeminiJson({
+        ai,
+        model: candidate,
+        systemInstruction: params.systemInstruction,
+        input: params.input,
+        jsonSchema: params.jsonSchema,
+      });
+      activeModel = candidate;
 
-  // Single targeted auto-repair pass on schema mismatch
-  const repairInput = `${params.input}\n\nPREVIOUS OUTPUT FAILED SCHEMA VALIDATION:\n${firstCheck.error}\n\nReturn ONLY corrected JSON strictly matching the schema.`;
-  const repairRaw = await callModel(repairInput);
-  const repairCheck = params.validate(repairRaw);
-  if (repairCheck.ok) return repairCheck.data;
+      const firstCheck = params.validate(firstRaw);
+      if (firstCheck.ok) return { data: firstCheck.data, usedModel: activeModel };
 
-  throw new Error(`Gemini output failed schema validation after repair: ${repairCheck.error}`);
+      // Single targeted auto-repair pass on schema mismatch
+      const repairInput = `${params.input}\n\nPREVIOUS OUTPUT FAILED SCHEMA VALIDATION:\n${firstCheck.error}\n\nFix every listed issue and return ONLY corrected JSON.`;
+      const repairRaw = await callGeminiJson({
+        ai,
+        model: candidate,
+        systemInstruction: params.systemInstruction,
+        input: repairInput,
+        jsonSchema: params.jsonSchema,
+      });
+      const repairCheck = params.validate(repairRaw);
+      if (repairCheck.ok) return { data: repairCheck.data, usedModel: activeModel };
+
+      throw new Error(`Gemini output failed schema validation: ${repairCheck.error}`);
+    } catch (err) {
+      lastError = err;
+      if (isModelNotFoundError(err)) {
+        // Try next available model candidate
+        continue;
+      }
+      throw err;
+    }
+  }
+
+  throw lastError instanceof Error
+    ? lastError
+    : new Error('Unable to reach any supported Gemini model.');
 }
 
 export async function createDashboardPlan(
@@ -91,8 +196,8 @@ export async function createDashboardPlan(
     };
   }
 
-  const schema = zodToJsonSchema(DashboardPlanSchema, 'DashboardPlan') as Record<string, unknown>;
-  const plan = await runStructuredInteraction({
+  const schema = buildCleanJsonSchema(DashboardPlanSchema);
+  const { data: plan, usedModel } = await runStructuredInteraction({
     model: config.geminiPrimaryModel,
     systemInstruction: PLAN_SYSTEM_INSTRUCTION,
     input: buildPlanUserPrompt(brief, profile),
@@ -104,7 +209,7 @@ export async function createDashboardPlan(
     plan.recommendedTheme = brief.preferredTheme;
   }
 
-  return { plan, source: 'gemini', model: config.geminiPrimaryModel };
+  return { plan, source: 'gemini', model: usedModel };
 }
 
 export async function generateFullDashboard(
@@ -120,8 +225,8 @@ export async function generateFullDashboard(
     };
   }
 
-  const schema = zodToJsonSchema(DashboardSpecSchema, 'DashboardSpec') as Record<string, unknown>;
-  const dashboard = await runStructuredInteraction({
+  const schema = buildCleanJsonSchema(DashboardSpecSchema);
+  const { data: dashboard, usedModel } = await runStructuredInteraction({
     model: config.geminiPrimaryModel,
     systemInstruction: GENERATE_SYSTEM_INSTRUCTION,
     input: buildGenerateUserPrompt(brief, plan, profile),
@@ -133,10 +238,10 @@ export async function generateFullDashboard(
     dashboard: {
       ...dashboard,
       generatedBy: 'gemini',
-      model: config.geminiPrimaryModel,
+      model: usedModel,
     },
     source: 'gemini',
-    model: config.geminiPrimaryModel,
+    model: usedModel,
   };
 }
 
@@ -150,13 +255,15 @@ export async function refineExistingDashboard(
     return refineDemoDashboard(dashboard, instruction, activeTabId);
   }
 
-  const schema = zodToJsonSchema(RefineResponseSchema, 'RefineResponse') as Record<string, unknown>;
-  const model = instruction.length < 80 && /theme|dark|light|compact|spacious|rename|title/i.test(instruction)
-    ? config.geminiFastModel
-    : config.geminiPrimaryModel;
+  const schema = buildCleanJsonSchema(RefineResponseSchema);
+  const preferredModel =
+    instruction.length < 80 && /theme|dark|light|compact|spacious|rename|title/i.test(instruction)
+      ? config.geminiFastModel
+      : config.geminiPrimaryModel;
 
-  const result = await runStructuredInteraction({
-    model,
+  const { data: result, usedModel } = await runStructuredInteraction({
+    model: preferredModel,
+    fallbackModel: config.geminiPrimaryModel,
     systemInstruction: REFINE_SYSTEM_INSTRUCTION,
     input: buildRefineUserPrompt(dashboard, instruction, activeTabId, profile),
     jsonSchema: schema,
@@ -168,9 +275,9 @@ export async function refineExistingDashboard(
     dashboard: {
       ...result.dashboard,
       generatedBy: 'gemini',
-      model,
+      model: usedModel,
     },
     source: 'gemini',
-    model,
+    model: usedModel,
   };
 }
