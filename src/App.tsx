@@ -5,6 +5,7 @@ import {
   Download,
   FolderOpen,
   Globe,
+  Layers,
   LayoutDashboard,
   Lock,
   Monitor,
@@ -30,6 +31,7 @@ import {
   type DashboardPlan,
   type DashboardSpec,
   type DatasetProfile,
+  type DomainWidgetPreset,
   type GridItem,
   type ThemeId,
   type WidgetSpec,
@@ -49,6 +51,7 @@ import { DashboardCanvas } from '@/components/studio/DashboardCanvas.js';
 import { FilterBar } from '@/components/studio/FilterBar.js';
 import { ChatSidebar } from '@/components/studio/ChatSidebar.js';
 import { WidgetEditorModal } from '@/components/studio/WidgetEditorModal.js';
+import { WidgetLibraryDrawer } from '@/components/studio/WidgetLibraryDrawer.js';
 import { ExportModal } from '@/components/studio/ExportModal.js';
 import { GalleryModal } from '@/components/layout/GalleryModal.js';
 
@@ -98,6 +101,7 @@ export function App() {
   const [chatOpen, setChatOpen] = useState(true);
   const [previewMode, setPreviewMode] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [editingWidget, setEditingWidget] = useState<WidgetSpec | null>(null);
+  const [showWidgetLibrary, setShowWidgetLibrary] = useState(false);
   const [showExport, setShowExport] = useState(false);
   const [showGallery, setShowGallery] = useState(false);
   const [savedItems, setSavedItems] = useState<SavedDashboardMeta[]>(() => dashboardStore.list());
@@ -702,7 +706,20 @@ export function App() {
                 </p>
               </div>
               <div className="no-print flex items-center gap-2 text-[11px]" style={{ color: theme.colors.textMuted }}>
-                <span>Density:</span>
+                <button
+                  type="button"
+                  onClick={() => setShowWidgetLibrary(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition hover:opacity-90 cursor-pointer"
+                  style={{
+                    borderColor: theme.colors.primary,
+                    backgroundColor: theme.colors.primarySoft,
+                    color: theme.colors.primary,
+                  }}
+                >
+                  <Layers className="h-3.5 w-3.5" />
+                  Add Widget
+                </button>
+                <span className="hidden sm:inline">Density:</span>
                 <select
                   value={spec.density}
                   onChange={(e) => pushSpecChange({ ...spec, density: e.target.value as DashboardSpec['density'] })}
@@ -779,6 +796,37 @@ export function App() {
               widgets: tab.widgets.map((w) => (w.id === updated.id ? updated : w)),
             }));
             setEditingWidget(null);
+          }}
+        />
+      )}
+
+      {showWidgetLibrary && spec && activeTab && (
+        <WidgetLibraryDrawer
+          dashboardTitle={spec.title}
+          dashboardContext={spec.brief.context}
+          activeTabLabel={activeTab.label}
+          theme={theme}
+          onClose={() => setShowWidgetLibrary(false)}
+          onAddWidget={(preset: DomainWidgetPreset) => {
+            updateActiveTab((tab) => {
+              const newId = `w_lib_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+              const maxY = tab.layout.reduce((a, b) => Math.max(a, b.y + b.h), 0);
+              const cloned = { ...structuredClone(preset.widget), id: newId } as WidgetSpec;
+              return {
+                ...tab,
+                widgets: [...tab.widgets, cloned],
+                layout: [
+                  ...tab.layout,
+                  {
+                    i: newId,
+                    x: 0,
+                    y: maxY,
+                    w: Math.min(12, Math.max(2, preset.recommendedSize.w)),
+                    h: Math.max(2, preset.recommendedSize.h),
+                  },
+                ],
+              };
+            });
           }}
         />
       )}

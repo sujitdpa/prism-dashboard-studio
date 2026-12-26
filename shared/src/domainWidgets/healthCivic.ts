@@ -1,0 +1,116 @@
+import {
+  donutW,
+  gaugeW,
+  hbarW,
+  heatmapW,
+  insightW,
+  kpiW,
+  lineW,
+  p,
+  radarW,
+  scatterW,
+  tableW,
+  type DomainWidgetPreset,
+} from './types.js';
+
+const CAT = 'Health & Civic' as const;
+
+export const HEALTH_CIVIC_WIDGETS: DomainWidgetPreset[] = [
+  // 1. Healthcare Clinic Flow (10)
+  p('healthcare_clinic', CAT, 'hcahps_kpi', { w: 3, h: 3 }, ['hcahps', 'satisfaction', 'patient'], kpiW('Patient Satisfaction (HCAHPS)', 'Top-box discharge score', 91.4, 'percent', 2.8, 'vs 88.6% regional avg', [87.2, 88.1, 88.9, 89.8, 90.6, 91.4])),
+  p('healthcare_clinic', CAT, 'wait_kpi', { w: 3, h: 3 }, ['er', 'wait time', 'triage'], kpiW('Median ER Wait Time', 'Door-to-provider target ≤ 24m', 31, 'integer', -4, 'vs 35m prior week', [42, 39, 36, 35, 33, 31], { unit: 'm', goodDirection: 'down', status: 'warning' })),
+  p('healthcare_clinic', CAT, 'clinic_floor', { w: 12, h: 5 }, ['floor plan', 'er', 'wards', 'graphic'], {
+    type: 'floor_plan',
+    title: 'Clinic Wing & ER Bay Spatial Map',
+    subtitle: 'Live zone utilization — click or hover any bay',
+    floorLabel: 'Level 1 · Outpatient & ER',
+    zones: [
+      { id: 'er', code: 'ER-1', label: 'ER Triage Bays', x: 5, y: 6, w: 30, h: 24, utilization: 89, metric: '16/18 beds', detail: '41m peak wait · +2 float RNs', status: 'watch' },
+      { id: 'card', code: 'C-2', label: 'Cardiology Wing', x: 38, y: 6, w: 28, h: 24, utilization: 74, metric: '11/15 rooms', detail: 'Dr. Maya Patel · 94.2 HCAHPS', status: 'optimal' },
+      { id: 'peds', code: 'P-3', label: 'Pediatrics', x: 69, y: 6, w: 26, h: 24, utilization: 68, metric: '9/13 rooms', detail: 'Dr. Priya Nair · 91% on-time', status: 'healthy' },
+      { id: 'ortho', code: 'O-4', label: 'Orthopedics & Imaging', x: 5, y: 34, w: 43, h: 22, utilization: 71, metric: 'MRI #2 Open', detail: 'Referrals up +9 pts', status: 'optimal' },
+      { id: 'lab', code: 'L-5', label: 'Fast-Track Lab & Rx', x: 52, y: 34, w: 43, h: 22, utilization: 82, metric: '14m TAT', detail: 'Blood panel 14m avg', status: 'healthy' },
+    ],
+  }),
+  p('healthcare_clinic', CAT, 'arrival_heatmap', { w: 6, h: 5 }, ['er', 'arrivals', 'surge', 'heatmap'], heatmapW('ER Arrival Surges (Day × Shift)', 'Rebalance float RNs for evening peaks', ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], ['Morning', 'Afternoon', 'Evening'], [[0,0,22],[1,0,19],[2,0,18],[3,0,20],[4,0,24],[5,0,26],[6,0,21],[0,1,34],[1,1,28],[2,1,27],[3,1,30],[4,1,36],[5,1,32],[6,1,25],[0,2,46],[1,2,39],[2,2,37],[3,2,42],[4,2,48],[5,2,44],[6,2,33]])),
+  p('healthcare_clinic', CAT, 'dept_bar', { w: 6, h: 5 }, ['departments', 'hcahps', 'quality'], hbarW('HCAHPS Score by Department', 'Top-box patient rating (%)', 'percent', 'HCAHPS %', [['Cardiology', 94.2], ['Pediatrics', 92.8], ['Orthopedics', 90.1], ['ER Triage', 84.6]])),
+  p('healthcare_clinic', CAT, 'readmit_trend', { w: 6, h: 4 }, ['readmission', '30 day', 'quality'], lineW('30-Day Readmission vs Referral Follow-Up', 'Rolling monthly clinical quality (%)', 'percent', 'Follow-Up %', 'Readmission %', [['Jul', 72, 11.4], ['Aug', 75, 10.9], ['Sep', 79, 10.2], ['Oct', 82, 9.6], ['Nov', 84, 9.2], ['Dec', 86, 8.8]])),
+  p('healthcare_clinic', CAT, 'ref_funnel', { w: 4, h: 4 }, ['referral', 'outpatient', 'funnel'], donutW('Outpatient Referral Completion', 'Booked to completed consults', 'integer', '1,240', [['Referred', 1240], ['Scheduled', 1010], ['Checked In', 890], ['Completed', 846]], 'funnel')),
+  p('healthcare_clinic', CAT, 'rn_gauge', { w: 4, h: 4 }, ['staffing', 'rn', 'gauge'], gaugeW('Nurse Shift Coverage Ratio', 'Filled vs budgeted RN shifts', 92, 95, '2 float gaps')),
+  p('healthcare_clinic', CAT, 'roster_table', { w: 12, h: 5 }, ['physicians', 'departments', 'table'], tableW('Department & Attending Performance', 'Wait times, HCAHPS, and readmissions', [{ key: 'dept', label: 'Department' }, { key: 'lead', label: 'Lead Attending' }, { key: 'wait', label: 'Wait (m)', format: 'integer', align: 'right' }, { key: 'hcahps', label: 'HCAHPS %', format: 'percent', align: 'right' }, { key: 'flag', label: 'Status', badge: true }], [{ dept: 'Cardiology', lead: 'Dr. Maya Patel', wait: 16, hcahps: 94.2, flag: 'Optimal' }, { dept: 'Pediatrics', lead: 'Dr. Priya Nair', wait: 18, hcahps: 92.8, flag: 'Optimal' }, { dept: 'ER Triage', lead: 'Dr. Lucas Chen', wait: 31, hcahps: 84.6, flag: 'Add 2 RNs' }], 'wait')),
+  p('healthcare_clinic', CAT, 'med_insight', { w: 6, h: 4 }, ['insight', 'rn', 'er'], insightW('Chief Nursing Officer Brief', 'warning', 'Shift 2 float RNs to Mon/Fri 16:00–22:00 to cut ER wait under 24m', 'Outpatient Cardiology & Pediatrics exceed 92% HCAHPS while evening ER surges drive 70% of wait complaints.', ['30-day readmissions fell 2.6 pts after 48h nurse callback workflow.', 'Fast-track lab turnaround holds steady at 14 minutes.'], ['Reassign 2 float RNs from low-census Tue morning to Mon/Fri evening ER.', 'Open direct MRI #2 booking for orthopedic referrals to trim leakage.'])),
+
+  // 2. Nonprofit & Fundraising (10)
+  p('nonprofit_fundraising', CAT, 'raised_kpi', { w: 3, h: 3 }, ['funds', 'donations', 'goal'], kpiW('Annual Funds Raised', 'FY26 total vs $3.2M goal', 2780000, 'currency', 14.2, '$420K Q4 grant gap', [1840, 2020, 2240, 2410, 2600, 2780])),
+  p('nonprofit_fundraising', CAT, 'ret_kpi', { w: 3, h: 3 }, ['donor', 'retention', 'loyalty'], kpiW('Donor Retention Rate', 'Repeat annual givers %', 64.2, 'percent', 3.8, 'vs 45% sector avg', [58, 59.5, 60.8, 62.1, 63.2, 64.2])),
+  p('nonprofit_fundraising', CAT, 'dollar_waffle', { w: 6, h: 5 }, ['efficiency', 'waffle', 'dollar', 'graphic'], {
+    type: 'allocation_grid',
+    title: 'Where Every Donated Dollar Goes',
+    subtitle: 'Audited FY26 program efficiency (100-cell split)',
+    headline: '84¢ of every $1 funds direct community aid — above the 75¢ benchmark.',
+    segments: [
+      { label: 'Direct Program Aid', value: 84, percent: 84 },
+      { label: 'Core Operations', value: 10, percent: 10 },
+      { label: 'Fundraising & Match', value: 6, percent: 6 },
+    ],
+  }),
+  p('nonprofit_fundraising', CAT, 'prog_bar', { w: 6, h: 5 }, ['programs', 'beneficiaries', 'impact'], hbarW('Beneficiaries Reached by Program', 'Unique residents served FY26', 'integer', 'Reached', [['Food Pantry Logistics', 18400], ['Clean Water Initiative', 11200], ['Urban Canopy', 6400], ['Youth Coding Labs', 2900]])),
+  p('nonprofit_fundraising', CAT, 'grant_trend', { w: 6, h: 4 }, ['grants', 'pacing', 'trend'], lineW('Cumulative Fundraising vs Target', 'FY26 monthly pacing ($K)', 'currency', 'Raised ($)', 'Annual Target ($)', [['Q1', 620000, 750000], ['Q2', 1340000, 1500000], ['Q3', 2080000, 2300000], ['Q4', 2780000, 3200000]])),
+  p('nonprofit_fundraising', CAT, 'source_donut', { w: 4, h: 4 }, ['donors', 'grants', 'mix'], donutW('Funding Mix by Source', 'Major gifts vs foundations', 'currency', '$2.78M', [['Foundation Grants', 1240000], ['Major Donors', 820000], ['Monthly Recurring', 460000], ['Corporate Match', 260000]])),
+  p('nonprofit_fundraising', CAT, 'gap_gauge', { w: 4, h: 4 }, ['grant gap', 'goal', 'gauge'], gaugeW('Annual Campaign Progress', '$2.78M raised of $3.20M target', 87, 100, '$420K left')),
+  p('nonprofit_fundraising', CAT, 'cost_scatter', { w: 6, h: 4 }, ['cost', 'efficiency', 'impact'], scatterW('Cost / Beneficiary vs Reach', 'Evaluate program unit economics', 'Cost / Person ($)', 'Reached (K)', [['Food Pantry', 18, 18.4, 28], ['Clean Water', 44, 11.2, 26], ['Urban Canopy', 28, 6.4, 22], ['Coding Labs', 142, 2.9, 20]])),
+  p('nonprofit_fundraising', CAT, 'grants_table', { w: 12, h: 5 }, ['grants', 'pipeline', 'table'], tableW('Active Q4 Grant Pipeline', 'Pending proposals to close $420K gap', [{ key: 'funder', label: 'Foundation / Donor' }, { key: 'program', label: 'Program' }, { key: 'amount', label: 'Ask', format: 'currency', align: 'right' }, { key: 'stage', label: 'Stage', badge: true }], [{ funder: 'Oakwood Civic Trust', program: 'Clean Water', amount: 250000, stage: 'Final Review' }, { funder: 'Meridian Foundation', program: 'Youth Coding Labs', amount: 180000, stage: 'Site Visit' }, { funder: 'Bayshore Rotary', program: 'Urban Canopy', amount: 95000, stage: 'Committed' }], 'amount')),
+  p('nonprofit_fundraising', CAT, 'np_insight', { w: 6, h: 4 }, ['insight', 'board', 'grants'], insightW('Board Impact Summary', 'positive', '84¢ program efficiency positions Oakwood & Meridian grants favorably', 'Annual fundraising sits at 87% of goal with $430K in late-stage pending foundation asks.', ['Monthly recurring donors grew +22% YoY with 64.2% annual retention.', 'Food Pantry reached 18,400 residents at just $18/person delivered.'], ['Deliver audited 100-cell efficiency slide before Oakwood Trust final vote.', 'Launch year-end corporate match sprint to cover remaining $420K gap.'])),
+
+  // 3. Pharma Clinical Trials (10)
+  p('pharma_clinical_trials', CAT, 'enr_kpi', { w: 3, h: 3 }, ['enrollment', 'patients', 'ctms'], kpiW('Randomized Patients', 'Total enrolled across 3 studies', 418, 'integer', 12.6, '88% of 475 target', [310, 336, 358, 381, 401, 418])),
+  p('pharma_clinical_trials', CAT, 'sf_kpi', { w: 3, h: 3 }, ['screen fail', 'rate', 'ctms'], kpiW('Screen Failure Rate', 'Industry avg ~40% (CTMS)', 36.4, 'percent', -2.8, 'vs 39.2% prior quarter', [42, 41, 39.8, 38.4, 37.2, 36.4], { goodDirection: 'down', status: 'positive' })),
+  p('pharma_clinical_trials', CAT, 'trial_timeline', { w: 12, h: 5 }, ['gantt', 'fda', 'database lock', 'graphic'], {
+    type: 'timeline_roadmap',
+    title: 'FDA Study Phase & Database Lock Roadmap',
+    subtitle: 'Protocol milestone pacing across active trials',
+    rangeLabel: '2025 — 2028',
+    todayPct: 58,
+    phases: [
+      { id: 't1', label: 'NEUR-118 Phase I Dose Escalation', owner: 'Tokyo Univ.', startPct: 8, endPct: 52, progress: 92, milestone: '92% · 0 SAEs', status: 'complete' },
+      { id: 't2', label: 'ONC-204 Phase II Enrollment', owner: 'Mayo Clinic', startPct: 22, endPct: 70, progress: 94, milestone: '94% Enrolled', status: 'on_track' },
+      { id: 't3', label: 'CARD-309 Phase III EU Sites', owner: 'Charité Berlin', startPct: 32, endPct: 86, progress: 48, milestone: 'At Risk · Ethics', status: 'at_risk' },
+      { id: 't4', label: 'FDA Database Lock & NDA Prep', owner: 'Reg Affairs', startPct: 72, endPct: 96, progress: 12, milestone: 'Target Q2 2027', status: 'upcoming' },
+    ],
+  }),
+  p('pharma_clinical_trials', CAT, 'screen_funnel', { w: 5, h: 5 }, ['screening', 'randomized', 'funnel'], donutW('Screening-to-Randomized Funnel', 'Cumulative multi-site recruitment', 'integer', '657', [['Pre-Screened', 840], ['Consented', 657], ['Eligible', 442], ['Randomized', 418]], 'funnel')),
+  p('pharma_clinical_trials', CAT, 'site_bar', { w: 7, h: 5 }, ['sites', 'activation', 'velocity'], hbarW('Site Activation Velocity (Days)', 'IRB approval to First Patient In', 'integer', 'Days', [['Mayo Clinic (US)', 42], ['Tokyo Univ. (JP)', 48], ['MD Anderson (US)', 51], ['Charité Berlin (EU)', 94]], 'd')),
+  p('pharma_clinical_trials', CAT, 'enroll_trend', { w: 6, h: 4 }, ['enrollment', 'planned', 'actual'], lineW('Actual vs Planned Enrollment Curve', 'Cumulative randomized subjects', 'integer', 'Actual Patients', 'Protocol Plan', [['Q1', 110, 125], ['Q2', 215, 230], ['Q3', 324, 340], ['Q4', 418, 450]])),
+  p('pharma_clinical_trials', CAT, 'sae_gauge', { w: 4, h: 4 }, ['safety', 'query', 'compliance'], gaugeW('Data Query Resolution (<5d)', 'Clean EDC readiness for DB lock', 86, 95, '9 pts to lock')),
+  p('pharma_clinical_trials', CAT, 'dev_donut', { w: 4, h: 4 }, ['deviations', 'protocol', 'donut'], donutW('Protocol Deviations by Type', 'Minor vs major audit log (28 total)', 'integer', '28 Events', [['Visit Window', 14], ['Lab Timing', 8], ['Informed Consent', 4], ['Dosing Error', 2]])),
+  p('pharma_clinical_trials', CAT, 'sites_table', { w: 12, h: 5 }, ['sites', 'pi', 'table'], tableW('Global Clinical Site Performance', 'Enrollment, screen fail %, and SAE counts', [{ key: 'site', label: 'Clinical Site' }, { key: 'study', label: 'Study' }, { key: 'enrolled', label: 'Enrolled', format: 'integer', align: 'right' }, { key: 'sf', label: 'Screen Fail %', format: 'percent', align: 'right' }, { key: 'status', label: 'Risk', badge: true }], [{ site: 'Mayo Clinic', study: 'ONC-204', enrolled: 94, sf: 31.2, status: 'On Track' }, { site: 'Tokyo Univ.', study: 'NEUR-118', enrolled: 62, sf: 28.4, status: 'Complete' }, { site: 'Charité Berlin', study: 'CARD-309', enrolled: 28, sf: 48.6, status: 'Delayed' }], 'enrolled')),
+  p('pharma_clinical_trials', CAT, 'cmo_insight', { w: 6, h: 4 }, ['insight', 'fda', 'eu sites'], insightW('CMO Trial Oversight Note', 'warning', 'CARD-309 EU ethics backlog threatens Q2 2027 database lock', 'ONC-204 and NEUR-118 outperform the 40% industry screen-fail benchmark with zero SAEs.', ['Mayo Clinic randomized 94% of quota with 31.2% screen fail rate.', 'Charité Berlin activation took 94 days — 2.2x faster at US sites.'], ['Open 3 backup US/UK sites for CARD-309 to offset EU ethics delay.', 'Clarify exclusion criterion #4 to cut Berlin screen-fail spikes.'])),
+
+  // 4. Smart City Transit & EV (10)
+  p('smart_city_transit', CAT, 'rider_kpi', { w: 3, h: 3 }, ['ridership', 'transit', 'daily'], kpiW('Daily System Ridership', 'Bus, ferry, and light rail trips', 184200, 'compact', 6.4, '+11K vs prior month', [162, 168, 171, 176, 180, 184.2])),
+  p('smart_city_transit', CAT, 'ev_kpi', { w: 3, h: 3 }, ['ev', 'charger', 'uptime'], kpiW('EV Charger Uptime %', 'Public 150–350kW DC stalls', 93.8, 'percent', -1.2, 'target 98.0% uptime', [96.2, 95.8, 95.1, 94.6, 94.2, 93.8], { status: 'warning' })),
+  p('smart_city_transit', CAT, 'ev_matrix', { w: 12, h: 5 }, ['ev', 'stalls', 'status board', 'graphic'], {
+    type: 'status_matrix',
+    title: 'Midtown EV Fast-Charging Hub — Live Stall Board',
+    subtitle: '350kW DC stall telemetry & dispatch status',
+    groupLabel: 'Bay A · Midtown Hub',
+    columns: 4,
+    units: [
+      { id: 'c1', label: 'EV-01', subLabel: '350kW DC', metric: '184 kW · 62%', status: 'busy' },
+      { id: 'c2', label: 'EV-02', subLabel: '350kW DC', metric: 'Available', status: 'online' },
+      { id: 'c3', label: 'EV-03', subLabel: '350kW DC', metric: '212 kW · 41%', status: 'busy' },
+      { id: 'c4', label: 'EV-04', subLabel: '150kW DC', metric: 'Available', status: 'online' },
+      { id: 'c5', label: 'EV-05', subLabel: '350kW DC', metric: '98 kW · 89%', status: 'busy' },
+      { id: 'c6', label: 'EV-06', subLabel: '150kW DC', metric: 'Available', status: 'online' },
+      { id: 'c7', label: 'EV-07', subLabel: '350kW DC', metric: 'Fault · Cable', status: 'offline' },
+      { id: 'c8', label: 'EV-08', subLabel: '350kW DC', metric: 'Derated 40%', status: 'degraded' },
+    ],
+  }),
+  p('smart_city_transit', CAT, 'mode_bar', { w: 6, h: 5 }, ['modes', 'ridership', 'bus'], hbarW('Daily Trips by Transit Mode', 'MetroLink municipal network', 'integer', 'Trips / Day', [['Metro Light Rail', 78400], ['Downtown Rapid Bus', 68200], ['Harbor Ferry', 21400], ['Micromobility', 16200]])),
+  p('smart_city_transit', CAT, 'headway_trend', { w: 6, h: 5 }, ['headway', 'on time', 'trend'], lineW('On-Time Headway Adherence %', 'AM vs PM peak service windows', 'percent', 'AM Peak %', 'PM Peak %', [['Mon', 92, 86], ['Tue', 91, 85], ['Wed', 90, 84], ['Thu', 89, 82], ['Fri', 91, 83]])),
+  p('smart_city_transit', CAT, 'co2_gauge', { w: 4, h: 4 }, ['co2', 'climate', 'emissions'], gaugeW('Monthly CO2 Displaced Target', '1,840 of 2,000 tCO2e goal', 92, 95, 'On track')),
+  p('smart_city_transit', CAT, 'rider_donut', { w: 4, h: 4 }, ['fare', 'pass', 'mix'], donutW('Fare Media Adoption', 'Contactless tap vs monthly pass', 'percent', '100%', [['Contactless Tap', 52], ['Monthly Pass', 31], ['Reduced / Senior', 12], ['Single Ticket', 5]])),
+  p('smart_city_transit', CAT, 'ev_trend', { w: 6, h: 4 }, ['charging', 'sessions', 'kwh'], lineW('Daily EV Charging Demand (MWh)', 'Public hub utilization trend', 'number', 'Weekdays (MWh)', 'Weekends (MWh)', [['W1', 12.4, 9.8], ['W2', 13.1, 10.4], ['W3', 13.8, 11.1], ['W4', 14.6, 11.9]])),
+  p('smart_city_transit', CAT, 'routes_table', { w: 12, h: 5 }, ['corridors', 'buses', 'table'], tableW('Transit Corridor Headway & Load', 'Routes needing peak-hour frequency boost', [{ key: 'route', label: 'Route' }, { key: 'riders', label: 'Daily Riders', format: 'integer', align: 'right' }, { key: 'otp', label: 'Headway %', format: 'percent', align: 'right' }, { key: 'status', label: 'Flag', badge: true }], [{ route: 'Metro Light Rail (Blue)', riders: 78400, otp: 93.4, status: 'Optimal' }, { route: 'Downtown Rapid Bus 14', riders: 32600, otp: 81.2, status: 'Add Buses' }, { route: 'Harbor Ferry East', riders: 21400, otp: 95.1, status: 'Optimal' }], 'riders')),
+  p('smart_city_transit', CAT, 'city_insight', { w: 6, h: 4 }, ['insight', 'dispatch', 'ev'], insightW('Civic Mobility Dispatch Note', 'warning', 'Dispatch tech crew to EV-07 & EV-08; add 3 PM peak buses on Route 14', 'Overall ridership grew +6.4% YoY, while Midtown DC charger uptime dipped to 93.8%.', ['Contactless tap reached 52% share, speeding boarding by 18%.', 'MetroLink displaced 1,840 tCO2e this month across electrified corridors.'], ['Prioritize EV-07 cable fault replacement within 4 hours.', 'Deploy 3 articulated buses to Route 14 during 16:30–18:30 surge.'])),
+];

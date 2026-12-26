@@ -1,0 +1,125 @@
+import {
+  donutW,
+  gaugeW,
+  hbarW,
+  heatmapW,
+  insightW,
+  kpiW,
+  lineW,
+  p,
+  radarW,
+  scatterW,
+  tableW,
+  type DomainWidgetPreset,
+} from './types.js';
+
+const CAT = 'Tech & Ops' as const;
+
+export const TECH_OPS_WIDGETS: DomainWidgetPreset[] = [
+  // 1. Cloud SRE Telemetry (10)
+  p('cloud_sre', CAT, 'slo_kpi', { w: 3, h: 3 }, ['uptime', 'slo', 'availability'], kpiW('Platform Uptime SLO', '30-day rolling availability', 99.96, 'percent', 0.02, 'target 99.95%', [99.91, 99.93, 99.94, 99.95, 99.96, 99.96])),
+  p('cloud_sre', CAT, 'p95_kpi', { w: 3, h: 3 }, ['latency', 'p95', 'api'], kpiW('P95 API Latency', 'Global edge-to-DB median', 148, 'number', -18, 'vs 166ms baseline', [182, 174, 166, 159, 153, 148], { unit: 'ms', goodDirection: 'down', status: 'positive' })),
+  p('cloud_sre', CAT, 'req_flow', { w: 12, h: 4 }, ['architecture', 'latency', 'services', 'graphic'], {
+    type: 'pipeline_flow',
+    title: 'Critical Request Path & Latency Breakdown',
+    subtitle: 'End-to-end production path across us-east-1',
+    stages: [
+      { id: 'edge', code: 'CDN', label: 'edge-gateway', metric: '19 ms', subMetric: '3,120 req/s', dropOff: '99.99%', status: 'optimal', owner: 'Edge Team' },
+      { id: 'auth', code: 'IAM', label: 'auth-token-svc', metric: '36 ms', subMetric: 'JWT verify', dropOff: '99.98%', status: 'optimal', owner: 'Identity' },
+      { id: 'api', code: 'API', label: 'billing-ledger-api', metric: '88 ms', subMetric: 'REST + gRPC', dropOff: '99.95%', status: 'healthy', owner: 'Platform' },
+      { id: 'wrk', code: 'Q', label: 'stripe-webhook-worker', metric: '194 ms', subMetric: 'Lag 3x spike', dropOff: '99.84%', status: 'watch', owner: 'Billing' },
+      { id: 'db', code: 'DB', label: 'pg-primary-us-east', metric: '52 ms', subMetric: 'CPU 78%', status: 'healthy', owner: 'Data Infra' },
+    ],
+  }),
+  p('cloud_sre', CAT, 'error_heatmap', { w: 6, h: 5 }, ['errors', '5xx', 'bursts', 'heatmap'], heatmapW('5xx Error Bursts (UTC Hour × Service)', 'Spikes concentrated 14:00–16:00 UTC', ['08h', '11h', '14h', '17h', '20h'], ['edge-gateway', 'auth-token-svc', 'webhook-worker', 'search-eu'], [[0,0,2],[1,0,3],[2,0,5],[3,0,2],[4,0,1],[0,1,1],[1,1,2],[2,1,4],[3,1,1],[4,1,1],[0,2,4],[1,2,8],[2,2,26],[3,2,11],[4,2,3],[0,3,3],[1,3,5],[2,3,14],[3,3,6],[4,3,2]])),
+  p('cloud_sre', CAT, 'throughput_trend', { w: 6, h: 5 }, ['rps', 'traffic', 'latency'], lineW('Throughput vs P99 Latency', 'Hourly rolling telemetry', 'number', 'Req / sec', 'P99 Latency (ms)', [['08:00', 2140, 210], ['10:00', 2680, 245], ['12:00', 3010, 290], ['14:00', 3420, 412], ['16:00', 3180, 325], ['18:00', 2540, 228]])),
+  p('cloud_sre', CAT, 'budget_gauge', { w: 4, h: 4 }, ['error budget', 'burn', 'slo'], gaugeW('Remaining Error Budget', '30-day rolling window (99.95% SLO)', 68, 50, 'Healthy Buffer')),
+  p('cloud_sre', CAT, 'latency_bar', { w: 5, h: 5 }, ['services', 'p95', 'bottleneck'], hbarW('P95 Latency by Microservice', 'Top slow services (ms)', 'number', 'P95 ms', [['stripe-webhook-worker', 194], ['search-indexer-eu', 162], ['billing-ledger-api', 88], ['pg-primary-us-east', 52], ['auth-token-svc', 36]], 'ms')),
+  p('cloud_sre', CAT, 'cluster_matrix', { w: 6, h: 4 }, ['nodes', 'k8s', 'status', 'graphic'], {
+    type: 'status_matrix',
+    title: 'Multi-Region Cluster Node Health',
+    subtitle: 'Live Kubernetes node pool readiness',
+    groupLabel: 'Prod Fleet · 8 Pools',
+    columns: 4,
+    units: [
+      { id: 'n1', label: 'us-east-a', subLabel: '24 nodes', metric: '99.99%', status: 'online' },
+      { id: 'n2', label: 'us-east-b', subLabel: '24 nodes', metric: '99.97%', status: 'online' },
+      { id: 'n3', label: 'us-west-2', subLabel: '16 nodes', metric: 'CPU 62%', status: 'busy' },
+      { id: 'n4', label: 'eu-central-1', subLabel: '18 nodes', metric: 'Lag +18ms', status: 'degraded' },
+      { id: 'n5', label: 'ap-south-1', subLabel: '10 nodes', metric: '99.96%', status: 'online' },
+      { id: 'n6', label: 'worker-pool', subLabel: '12 pods', metric: 'Scaling', status: 'busy' },
+      { id: 'n7', label: 'pg-replica-1', subLabel: 'RDS', metric: '4ms lag', status: 'online' },
+      { id: 'n8', label: 'redis-cache', subLabel: 'Cluster', metric: 'Hit 97%', status: 'online' },
+    ],
+  }),
+  p('cloud_sre', CAT, 'incidents_table', { w: 12, h: 5 }, ['incidents', 'mttr', 'table'], tableW('Recent SEV-1 / SEV-2 Incident Log', 'Root causes and MTTR resolution', [{ key: 'id', label: 'Incident' }, { key: 'svc', label: 'Service' }, { key: 'mttr', label: 'MTTR (m)', format: 'integer', align: 'right' }, { key: 'sev', label: 'Severity', badge: true }], [{ id: 'INC-482', svc: 'stripe-webhook-worker', mttr: 28, sev: 'SEV-2' }, { id: 'INC-479', svc: 'search-indexer-eu', mttr: 41, sev: 'SEV-2' }, { id: 'INC-471', svc: 'pg-primary-us-east', mttr: 14, sev: 'SEV-3' }], 'mttr')),
+  p('cloud_sre', CAT, 'sre_insight', { w: 6, h: 4 }, ['insight', 'slo', 'autoscale'], insightW('Reliability Action Plan', 'warning', 'Autoscale stripe-webhook-worker before 14:00 UTC peak window', 'Error budget remains strong at 68%, but webhook queue lag accounts for 52% of P99 spikes.', ['edge-gateway & auth-token-svc held 99.98%+ uptime all week.', 'pg-primary-us-east CPU hits 78% during EU afternoon overlap.'], ['Raise HPA minReplicas from 6 → 12 on stripe-webhook-worker.', 'Shift batch re-indexing on search-indexer-eu to 03:00 UTC.'])),
+
+  // 2. Fintech & Card Fraud (10)
+  p('fintech_fraud', CAT, 'auth_kpi', { w: 3, h: 3 }, ['approval', 'auth', 'payments'], kpiW('Auth Approval Rate', 'Authorized ÷ total card attempts', 96.4, 'percent', 0.9, 'vs 95.5% baseline', [94.8, 95.2, 95.5, 95.9, 96.1, 96.4])),
+  p('fintech_fraud', CAT, 'cb_kpi', { w: 3, h: 3 }, ['chargeback', 'bps', 'risk'], kpiW('Chargeback Ratio', 'Visa threshold 90 bps', 5.2, 'number', -1.6, 'down from 6.8 bps', [7.8, 7.1, 6.8, 6.2, 5.7, 5.2], { unit: 'bps', goodDirection: 'down', status: 'positive' })),
+  p('fintech_fraud', CAT, 'risk_flow', { w: 12, h: 4 }, ['radar', '3ds', 'pipeline', 'graphic'], {
+    type: 'pipeline_flow',
+    title: 'Real-Time Payment Risk Decision Pipeline',
+    subtitle: 'Authorization screening & step-up friction',
+    stages: [
+      { id: 'in', code: 'IN', label: 'Checkout Auth', metric: '$2.21M', subMetric: '100% traffic', dropOff: '−1.2%', status: 'healthy', owner: 'Checkout' },
+      { id: 'ml', code: 'ML', label: 'Stripe Radar ML', metric: '98.8%', subMetric: '142 rules hit', dropOff: '−0.9%', status: 'optimal', owner: 'Risk ML' },
+      { id: 'tds', code: '3DS', label: 'Adaptive 3DS2', metric: '4.1%', subMetric: 'Challenged', dropOff: '−0.3%', status: 'watch', owner: 'Fraud Ops' },
+      { id: 'bnk', code: 'BNK', label: 'Issuer Auth', metric: '96.4%', subMetric: 'Approved', status: 'optimal', owner: 'Networks' },
+    ],
+  }),
+  p('fintech_fraud', CAT, 'rule_bar', { w: 6, h: 5 }, ['blocked', 'rules', 'fraud'], hbarW('Blocked Fraud Volume by Rule', 'Prevented loss ($) past 30 days', 'currency', 'Blocked $', [['BIN Velocity Limit', 184000], ['AVS / CVV Mismatch', 112000], ['High-Risk Geo IP', 86000], ['Device Reuse Burst', 64000], ['Prepaid Card Spike', 36000]])),
+  p('fintech_fraud', CAT, 'fp_trend', { w: 6, h: 5 }, ['false positive', 'approval', 'trend'], lineW('False Positive vs Dispute Rate', 'Daily tuning impact after 3DS2 update', 'percent', 'False Positive %', '3DS Challenge %', [['Mon', 2.4, 5.1], ['Tue', 2.2, 4.8], ['Wed', 2.0, 4.4], ['Thu', 1.9, 4.2], ['Fri', 1.8, 4.1]])),
+  p('fintech_fraud', CAT, 'network_donut', { w: 4, h: 5 }, ['visa', 'mastercard', 'amex', 'mix'], donutW('Disputes by Card Network', 'Open chargeback cases (148 total)', 'integer', '148 Cases', [['Visa', 68], ['Mastercard', 54], ['Amex', 18], ['Discover', 8]])),
+  p('fintech_fraud', CAT, 'sla_gauge', { w: 4, h: 4 }, ['review', 'sla', 'queue'], gaugeW('Review Queue SLA (<6h)', 'Manual analyst cases cleared on time', 91, 90, 'Within SLA')),
+  p('fintech_fraud', CAT, 'bin_scatter', { w: 6, h: 5 }, ['bin', 'merchant', 'risk'], scatterW('Merchant Risk Score vs Dispute bps', 'Identify outliers needing step-up rules', 'Risk Score', 'Chargeback bps', [['Digital Gift Co', 84, 18.2, 28], ['Nordic Travel', 62, 8.4, 24], ['ElectroMart', 48, 4.9, 22], ['CloudApps Pro', 22, 1.8, 18]])),
+  p('fintech_fraud', CAT, 'dispute_table', { w: 12, h: 5 }, ['disputes', 'merchants', 'table'], tableW('High-Risk Merchant Review Queue', 'Escalated disputes approaching deadline', [{ key: 'merchant', label: 'Merchant' }, { key: 'network', label: 'Network' }, { key: 'amount', label: 'At Risk', format: 'currency', align: 'right' }, { key: 'bps', label: 'CB bps', format: 'number', align: 'right' }, { key: 'status', label: 'Queue', badge: true }], [{ merchant: 'Digital Gift Co', network: 'Mastercard', amount: 42800, bps: 18.2, status: '3DS Forced' }, { merchant: 'Nordic Travel', network: 'Visa', amount: 28400, bps: 8.4, status: 'Monitoring' }, { merchant: 'QuickTickets EU', network: 'Visa', amount: 19200, bps: 11.1, status: 'Manual Review' }], 'amount')),
+  p('fintech_fraud', CAT, 'risk_insight', { w: 6, h: 4 }, ['insight', 'fraud', '3ds'], insightW('Risk Operations Alert', 'warning', 'BIN-attack blocked on prepaid Mastercard; tune gift-card 3DS >$250', 'Velocity throttling stopped 98.4% of Tuesday night card-testing without denting good-buyer approval.', ['Adyen Risk cut EU false declines 0.4 pts after SCA exemption rules.', 'Chargeback ratio improved to 5.2 bps vs 90 bps Visa ceiling.'], ['Force adaptive 3DS2 on digital gift-card checkouts above $250.', 'Block device fingerprints exceeding 3 failed attempts in 10 minutes.'])),
+
+  // 3. Cybersecurity SOC (10)
+  p('cybersecurity_soc', CAT, 'mttc_kpi', { w: 3, h: 3 }, ['mttc', 'contain', 'soc'], kpiW('Mean Time to Contain', 'Alert trigger to endpoint isolation', 18, 'integer', -6, 'vs 24m last month', [29, 27, 24, 22, 20, 18], { unit: 'm', goodDirection: 'down', status: 'positive' })),
+  p('cybersecurity_soc', CAT, 'patch_kpi', { w: 3, h: 3 }, ['patch', 'cve', 'edr'], kpiW('EDR Patch Compliance', 'Fleet patched within 72h SLA', 94.2, 'percent', 3.4, 'target 95.0%', [88, 89.5, 91, 92.2, 93.4, 94.2])),
+  p('cybersecurity_soc', CAT, 'soar_flow', { w: 12, h: 4 }, ['soar', 'triage', 'waf', 'graphic'], {
+    type: 'pipeline_flow',
+    title: 'SOAR Automated Threat Containment Pipeline',
+    subtitle: 'Raw telemetry funnel to resolved security incidents',
+    stages: [
+      { id: 'waf', code: 'WAF', label: 'Cloudflare WAF', metric: '14.2K', subMetric: 'Probes blocked', dropOff: '97%', status: 'optimal', owner: 'NetSec' },
+      { id: 'edr', code: 'EDR', label: 'CrowdStrike + Okta', metric: '426', subMetric: 'Detections', dropOff: '82%', status: 'healthy', owner: 'SOC L1' },
+      { id: 'tri', code: 'TRI', label: 'SOAR Auto-Triage', metric: '74', subMetric: 'Case queue', dropOff: '96%', status: 'watch', owner: 'SOC L2' },
+      { id: 'res', code: 'OK', label: 'Contained & Patched', metric: '18 min', subMetric: 'Median MTTC', status: 'optimal', owner: 'SecEng' },
+    ],
+  }),
+  p('cybersecurity_soc', CAT, 'alert_bar', { w: 6, h: 5 }, ['alerts', 'severity', 'triage'], hbarW('Open Detections by Attack Vector', 'Active correlated CrowdStrike / Okta cases', 'integer', 'Alerts', [['Credential Stuffing', 28], ['Suspicious PowerShell', 19], ['OAuth Consent Risk', 14], ['Exposed S3 / IAM', 8], ['Malware Quarantine', 5]])),
+  p('cybersecurity_soc', CAT, 'phish_trend', { w: 6, h: 5 }, ['phishing', 'awareness', 'training'], lineW('Phishing Sim Click vs Report Rate', 'Monthly employee resilience tests', 'percent', 'Reported %', 'Clicked %', [['Jul', 38, 6.2], ['Aug', 44, 5.4], ['Sep', 51, 4.6], ['Oct', 58, 3.8], ['Nov', 64, 3.1], ['Dec', 69, 2.6]])),
+  p('cybersecurity_soc', CAT, 'posture_radar', { w: 5, h: 5 }, ['nist', 'posture', 'radar'], radarW('Security Posture Scorecard', 'Current vs target maturity (0–100)', [['Identify', 100], ['Protect', 100], ['Detect', 100], ['Respond', 100], ['Recover', 100]], [['Current', [86, 91, 94, 88, 79]], ['Target', [95, 95, 95, 95, 90]]])),
+  p('cybersecurity_soc', CAT, 'cve_gauge', { w: 4, h: 4 }, ['cve', 'critical', 'patch'], gaugeW('Critical CVE 72h Remediation', 'Zero-day & CVSS 9+ closure rate', 89, 95, '2 open overdue')),
+  p('cybersecurity_soc', CAT, 'sev_donut', { w: 4, h: 4 }, ['severity', 'mix', 'donut'], donutW('Alerts by Severity Tier', 'Past 7 days triaged volume', 'integer', '74 Cases', [['Low', 36], ['Medium', 24], ['High', 11], ['Critical', 3]])),
+  p('cybersecurity_soc', CAT, 'cve_table', { w: 12, h: 5 }, ['vulnerabilities', 'cve', 'table'], tableW('Priority Unpatched CVEs & IAM Findings', 'Assets requiring immediate remediation', [{ key: 'cve', label: 'Finding' }, { key: 'asset', label: 'Asset' }, { key: 'cvss', label: 'CVSS', format: 'number', align: 'right' }, { key: 'age', label: 'Age (h)', format: 'integer', align: 'right' }, { key: 'status', label: 'SLA', badge: true }], [{ cve: 'CVE-2026-4412', asset: 'bastion-eu-02', cvss: 9.4, age: 82, status: 'Overdue' }, { cve: 'IAM-Wildcard-Role', asset: 'analytics-lambda', cvss: 8.1, age: 41, status: 'In Progress' }, { cve: 'CVE-2026-3988', asset: 'jenkins-build-4', cvss: 7.5, age: 29, status: 'Scheduled' }], 'cvss')),
+  p('cybersecurity_soc', CAT, 'soc_insight', { w: 6, h: 4 }, ['insight', 'ciso', 'cve'], insightW('CISO Daily Briefing', 'critical', '2 critical CVEs exceed 72h SLA on bastion-eu-02', 'SOAR automation trimmed alert noise 96% and pushed phishing click rate to a record low 2.6%.', ['CrowdStrike quarantined 5 malware payloads automatically before L1 triage.', 'Okta FastPass rollout covers 94% of engineering laptops.'], ['Force emergency patch window on bastion-eu-02 tonight.', 'Enable FIDO2 step-up enforcement for all OAuth app consent grants.'])),
+
+  // 4. Gaming & LiveOps Economy (10)
+  p('gaming_liveops', CAT, 'dau_kpi', { w: 3, h: 3 }, ['dau', 'players', 'growth'], kpiW('Daily Active Users', 'Cross-platform (PC, Console, Mobile)', 842000, 'compact', 18.6, 'Season 4 launch lift', [640, 680, 710, 760, 810, 842])),
+  p('gaming_liveops', CAT, 'd7_kpi', { w: 3, h: 3 }, ['retention', 'd7', 'churn'], kpiW('D7 Player Retention', 'New cohort returning Day 7', 34.8, 'percent', 3.1, 'vs 31.7% Season 3', [29.4, 30.8, 31.7, 32.9, 34.1, 34.8])),
+  p('gaming_liveops', CAT, 'liveops_roadmap', { w: 12, h: 4 }, ['season', 'events', 'roadmap', 'graphic'], {
+    type: 'timeline_roadmap',
+    title: 'Season 4 LiveOps Event Calendar',
+    subtitle: 'Major content drops & economy rebalance beats',
+    rangeLabel: 'Week 1 — Week 12',
+    todayPct: 52,
+    phases: [
+      { id: 'g1', label: 'Season 4 Launch + Battle Pass', owner: 'LiveOps', startPct: 0, endPct: 26, progress: 100, milestone: '+18.6% DAU', status: 'complete' },
+      { id: 'g2', label: 'Guild Wars Arena Tournament', owner: 'Gameplay', startPct: 24, endPct: 62, progress: 78, milestone: 'D7 +3.1 pts', status: 'on_track' },
+      { id: 'g3', label: 'Tier 12 XP Rebalance Hotfix', owner: 'Economy', startPct: 48, endPct: 66, progress: 40, milestone: 'Thursday Patch', status: 'at_risk' },
+      { id: 'g4', label: 'Double-XP Mobile Weekend', owner: 'Events', startPct: 72, endPct: 92, progress: 0, milestone: 'Upcoming', status: 'upcoming' },
+    ],
+  }),
+  p('gaming_liveops', CAT, 'ret_curve', { w: 6, h: 5 }, ['retention', 'd1', 'd30', 'curve'], lineW('Cohort Retention: Season 4 vs 3', 'Day-over-day player return %', 'percent', 'Season 4 %', 'Season 3 %', [['D1', 54, 49], ['D3', 43, 39], ['D7', 34.8, 31.7], ['D14', 24.1, 21.8], ['D30', 16.4, 14.9]])),
+  p('gaming_liveops', CAT, 'rev_donut', { w: 4, h: 5 }, ['revenue', 'battle pass', 'store'], donutW('In-Game Revenue Breakdown', 'Gross bookings by SKU type', 'currency', '$3.84M', [['Battle Pass Premium', 1620000], ['Cosmetic Bundles', 1240000], ['Currency Packs', 680000], ['Guild Boosters', 300000]])),
+  p('gaming_liveops', CAT, 'arpdau_bar', { w: 5, h: 5 }, ['arpdau', 'platform', 'monetization'], hbarW('ARPDAU by Platform', 'Average revenue per daily player', 'currency', 'ARPDAU $', [['PC (Steam)', 0.64], ['PS5 / Xbox', 0.58], ['iOS', 0.41], ['Android', 0.28]])),
+  p('gaming_liveops', CAT, 'sink_trend', { w: 6, h: 4 }, ['economy', 'inflation', 'gold'], lineW('Currency Faucet vs Sink Balance', 'Daily Iron Gold earned vs spent (M)', 'number', 'Earned (M)', 'Spent (M)', [['W1', 14.2, 13.8], ['W2', 16.4, 14.1], ['W3', 18.8, 14.5], ['W4', 19.2, 15.2]])),
+  p('gaming_liveops', CAT, 'pass_gauge', { w: 4, h: 4 }, ['battle pass', 'attach', 'gauge'], gaugeW('Battle Pass Attach Rate', 'Active players owning Season 4 pass', 26, 28, '2 pts to target')),
+  p('gaming_liveops', CAT, 'bundles_table', { w: 12, h: 5 }, ['bundles', 'skins', 'table'], tableW('Top Performing Store Bundles', 'Revenue and conversion past 14 days', [{ key: 'sku', label: 'Bundle / Item' }, { key: 'rev', label: 'Revenue', format: 'currency', align: 'right' }, { key: 'units', label: 'Units', format: 'integer', align: 'right' }, { key: 'trend', label: 'Status', badge: true }], [{ sku: 'Ironfall S4 Premium Pass', rev: 1620000, units: 162000, trend: 'Peak' }, { sku: 'Obsidian Valkyrie Skin', rev: 486000, units: 32400, trend: 'Trending' }, { sku: 'Arena Guild Banner Pack', rev: 214000, units: 26750, trend: 'Steady' }], 'rev')),
+  p('gaming_liveops', CAT, 'game_insight', { w: 6, h: 4 }, ['insight', 'economy', 'week 2'], insightW('LiveOps Producer Brief', 'info', 'Iron Gold inflation rose 26% in Week 4 — ship Tier 12 rebalance hotfix', 'Season 4 launch lifted DAU +18.6%, while excess guild tournament gold threatens store pricing.', ['Guild Wars Arena boosted D7 retention +3.1 pts vs Season 3.', 'Mobile players stall sharply at Battle Pass Tier 12 XP gate.'], ['Add cosmetic gold-sink auction house ahead of Double-XP Weekend.', 'Trim Tier 12 XP requirement 18% in Thursday patch.'])),
+];

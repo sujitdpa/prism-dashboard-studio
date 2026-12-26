@@ -1,0 +1,136 @@
+import {
+  donutW,
+  gaugeW,
+  hbarW,
+  heatmapW,
+  insightW,
+  kpiW,
+  lineW,
+  p,
+  scatterW,
+  tableW,
+  type DomainWidgetPreset,
+} from './types.js';
+
+const CAT = 'Consumer & Media' as const;
+
+export const CONSUMER_MEDIA_WIDGETS: DomainWidgetPreset[] = [
+  // 1. Restaurant & Menu Margin (10)
+  p('restaurant_margin', CAT, 'covers_kpi', { w: 3, h: 3 }, ['covers', 'guests', 'volume'], kpiW('Weekly Covers', 'Total seated guests across shifts', 1480, 'integer', 8.2, 'vs 1,368 prior week', [1290, 1320, 1360, 1395, 1430, 1480])),
+  p('restaurant_margin', CAT, 'food_cost_kpi', { w: 3, h: 3 }, ['food cost', 'margin', 'cogs'], kpiW('Blended Food Cost %', 'COGS ÷ food revenue (goal ≤ 28%)', 29.4, 'percent', 1.1, 'vs 28.3% target', [27.8, 28.1, 28.4, 28.9, 29.1, 29.4], { goodDirection: 'down', status: 'warning' })),
+  p('restaurant_margin', CAT, 'dining_floor', { w: 12, h: 5 }, ['floor plan', 'seating', 'occupancy', 'graphic'], {
+    type: 'floor_plan',
+    title: 'Dining Room Seat Occupancy Blueprint',
+    subtitle: 'Peak Friday 19:30 seating snapshot',
+    floorLabel: 'Main Floor & Patio',
+    zones: [
+      { id: 'main', code: 'Z-A', label: 'Main Dining Room', x: 5, y: 6, w: 42, h: 28, utilization: 96, metric: '46/48 seats', detail: 'Avg turn 64m · 6 waiting', status: 'critical' },
+      { id: 'bar', code: 'BAR', label: 'Raw Bar & Cocktails', x: 50, y: 6, w: 24, h: 28, utilization: 88, metric: '14/16 stools', detail: 'Espresso Tonic top margin', status: 'watch' },
+      { id: 'patio', code: 'OUT', label: 'Heated Courtyard', x: 77, y: 6, w: 18, h: 50, utilization: 75, metric: '18/24 seats', detail: '2 tables opening soon', status: 'optimal' },
+      { id: 'pdr', code: 'PDR', label: 'Private Tasting Room', x: 5, y: 38, w: 34, h: 18, utilization: 100, metric: 'Party of 12', detail: 'Prix-fixe pairing ($1,440)', status: 'optimal' },
+      { id: 'pass', code: 'B-OH', label: 'Kitchen Pass & Prep', x: 42, y: 38, w: 32, h: 18, utilization: 84, metric: '11m ticket', detail: 'Miso Salmon Bowl peak', status: 'healthy' },
+    ],
+  }),
+  p('restaurant_margin', CAT, 'menu_matrix', { w: 6, h: 5 }, ['menu engineering', 'margin', 'dishes'], scatterW('Menu Matrix: Popularity vs Margin', 'Stars (top-right) vs Plowhorses (bottom-right)', 'Orders / Week', 'Gross Margin %', [['Miso Salmon Bowl', 210, 74, 28], ['Sourdough Margherita', 265, 79, 30], ['Espresso Tonic', 180, 86, 22], ['Lobster Tagliatelle', 145, 58, 26], ['Truffle Fries', 195, 81, 20]])),
+  p('restaurant_margin', CAT, 'shift_heatmap', { w: 6, h: 5 }, ['occupancy', 'heatmap', 'shifts'], heatmapW('Seat Occupancy % by Day × Shift', 'Spot soft Tuesday/Wednesday lunches', ['Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], ['Lunch', 'Dinner', 'Brunch'], [[0,0,42],[1,0,46],[2,0,58],[3,0,72],[4,0,66],[5,0,62],[0,1,68],[1,1,71],[2,1,84],[3,1,96],[4,1,98],[5,1,74],[0,2,0],[1,2,0],[2,2,0],[3,2,0],[4,2,88],[5,2,94]])),
+  p('restaurant_margin', CAT, 'res_funnel', { w: 4, h: 5 }, ['reservation', 'no show', 'funnel'], donutW('Booking-to-Seated Funnel', 'Weekly Resy guest conversion', 'integer', '1,480', [['Booked', 1890], ['Confirmed', 1640], ['Seated', 1480]], 'funnel')),
+  p('restaurant_margin', CAT, 'check_trend', { w: 6, h: 4 }, ['check size', 'revpash', 'trend'], lineW('Avg Check Size: Dinner vs Lunch', 'Trailing 6 weeks ($)', 'currency', 'Dinner Check', 'Lunch Check', [['W1', 64, 31], ['W2', 66, 32], ['W3', 68, 33], ['W4', 69, 33], ['W5', 71, 34], ['W6', 73, 35]])),
+  p('restaurant_margin', CAT, 'turn_gauge', { w: 4, h: 4 }, ['table turn', 'speed', 'gauge'], gaugeW('Table Turn Target (60 min)', 'Peak Friday dinner avg 64 min', 82, 90, '4 min over')),
+  p('restaurant_margin', CAT, 'menu_table', { w: 12, h: 5 }, ['dishes', 'margin', 'table'], tableW('Menu Engineering Item Breakdown', 'Unit cost, price, and weekly contribution', [{ key: 'dish', label: 'Dish / Drink' }, { key: 'price', label: 'Price', format: 'currency', align: 'right' }, { key: 'margin', label: 'Margin %', format: 'percent', align: 'right' }, { key: 'sold', label: 'Sold / Wk', format: 'integer', align: 'right' }, { key: 'tag', label: 'Class', badge: true }], [{ dish: 'Sourdough Margherita', price: 22, margin: 79, sold: 265, tag: 'Star' }, { dish: 'Miso Salmon Bowl', price: 28, margin: 74, sold: 210, tag: 'Star' }, { dish: 'Lobster Tagliatelle', price: 38, margin: 58, sold: 145, tag: 'Reprice' }, { dish: 'Espresso Tonic', price: 11, margin: 86, sold: 180, tag: 'Star' }], 'sold')),
+  p('restaurant_margin', CAT, 'chef_insight', { w: 6, h: 4 }, ['insight', 'chef', 'pricing'], insightW('Menu & Shift Action Brief', 'warning', 'Reprice Lobster Tagliatelle +$3 and launch $28 Tue/Wed power lunch', 'Food cost ticked up 1.1 pts driven by wholesale shellfish inflation while weekday lunch runs at 44% fill.', ['Sourdough Margherita & Espresso Tonic generate highest gross profit per cover.', 'Saturday dinner hits 98% occupancy with 64m average turns.'], ['Adjust Lobster Tagliatelle from $38 → $41 or swap 20% smaller claw portion.', 'Promote express 40-min Miso Bowl lunch combo on Tue/Wed.'])),
+
+  // 2. EdTech & Online Courses (10)
+  p('edtech_courses', CAT, 'comp_kpi', { w: 3, h: 3 }, ['completion', 'graduation', 'cohort'], kpiW('Course Completion Rate', 'Enrolled finishing capstone', 71.4, 'percent', 5.2, 'vs 66.2% Spring cohort', [62, 64, 66, 68, 70, 71.4])),
+  p('edtech_courses', CAT, 'nps_kpi', { w: 3, h: 3 }, ['nps', 'instructor', 'satisfaction'], kpiW('Instructor NPS', 'Post-cohort learner survey', 68, 'integer', 7, 'vs 61 benchmark', [56, 58, 61, 63, 66, 68])),
+  p('edtech_courses', CAT, 'cohort_timeline', { w: 12, h: 4 }, ['curriculum', 'timeline', 'modules', 'graphic'], {
+    type: 'timeline_roadmap',
+    title: 'Spring Cohort Curriculum & Capstone Timeline',
+    subtitle: 'Module completion checkpoints across 10 weeks',
+    rangeLabel: 'Week 1 — Week 10',
+    todayPct: 64,
+    phases: [
+      { id: 'e1', label: 'Module 1–2: Foundations', owner: 'Dr. Nina Gupta', startPct: 0, endPct: 34, progress: 100, milestone: '96% Done', status: 'complete' },
+      { id: 'e2', label: 'Module 3: Async Lab Sprint', owner: 'Kenji Sato', startPct: 32, endPct: 58, progress: 62, milestone: 'Drop-off focus', status: 'at_risk' },
+      { id: 'e3', label: 'Live Office Hours & Pods', owner: 'Marcus Cole', startPct: 54, endPct: 84, progress: 78, milestone: '+11% mastery', status: 'on_track' },
+      { id: 'e4', label: 'Capstone Demo Day', owner: 'All Cohorts', startPct: 82, endPct: 100, progress: 0, milestone: 'Week 10', status: 'upcoming' },
+    ],
+  }),
+  p('edtech_courses', CAT, 'grad_funnel', { w: 5, h: 5 }, ['funnel', 'drop off', 'enrollment'], donutW('Enrollment-to-Graduation Funnel', 'Spring 2026 active learners', 'integer', '1,840', [['Enrolled', 1840], ['Week 2 Active', 1690], ['Module 3 Passed', 1420], ['Graduated', 1314]], 'funnel')),
+  p('edtech_courses', CAT, 'course_bar', { w: 7, h: 5 }, ['courses', 'rating', 'completion'], hbarW('Completion Rate by Cohort Track', 'Technical & design bootcamps', 'percent', 'Completion %', [['Data Storytelling', 81], ['Applied Python', 76], ['UX Research Lab', 71], ['System Design 101', 64]])),
+  p('edtech_courses', CAT, 'mastery_trend', { w: 6, h: 4 }, ['quiz', 'mastery', 'scores'], lineW('Quiz Mastery vs Peer Help Attendance', 'Module-by-module learner score %', 'percent', 'Avg Quiz Score %', 'Office Hours %', [['M1', 88, 72], ['M2', 84, 64], ['M3', 68, 42], ['M4', 79, 68], ['M5', 86, 74]])),
+  p('edtech_courses', CAT, 'learners_kpi', { w: 3, h: 3 }, ['active', 'learners', 'dau'], kpiW('Active Learners (WAU)', 'Weekly video + lab submission', 1690, 'integer', 14.2, '+210 vs last cohort', [1320, 1410, 1490, 1560, 1620, 1690])),
+  p('edtech_courses', CAT, 'capstone_gauge', { w: 4, h: 4 }, ['capstone', 'ready', 'gauge'], gaugeW('Capstone Readiness Index', 'Learners cleared for Demo Day', 78, 80, '2 pts to goal')),
+  p('edtech_courses', CAT, 'courses_table', { w: 12, h: 5 }, ['tracks', 'instructors', 'table'], tableW('Cohort Track & Instructor Scorecard', 'Enrollment, NPS, and mastery metrics', [{ key: 'course', label: 'Course' }, { key: 'lead', label: 'Instructor' }, { key: 'learners', label: 'Learners', format: 'integer', align: 'right' }, { key: 'nps', label: 'NPS', format: 'integer', align: 'right' }, { key: 'flag', label: 'Status', badge: true }], [{ course: 'Data Storytelling', lead: 'Dr. Nina Gupta', learners: 410, nps: 76, flag: 'Expand' }, { course: 'Applied Python', lead: 'Kenji Sato', learners: 540, nps: 71, flag: 'Strong' }, { course: 'System Design 101', lead: 'Marcus Cole', learners: 490, nps: 59, flag: 'Fix M3' }], 'learners')),
+  p('edtech_courses', CAT, 'edu_insight', { w: 6, h: 4 }, ['insight', 'curriculum', 'module 3'], insightW('Academic Director Note', 'warning', 'Module 3 async lab triggers 62% of total cohort attrition', 'Adding paired pod check-ins lifted Module 4 mastery back up +11 pts immediately.', ['Data Storytelling posted highest NPS (76) and 81% completion.', 'Office-hour attendees graduate at 1.7x the rate of solo learners.'], ['Split System Design Module 3 into two shorter interactive checkpoints.', 'Open a second Data Storytelling cohort slot for Summer term.'])),
+
+  // 3. Media & Streaming (10)
+  p('media_streaming', CAT, 'subs_kpi', { w: 3, h: 3 }, ['subscribers', 'growth', 'streaming'], kpiW('Active Paid Subscribers', 'Ad-free + ad-supported tiers', 1420000, 'compact', 11.8, '+150K net adds', [1180, 1220, 1270, 1320, 1370, 1420])),
+  p('media_streaming', CAT, 'cpm_kpi', { w: 3, h: 3 }, ['cpm', 'ads', 'monetization'], kpiW('Ad-Tier Blended CPM', 'Connected TV + mobile pre-roll', 28.4, 'currency', 3.6, 'vs $24.80 prior quarter', [23.8, 24.5, 25.4, 26.2, 27.3, 28.4])),
+  p('media_streaming', CAT, 'show_bar', { w: 6, h: 5 }, ['shows', 'completion', 'binge'], hbarW('Series Binge Completion Rate', '% completing Season 1 finale', 'percent', 'Completion %', [['Night Shift Protocol', 74], ['Harbor Crimes', 68], ['Tokyo Drift Doc', 61], ['Silicon Echo', 52]])),
+  p('media_streaming', CAT, 'watch_trend', { w: 6, h: 5 }, ['watch hours', 'engagement', 'trend'], lineW('Weekly Watch Hours vs New Trials', 'Millions of streamed hours', 'number', 'Watch Hrs (M)', 'Trials (K)', [['W1', 18.4, 64], ['W2', 20.1, 72], ['W3', 23.6, 86], ['W4', 21.2, 68], ['W5', 19.8, 61]])),
+  p('media_streaming', CAT, 'trial_funnel', { w: 4, h: 5 }, ['trial', 'paid', 'conversion'], donutW('Trial-to-Paid Conversion Funnel', '30-day streaming signup cohort', 'compact', '86K', [['Free Trial Start', 86000], ['Watched Ep 2+', 61000], ['Week 3 Active', 44000], ['Converted Paid', 31800]], 'funnel')),
+  p('media_streaming', CAT, 'tier_donut', { w: 4, h: 5 }, ['tier', 'ad', 'mix'], donutW('Subscriber Tier Mix', 'Share of 1.42M active households', 'compact', '1.42M', [['Ad-Supported ($7.99)', 790000], ['Standard HD ($14.99)', 420000], ['Ultra 4K ($19.99)', 210000]])),
+  p('media_streaming', CAT, 'churn_gauge', { w: 4, h: 4 }, ['churn', 'post finale', 'gauge'], gaugeW('30-Day Retention Health', 'Post-finale subscriber hold rate', 94, 95, '1 pt watch')),
+  p('media_streaming', CAT, 'device_bar', { w: 5, h: 4 }, ['devices', 'ctv', 'mobile'], hbarW('Watch Share by Device Class', 'Connected TV dominates living room', 'percent', 'Share %', [['Smart TV / Apple TV', 61], ['Mobile App', 24], ['Web Browser', 10], ['Tablet', 5]])),
+  p('media_streaming', CAT, 'titles_table', { w: 12, h: 5 }, ['content', 'originals', 'table'], tableW('Original Series Performance Slate', 'Hours streamed, renewal score, and ad lift', [{ key: 'title', label: 'Original Series' }, { key: 'hours', label: 'Hours (M)', format: 'number', align: 'right' }, { key: 'comp', label: 'Binge %', format: 'percent', align: 'right' }, { key: 'verdict', label: 'Decision', badge: true }], [{ title: 'Night Shift Protocol', hours: 42.6, comp: 74, verdict: 'Renew S2' }, { title: 'Harbor Crimes', hours: 31.2, comp: 68, verdict: 'Renew S2' }, { title: 'Tokyo Drift Doc', hours: 18.4, comp: 61, verdict: 'Special' }, { title: 'Silicon Echo', hours: 9.8, comp: 52, verdict: 'Review' }], 'hours')),
+  p('media_streaming', CAT, 'media_insight', { w: 6, h: 4 }, ['insight', 'renewal', 'churn'], insightW('Content & Growth Brief', 'positive', 'Greenlight Night Shift Protocol S2 — drives 38% of paid trial converts', 'Ad-tier CPM hit $28.40 on Smart TV inventory while post-finale churn rose slightly in Week 4.', ['Viewers finishing Episode 2 convert trial-to-paid at 52%.', 'Night Shift finale trailer reduced cancel intent by 19% when surfaced.'], ['Stagger Harbor Crimes drop to bridge post-finale Week 4 gap.', 'Shift 20% marketing spend to Connected TV pre-roll promos.'])),
+
+  // 4. Retail Store Operations (10)
+  p('retail_store_ops', CAT, 'comp_kpi', { w: 3, h: 3 }, ['comp sales', 'retail', 'growth'], kpiW('Comp Store Sales Growth', 'YoY same-store revenue', 7.8, 'percent', 2.4, 'vs 5.4% retail plan', [4.2, 4.9, 5.4, 6.2, 7.1, 7.8])),
+  p('retail_store_ops', CAT, 'shrink_kpi', { w: 3, h: 3 }, ['shrink', 'loss', 'inventory'], kpiW('Inventory Shrink %', 'RFID tags cut shrink 45 bps', 1.15, 'percent', -0.45, 'vs 1.60% prior year', [1.7, 1.6, 1.5, 1.35, 1.25, 1.15], { goodDirection: 'down', status: 'positive' })),
+  p('retail_store_ops', CAT, 'store_floor', { w: 12, h: 5 }, ['floor plan', 'soho', 'dwell', 'graphic'], {
+    type: 'floor_plan',
+    title: 'SoHo Flagship Store Zone Heatmap',
+    subtitle: 'Foot traffic dwell & sales density ($/sq ft)',
+    floorLabel: 'Ground Floor · 6,400 sq ft',
+    zones: [
+      { id: 'entry', code: 'A1', label: 'Window & Hero Display', x: 5, y: 6, w: 28, h: 24, utilization: 92, metric: '$1,540/sf', detail: 'Outerwear feature wall', status: 'optimal' },
+      { id: 'denim', code: 'B2', label: 'Denim & Fit Studio', x: 36, y: 6, w: 30, h: 24, utilization: 79, metric: '$1,120/sf', detail: 'Stylist CVR 31%', status: 'healthy' },
+      { id: 'bopis', code: 'PU', label: 'BOPIS Pickup Counter', x: 69, y: 6, w: 26, h: 24, utilization: 86, metric: '18m ready', detail: '28% of store revenue', status: 'watch' },
+      { id: 'knit', code: 'C1', label: 'Knitwear & Core Tees', x: 5, y: 34, w: 46, h: 22, utilization: 71, metric: '$880/sf', detail: 'Strong repeat attach', status: 'healthy' },
+      { id: 'acc', code: 'D2', label: 'Checkout & Accessories', x: 54, y: 34, w: 41, h: 22, utilization: 89, metric: '3.4m queue', detail: 'RFID reduced shrink', status: 'optimal' },
+    ],
+  }),
+  p('retail_store_ops', CAT, 'store_bar', { w: 6, h: 5 }, ['stores', 'sales sq ft', 'ranking'], hbarW('Sales per Sq Ft by Flagship', 'Annualized productivity ($/sf)', 'currency', '$/Sq Ft', [['SoHo NYC', 1420], ['Austin Domain', 1240], ['Seattle Pike', 1110], ['Miami Wynwood', 1050], ['Chicago Fulton', 940]])),
+  p('retail_store_ops', CAT, 'bopis_trend', { w: 6, h: 5 }, ['bopis', 'omnichannel', 'trend'], lineW('In-Store vs BOPIS Pickup Share', 'Weekly revenue mix (%)', 'percent', 'In-Store %', 'BOPIS %', [['W1', 77, 23], ['W2', 76, 24], ['W3', 75, 25], ['W4', 73, 27], ['W5', 72, 28]])),
+  p('retail_store_ops', CAT, 'cvr_gauge', { w: 4, h: 4 }, ['conversion', 'traffic', 'gauge'], gaugeW('Foot-Traffic Conversion %', 'Target 26% store CVR', 24.8, 26, '1.2 pts to goal')),
+  p('retail_store_ops', CAT, 'payroll_scatter', { w: 6, h: 4 }, ['payroll', 'hours', 'productivity'], scatterW('Sales / Labor Hr vs Conversion %', 'Optimize store staffing hours', 'Sales / Labor Hr ($)', 'Conversion %', [['SoHo NYC', 248, 27.4, 28], ['Austin Domain', 226, 26.8, 24], ['Seattle Pike', 198, 23.1, 22], ['Chicago Fulton', 176, 21.4, 20]])),
+  p('retail_store_ops', CAT, 'cat_donut', { w: 4, h: 4 }, ['category', 'apparel', 'mix'], donutW('Revenue by Apparel Category', 'Seasonal mix across 5 flagships', 'percent', '100%', [['Outerwear', 34], ['Denim', 28], ['Knitwear', 22], ['Accessories', 16]])),
+  p('retail_store_ops', CAT, 'stores_table', { w: 12, h: 5 }, ['flagships', 'regions', 'table'], tableW('Flagship Store Scorecard', 'Comp growth, conversion, and shrink', [{ key: 'store', label: 'Store' }, { key: 'psf', label: '$/Sq Ft', format: 'currency', align: 'right' }, { key: 'cvr', label: 'CVR %', format: 'percent', align: 'right' }, { key: 'shrink', label: 'Shrink %', format: 'percent', align: 'right' }, { key: 'tier', label: 'Tier', badge: true }], [{ store: 'SoHo NYC', psf: 1420, cvr: 27.4, shrink: 0.9, tier: 'Flagship A' }, { store: 'Austin Domain', psf: 1240, cvr: 26.8, shrink: 1.0, tier: 'Growth' }, { store: 'Chicago Fulton', psf: 940, cvr: 21.4, shrink: 1.5, tier: 'Markdown' }], 'psf')),
+  p('retail_store_ops', CAT, 'retail_insight', { w: 6, h: 4 }, ['insight', 'markdown', 'payroll'], insightW('Merchandising Action Brief', 'info', 'Shift 12% seasonal markdowns to Chicago; expand SoHo BOPIS counter', 'BOPIS now generates 28% of total revenue and correlates with +19% repeat basket attach.', ['SoHo stylist-assisted Denim fitting hits 31% conversion.', 'RFID rollout saved an estimated $310K in annual shrink.'], ['Add 2 peak-hour associates at SoHo BOPIS pickup on weekends.', 'Front-load 15% outerwear markdowns in Chicago Fulton to free rack space.'])),
+
+  // 5. Fitness Studio & Memberships (10)
+  p('fitness_studio', CAT, 'members_kpi', { w: 3, h: 3 }, ['members', 'active', 'growth'], kpiW('Active Monthly Members', 'Recurring unlimited + 8-pack', 1240, 'integer', 9.4, '+106 net adds', [1080, 1115, 1150, 1180, 1210, 1240])),
+  p('fitness_studio', CAT, 'fill_kpi', { w: 3, h: 3 }, ['fill rate', 'classes', 'capacity'], kpiW('Peak Class Fill Rate', '17:30–19:30 weekday slots', 91.2, 'percent', 4.8, 'Reformer waitlist avg 8', [82, 84, 86, 88, 90, 91.2])),
+  p('fitness_studio', CAT, 'studio_floor', { w: 12, h: 5 }, ['floor plan', 'pilates', 'hiit', 'graphic'], {
+    type: 'floor_plan',
+    title: 'Studio Floor & Recovery Zone Map',
+    subtitle: '18:30 peak evening class capacity',
+    floorLabel: 'Flagship Studio',
+    zones: [
+      { id: 'pil', code: 'R-1', label: 'Reformer Pilates', x: 5, y: 6, w: 32, h: 26, utilization: 98, metric: '16/16 mats', detail: 'Waitlist: 8 · Maya Lin', status: 'critical' },
+      { id: 'hiit', code: 'H-2', label: 'HIIT Foundry Turf', x: 40, y: 6, w: 32, h: 26, utilization: 86, metric: '24/28 spots', detail: 'Coach Derek Brooks', status: 'watch' },
+      { id: 'spin', code: 'S-3', label: 'Spin Loft', x: 75, y: 6, w: 20, h: 26, utilization: 78, metric: '22/28 bikes', detail: 'Open spots Row 3', status: 'healthy' },
+      { id: 'plunge', code: 'REC', label: 'Cold Plunge & Sauna', x: 5, y: 36, w: 90, h: 20, utilization: 69, metric: '24% attach', detail: '4 plunges + cedar sauna', status: 'optimal' },
+    ],
+  }),
+  p('fitness_studio', CAT, 'trial_funnel', { w: 5, h: 5 }, ['trial', 'conversion', 'funnel'], donutW('14-Day Trial to Member Funnel', 'Past 90 days intro offer cohort', 'integer', '480', [['Intro Pass Bought', 480], ['3+ Classes Taken', 312], ['Booked Recovery', 184], ['Converted Member', 158]], 'funnel')),
+  p('fitness_studio', CAT, 'coach_bar', { w: 7, h: 5 }, ['coaches', 'utilization', 'rating'], hbarW('Avg Class Fill Rate by Coach', 'Trailing 30 days booked capacity', 'percent', 'Fill %', [['Maya Lin (Pilates)', 96], ['Derek Brooks (HIIT)', 89], ['Sora Kim (Spin)', 84], ['Carlos Vega (Strength)', 81]])),
+  p('fitness_studio', CAT, 'churn_trend', { w: 6, h: 4 }, ['churn', 'retention', 'trend'], lineW('Monthly New Joins vs Cancellations', 'Net recurring member delta', 'integer', 'New Joins', 'Churned', [['Jul', 68, 42], ['Aug', 74, 39], ['Sep', 82, 38], ['Oct', 88, 36], ['Nov', 94, 34], ['Dec', 98, 31]], 'bar')),
+  p('fitness_studio', CAT, 'attach_gauge', { w: 4, h: 4 }, ['recovery', 'plunge', 'upsell'], gaugeW('Cold Plunge Add-On Attach %', 'Share of unlimited members', 24, 30, '6 pts upside')),
+  p('fitness_studio', CAT, 'class_donut', { w: 4, h: 4 }, ['class', 'mix', 'donut'], donutW('Bookings by Format', 'Weekly attendance mix', 'integer', '3,120', [['Reformer Pilates', 1020], ['HIIT Foundry', 960], ['Spin Loft', 680], ['Cold Plunge', 460]])),
+  p('fitness_studio', CAT, 'classes_table', { w: 12, h: 5 }, ['schedule', 'waitlist', 'table'], tableW('High-Demand Class Slots & Waitlists', 'Candidates for duplicate evening sessions', [{ key: 'slot', label: 'Class Slot' }, { key: 'coach', label: 'Coach' }, { key: 'fill', label: 'Fill %', format: 'percent', align: 'right' }, { key: 'waitlist', label: 'Waitlist', format: 'integer', align: 'right' }, { key: 'status', label: 'Action', badge: true }], [{ slot: 'Tue 6:30 PM Pilates', coach: 'Maya Lin', fill: 100, waitlist: 9, status: 'Add Slot' }, { slot: 'Thu 6:30 PM Pilates', coach: 'Maya Lin', fill: 100, waitlist: 8, status: 'Add Slot' }, { slot: 'Mon 5:30 PM HIIT', coach: 'Derek Brooks', fill: 96, waitlist: 5, status: 'Strong' }], 'waitlist')),
+  p('fitness_studio', CAT, 'fit_insight', { w: 6, h: 4 }, ['insight', 'pilates', 'trial'], insightW('Studio Owner Playbook', 'positive', 'Add 7:30 PM Pilates slots to capture 17 weekly waitlisted riders', 'Intro pass holders who take 3+ classes plus one Cold Plunge convert at 64%.', ['Monthly churn hit a record low 2.5% after automated recovery reminders.', 'Reformer Pilates runs at 98% peak capacity Tue–Thu.'], ['Launch Tue/Thu 7:30 PM Reformer classes starting next Monday.', 'Bundle 1 complimentary Cold Plunge session into 14-day trial pass.'])),
+
+  // 6. Podcast & Creator Studio (10)
+  p('podcast_creator', CAT, 'dl_kpi', { w: 3, h: 3 }, ['downloads', 'listeners', 'growth'], kpiW('Monthly Downloads', 'Unique audio + YouTube views', 684000, 'compact', 22.4, '+125K vs last month', [490, 520, 560, 595, 640, 684])),
+  p('podcast_creator', CAT, 'cpm_kpi', { w: 3, h: 3 }, ['sponsor', 'cpm', 'ads'], kpiW('Avg Sponsor CPM', 'Host-read mid-roll packages', 42.5, 'currency', 4.5, 'vs $38.00 prior quarter', [35, 36.5, 38, 39.5, 41, 42.5])),
+  p('podcast_creator', CAT, 'show_bar', { w: 6, h: 5 }, ['shows', 'downloads', 'completion'], hbarW('Episode Completion by Show', 'Avg % of runtime heard', 'percent', 'Completion %', [['Founders Unfiltered', 78], ['Deep Tech Weekly', 74], ['Design Systems Live', 69]])),
+  p('podcast_creator', CAT, 'plat_trend', { w: 6, h: 5 }, ['spotify', 'apple', 'youtube', 'trend'], lineW('Audio vs YouTube Video Growth', 'Monthly plays (K)', 'number', 'Audio (Spotify+Apple)', 'YouTube Video', [['Jul', 310, 140], ['Aug', 332, 168], ['Sep', 350, 192], ['Oct', 371, 218], ['Nov', 392, 246], ['Dec', 418, 266]])),
+  p('podcast_creator', CAT, 'nl_funnel', { w: 4, h: 5 }, ['newsletter', 'opt in', 'funnel'], donutW('Listener-to-Newsletter Funnel', 'Monthly sponsor lead gen', 'compact', '684K', [['Downloads', 684000], ['Show Notes Click', 48200], ['Newsletter Opt-In', 14600], ['Qualified Lead', 2840]], 'funnel')),
+  p('podcast_creator', CAT, 'plat_donut', { w: 4, h: 5 }, ['platform', 'mix', 'donut'], donutW('Audience Share by Platform', 'Across all 3 network shows', 'compact', '684K', [['Spotify', 248000], ['YouTube', 266000], ['Apple Podcasts', 170000]])),
+  p('podcast_creator', CAT, 'bundle_gauge', { w: 4, h: 4 }, ['sponsorship', 'q2', 'gauge'], gaugeW('Q2 Annual Sponsor Quota', 'Booked $340K of $450K goal', 76, 80, '4 pts remaining')),
+  p('podcast_creator', CAT, 'sponsor_scatter', { w: 6, h: 4 }, ['sponsor', 'cpm', 'opt-in'], scatterW('Completion % vs Newsletter Opt-In', 'Highlight top B2B sponsor inventory', 'Completion %', 'Opt-In Rate %', [['Founders Unfiltered', 78, 2.8, 28], ['Deep Tech Weekly', 74, 2.3, 24], ['Design Systems Live', 69, 1.9, 20]])),
+  p('podcast_creator', CAT, 'ep_table', { w: 12, h: 5 }, ['episodes', 'sponsors', 'table'], tableW('Top Performing Episodes (30d)', 'Downloads, completion, and sponsor lift', [{ key: 'ep', label: 'Episode' }, { key: 'show', label: 'Show' }, { key: 'dl', label: 'Plays', format: 'integer', align: 'right' }, { key: 'comp', label: 'Comp %', format: 'percent', align: 'right' }, { key: 'status', label: 'Sponsor', badge: true }], [{ ep: '#142 Pricing SaaS at $50M', show: 'Founders Unfiltered', dl: 94200, comp: 81, status: 'Sold Out' }, { ep: '#88 Distributed Queues', show: 'Deep Tech Weekly', dl: 78600, comp: 76, status: 'Sold Out' }, { ep: '#64 Token Architecture', show: 'Design Systems Live', dl: 48400, comp: 71, status: '1 Slot Open' }], 'dl')),
+  p('podcast_creator', CAT, 'pod_insight', { w: 6, h: 4 }, ['insight', 'youtube', 'bundle'], insightW('Partnerships Pitch Note', 'positive', 'YouTube video grew +90% in 6 months — bundle audio + video for $48 CPM', 'Founders Unfiltered delivers 2.8% newsletter opt-in and 81% episode completion.', ['14.6K new newsletter subscribers joined directly from show notes.', 'Q2 annual sponsor packages are 76% booked 5 weeks ahead of lock.'], ['Pitch cross-show Q2 bundle pairing Founders + Deep Tech video mid-rolls.', 'Pin YouTube chapter links to drive extra 20% newsletter conversions.'])),
+];

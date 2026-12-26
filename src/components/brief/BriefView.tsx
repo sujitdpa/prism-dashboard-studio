@@ -1,23 +1,28 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Database,
   FileSpreadsheet,
+  Layers,
   Loader2,
   Plus,
+  Search,
   Sparkles,
   Upload,
   X,
 } from 'lucide-react';
 import {
+  getWidgetsForDemo,
   STARTER_CATEGORIES,
   STARTER_DEMOS,
   THEME_LIST,
+  WIDGET_REGISTRY,
   type DashboardBrief,
   type DashboardPurpose,
   type DatasetProfile,
   type Density,
   type StarterCategory,
+  type StarterDemo,
   type ThemeId,
 } from '@shared/index.js';
 import { uploadDataset } from '@/lib/api.js';
@@ -30,6 +35,15 @@ const PURPOSES: DashboardPurpose[] = [
   'Financial Review',
   'Presentation',
 ];
+
+const FEATURED_DEMO_IDS = new Set([
+  'b2b_saas',
+  'healthcare_clinic',
+  'cloud_sre',
+  'restaurant_margin',
+  'airline_flight_ops',
+  'personal_wealth',
+]);
 
 interface BriefViewProps {
   initialBrief: DashboardBrief;
@@ -51,17 +65,32 @@ export const BriefView: React.FC<BriefViewProps> = ({
   mode,
 }) => {
   const [brief, setBrief] = useState<DashboardBrief>(initialBrief);
-  const [selectedCategory, setSelectedCategory] = useState<'All' | StarterCategory>('All');
+  const [selectedCategory, setSelectedCategory] = useState<'Featured' | 'All' | StarterCategory>('Featured');
+  const [demoQuery, setDemoQuery] = useState('');
+  const [previewDemo, setPreviewDemo] = useState<StarterDemo | null>(null);
   const [metricInput, setMetricInput] = useState('');
   const [uploading, setUploading] = useState(false);
   const [uploadErr, setUploadErr] = useState<string | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
-  const visibleDemos =
-    selectedCategory === 'All'
-      ? STARTER_DEMOS
-      : STARTER_DEMOS.filter((d) => d.category === selectedCategory);
+  const visibleDemos = useMemo(() => {
+    const q = demoQuery.trim().toLowerCase();
+    return STARTER_DEMOS.filter((d) => {
+      if (q) {
+        const hay = `${d.label} ${d.category} ${d.brief.context ?? ''} ${d.brief.intent ?? ''} ${(d.brief.keyMetrics ?? []).join(' ')}`.toLowerCase();
+        return hay.includes(q);
+      }
+      if (selectedCategory === 'Featured') return FEATURED_DEMO_IDS.has(d.id);
+      if (selectedCategory === 'All') return true;
+      return d.category === selectedCategory;
+    });
+  }, [demoQuery, selectedCategory]);
+
+  const previewWidgets = useMemo(
+    () => (previewDemo ? getWidgetsForDemo(previewDemo.id) : []),
+    [previewDemo]
+  );
 
   const addMetric = () => {
     const val = metricInput.trim();
@@ -115,57 +144,214 @@ export const BriefView: React.FC<BriefViewProps> = ({
           Design a sleek dashboard from your intent
         </h1>
         <p className="mx-auto mt-2.5 max-w-2xl text-sm sm:text-base" style={{ color: 'var(--d-text-secondary)' }}>
-          Describe the context, intent, and purpose — optionally attach a CSV or JSON dataset. Prism drafts an editable multi-tab plan before generating your interactive studio.
+          Start from a curated template or describe your own brief. Each industry template includes 10 reusable widgets ready to mix & match.
         </p>
 
-        <div className="mt-6 space-y-3">
-          <div className="flex flex-wrap items-center justify-center gap-1.5">
-            {(['All', ...STARTER_CATEGORIES] as const).map((cat) => {
-              const active = selectedCategory === cat;
-              const count =
-                cat === 'All'
-                  ? STARTER_DEMOS.length
-                  : STARTER_DEMOS.filter((d) => d.category === cat).length;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat)}
-                  className="rounded-lg px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer"
-                  style={{
-                    backgroundColor: active ? 'var(--d-primary)' : 'var(--d-surface-muted)',
-                    color: active ? 'var(--d-primary-text)' : 'var(--d-text-secondary)',
-                  }}
-                >
-                  {cat} <span className="opacity-75">({count})</span>
-                </button>
-              );
-            })}
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-1.5 max-h-40 overflow-y-auto px-1 py-0.5">
-            {visibleDemos.map((ex) => (
-              <button
-                key={ex.id}
-                type="button"
-                onClick={() =>
-                  setBrief((prev) => ({
-                    ...prev,
-                    ...ex.brief,
-                  }))
-                }
-                className="rounded-full border px-3 py-1 text-xs font-medium transition hover:opacity-80 cursor-pointer"
+        {/* Calm Progressive Demo Browser */}
+        <div
+          className="mt-6 rounded-2xl border p-4 text-left"
+          style={{
+            borderColor: 'var(--d-border)',
+            backgroundColor: 'var(--d-surface)',
+          }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(['Featured', ...STARTER_CATEGORIES, 'All'] as const).map((cat) => {
+                const active = !demoQuery.trim() && selectedCategory === cat;
+                const count =
+                  cat === 'Featured'
+                    ? FEATURED_DEMO_IDS.size
+                    : cat === 'All'
+                    ? STARTER_DEMOS.length
+                    : STARTER_DEMOS.filter((d) => d.category === cat).length;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => {
+                      setDemoQuery('');
+                      setSelectedCategory(cat);
+                    }}
+                    className="rounded-lg px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer"
+                    style={{
+                      backgroundColor: active ? 'var(--d-primary)' : 'var(--d-surface-muted)',
+                      color: active ? 'var(--d-primary-text)' : 'var(--d-text-secondary)',
+                    }}
+                  >
+                    {cat === 'Business & Finance' ? 'Business' : cat === 'Consumer & Media' ? 'Consumer' : cat === 'Industry & Mobility' ? 'Industry' : cat}{' '}
+                    <span className="opacity-70">({count})</span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="relative w-full sm:w-52">
+              <Search
+                className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2"
+                style={{ color: 'var(--d-text-muted)' }}
+              />
+              <input
+                type="text"
+                value={demoQuery}
+                onChange={(e) => setDemoQuery(e.target.value)}
+                placeholder="Search 26 templates..."
+                className="w-full rounded-lg border py-1.5 pl-8 pr-7 text-[11px] outline-none"
                 style={{
                   borderColor: 'var(--d-border)',
-                  backgroundColor: 'var(--d-surface)',
-                  color: 'var(--d-text-secondary)',
+                  backgroundColor: 'var(--d-canvas)',
+                  color: 'var(--d-text)',
                 }}
-              >
-                {ex.label}
-              </button>
-            ))}
+              />
+              {demoQuery && (
+                <button
+                  type="button"
+                  onClick={() => setDemoQuery('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer"
+                  style={{ color: 'var(--d-text-muted)' }}
+                  aria-label="Clear template search"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className={`mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 ${selectedCategory === 'All' && !demoQuery.trim() ? 'max-h-72 overflow-y-auto pr-1' : ''}`}>
+            {visibleDemos.length === 0 ? (
+              <div className="col-span-full py-6 text-center text-xs" style={{ color: 'var(--d-text-muted)' }}>
+                No templates match “{demoQuery}”.
+              </div>
+            ) : (
+              visibleDemos.map((ex) => (
+                <div
+                  key={ex.id}
+                  className="group flex flex-col justify-between rounded-xl border p-3 transition hover:shadow-sm"
+                  style={{
+                    borderColor: 'var(--d-border)',
+                    backgroundColor: 'var(--d-canvas)',
+                  }}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className="rounded-md px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide"
+                        style={{
+                          backgroundColor: 'var(--d-surface-muted)',
+                          color: 'var(--d-text-muted)',
+                        }}
+                      >
+                        {ex.category}
+                      </span>
+                      <span className="inline-flex items-center gap-0.5 text-[10px] font-medium" style={{ color: 'var(--d-text-muted)' }}>
+                        <Layers className="h-3 w-3" />
+                        10
+                      </span>
+                    </div>
+                    <div className="mt-1.5 text-xs font-semibold leading-snug" style={{ color: 'var(--d-text)' }}>
+                      {ex.label}
+                    </div>
+                    <p className="mt-1 text-[11px] line-clamp-2 leading-snug" style={{ color: 'var(--d-text-muted)' }}>
+                      {ex.brief.outcome || ex.brief.intent}
+                    </p>
+                  </div>
+                  <div className="mt-2.5 flex items-center justify-between gap-2 pt-2 border-t" style={{ borderColor: 'var(--d-border)' }}>
+                    <button
+                      type="button"
+                      onClick={() => setBrief((prev) => ({ ...prev, ...ex.brief }))}
+                      className="text-[11px] font-semibold cursor-pointer hover:opacity-80"
+                      style={{ color: 'var(--d-primary)' }}
+                    >
+                      Use template →
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewDemo(ex)}
+                      className="text-[10px] font-medium cursor-pointer hover:underline"
+                      style={{ color: 'var(--d-text-muted)' }}
+                    >
+                      Preview widgets
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>
+
+      {/* Quick-Peek Modal for a Demo's 10 Reusable Widgets */}
+      {previewDemo && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/35 backdrop-blur-[2px]" onClick={() => setPreviewDemo(null)} />
+          <div
+            className="relative flex max-h-[82vh] w-full max-w-xl flex-col rounded-2xl border shadow-2xl overflow-hidden"
+            style={{
+              backgroundColor: 'var(--d-surface)',
+              borderColor: 'var(--d-border)',
+              color: 'var(--d-text)',
+            }}
+          >
+            <div className="flex items-start justify-between gap-3 border-b px-5 py-4" style={{ borderColor: 'var(--d-border)' }}>
+              <div>
+                <div className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--d-primary)' }}>
+                  {previewDemo.category} · 10 reusable widgets
+                </div>
+                <h3 className="text-base font-bold mt-0.5">{previewDemo.label}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewDemo(null)}
+                className="rounded-lg p-1.5 cursor-pointer hover:opacity-80"
+                style={{ color: 'var(--d-text-muted)' }}
+                aria-label="Close widget preview"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-4 grid gap-2 sm:grid-cols-2">
+              {previewWidgets.map((pw) => (
+                <div
+                  key={pw.id}
+                  className="rounded-xl border p-2.5"
+                  style={{ borderColor: 'var(--d-border)', backgroundColor: 'var(--d-canvas)' }}
+                >
+                  <div className="flex items-center justify-between text-[10px] font-semibold" style={{ color: 'var(--d-text-muted)' }}>
+                    <span style={{ color: 'var(--d-primary)' }}>{pw.kind}</span>
+                    <span>{WIDGET_REGISTRY[pw.widget.type].label}</span>
+                  </div>
+                  <div className="mt-1 text-xs font-semibold leading-snug">{pw.widget.title}</div>
+                  {pw.widget.subtitle && (
+                    <div className="mt-0.5 text-[10px] line-clamp-1" style={{ color: 'var(--d-text-muted)' }}>
+                      {pw.widget.subtitle}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+            <div className="flex justify-end gap-2 border-t px-5 py-3" style={{ borderColor: 'var(--d-border)', backgroundColor: 'var(--d-canvas)' }}>
+              <button
+                type="button"
+                onClick={() => setPreviewDemo(null)}
+                className="rounded-lg border px-3 py-1.5 text-xs font-medium cursor-pointer"
+                style={{ borderColor: 'var(--d-border)', color: 'var(--d-text-secondary)' }}
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setBrief((prev) => ({ ...prev, ...previewDemo.brief }));
+                  setPreviewDemo(null);
+                }}
+                className="rounded-lg px-3.5 py-1.5 text-xs font-semibold cursor-pointer"
+                style={{ backgroundColor: 'var(--d-primary)', color: 'var(--d-primary-text)' }}
+              >
+                Use this template
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <form
         onSubmit={handleFormSubmit}
