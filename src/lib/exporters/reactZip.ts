@@ -255,6 +255,112 @@ export const Dashboard: React.FC = () => {
                       <tbody>{rows.map((r: any, i: number) => <tr key={i}>{w.columns.map((c: any) => <td key={c.key} className="p-2 border-b" style={{ borderColor: THEME.colors.border }}>{String(r[c.key] ?? '—')}</td>)}</tr>)}</tbody>
                     </table>
                   </div>
+                ) : w.type === 'floor_plan' ? (
+                  <svg viewBox="0 0 100 62" className="w-full h-56 mt-2 rounded-lg" style={{ background: THEME.colors.canvas }}>
+                    {(w.zones || []).map((z: any) => {
+                      const color = z.status === 'critical' ? '#ef4444' : z.status === 'watch' ? '#f59e0b' : z.status === 'optimal' ? THEME.colors.primary : '#10b981';
+                      return (
+                        <g key={z.id}>
+                          <rect x={z.x} y={z.y} width={z.w} height={z.h} rx={2} fill={color} fillOpacity={0.14} stroke={color} strokeWidth={0.5} />
+                          <text x={z.x + 2} y={z.y + 4.5} fontSize={2.8} fontWeight={700} fill={THEME.colors.text}>{z.code ? \`\${z.code} · \` : ''}{z.label}</text>
+                          <text x={z.x + 2} y={z.y + 8.5} fontSize={2.5} fill={THEME.colors.textMuted}>{z.metric} ({z.utilization}%)</text>
+                        </g>
+                      );
+                    })}
+                  </svg>
+                ) : w.type === 'route_map' ? (
+                  <svg viewBox="0 0 100 95" className="w-full h-56 mt-2 rounded-lg" style={{ background: THEME.colors.canvas }}>
+                    {(w.routes || []).map((r: any, i: number) => {
+                      const a = (w.hubs || []).find((h: any) => h.id === r.from);
+                      const b = (w.hubs || []).find((h: any) => h.id === r.to);
+                      if (!a || !b) return null;
+                      const mx = (a.x + b.x) / 2;
+                      const my = (a.y + b.y) / 2 - 8;
+                      const color = r.status === 'critical' ? '#ef4444' : r.status === 'watch' ? '#f59e0b' : THEME.colors.primary;
+                      return <path key={i} d={\`M\${a.x},\${a.y} Q\${mx},\${my} \${b.x},\${b.y}\`} fill="none" stroke={color} strokeWidth={0.7} strokeDasharray="2 1.5" />;
+                    })}
+                    {(w.hubs || []).map((h: any) => (
+                      <g key={h.id}>
+                        <circle cx={h.x} cy={h.y} r={2.4} fill={THEME.colors.primary} />
+                        <text x={h.x} y={h.y - 3.8} fontSize={2.8} fontWeight={700} textAnchor="middle" fill={THEME.colors.text}>{h.code}</text>
+                      </g>
+                    ))}
+                  </svg>
+                ) : w.type === 'pipeline_flow' ? (
+                  <div className="flex flex-wrap items-stretch gap-2 mt-2">
+                    {(w.stages || []).map((s: any, i: number) => {
+                      const color = s.status === 'critical' ? '#ef4444' : s.status === 'watch' ? '#f59e0b' : THEME.colors.primary;
+                      return (
+                        <React.Fragment key={s.id}>
+                          <div className="flex-1 min-w-[130px] rounded-lg border p-3" style={{ borderColor: color, background: THEME.colors.canvas }}>
+                            {s.code && <div className="text-[10px] font-bold opacity-70">{s.code}</div>}
+                            <div className="text-xs font-semibold">{s.label}</div>
+                            <div className="text-lg font-bold tabular-nums mt-1">{s.metric}</div>
+                            {s.subMetric && <div className="text-[11px]" style={{ color: THEME.colors.textMuted }}>{s.subMetric}</div>}
+                          </div>
+                          {i < w.stages.length - 1 && <div className="self-center text-sm opacity-40">→</div>}
+                        </React.Fragment>
+                      );
+                    })}
+                  </div>
+                ) : w.type === 'timeline_roadmap' ? (
+                  <div className="space-y-2.5 mt-2">
+                    {(w.phases || []).map((p: any) => {
+                      const color = p.status === 'at_risk' ? '#f59e0b' : p.status === 'complete' ? '#10b981' : THEME.colors.primary;
+                      return (
+                        <div key={p.id} className="space-y-1">
+                          <div className="flex justify-between text-xs">
+                            <span className="font-medium">{p.label}</span>
+                            <span style={{ color: THEME.colors.textMuted }}>{p.milestone || \`\${p.progress}%\`}</span>
+                          </div>
+                          <div className="relative h-3 rounded-full overflow-hidden" style={{ background: THEME.colors.canvas }}>
+                            <div className="absolute top-0 bottom-0 rounded-full opacity-25" style={{ left: \`\${p.startPct}%\`, width: \`\${Math.max(4, p.endPct - p.startPct)}%\`, background: color }} />
+                            <div className="absolute top-0 bottom-0 rounded-full" style={{ left: \`\${p.startPct}%\`, width: \`\${Math.max(2, ((p.endPct - p.startPct) * p.progress) / 100)}%\`, background: color }} />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : w.type === 'status_matrix' ? (
+                  <div className="grid gap-2 mt-2" style={{ gridTemplateColumns: \`repeat(\${w.columns || 4}, minmax(0, 1fr))\` }}>
+                    {(w.units || []).map((u: any) => {
+                      const color = u.status === 'offline' ? '#ef4444' : u.status === 'degraded' ? '#f59e0b' : u.status === 'busy' ? THEME.colors.primary : '#10b981';
+                      return (
+                        <div key={u.id} className="rounded-lg border p-2.5" style={{ borderColor: THEME.colors.border, background: THEME.colors.canvas }}>
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-semibold">{u.label}</span>
+                            <span className="w-2 h-2 rounded-full" style={{ background: color }} />
+                          </div>
+                          {u.subLabel && <div className="text-[10px]" style={{ color: THEME.colors.textMuted }}>{u.subLabel}</div>}
+                          {u.metric && <div className="text-xs font-medium mt-1">{u.metric}</div>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : w.type === 'allocation_grid' ? (
+                  <div className="mt-2 space-y-3">
+                    <div className="grid grid-cols-10 gap-1 max-w-[240px]">
+                      {(() => {
+                        const segs = w.segments || [];
+                        const total = segs.reduce((a: number, s: any) => a + (s.percent ?? s.value), 0) || 1;
+                        const cells: string[] = [];
+                        segs.forEach((s: any, idx: number) => {
+                          const cnt = Math.round(((s.percent ?? s.value) / total) * 100);
+                          for (let k = 0; k < cnt && cells.length < 100; k++) cells.push(s.color || THEME.chartPalette[idx % THEME.chartPalette.length]);
+                        });
+                        while (cells.length < 100) cells.push(THEME.colors.border);
+                        return cells.map((c, idx) => <div key={idx} className="aspect-square rounded-[2px]" style={{ background: c }} />);
+                      })()}
+                    </div>
+                    <div className="flex flex-wrap gap-3 text-xs">
+                      {(w.segments || []).map((s: any, idx: number) => (
+                        <span key={s.label} className="flex items-center gap-1.5">
+                          <span className="w-2.5 h-2.5 rounded-sm" style={{ background: s.color || THEME.chartPalette[idx % THEME.chartPalette.length] }} />
+                          {s.label}: <strong>{s.percent ?? s.value}%</strong>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
                 ) : (
                   <ChartCard widget={w} rows={rows} palette={THEME.chartPalette} />
                 )}

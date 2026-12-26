@@ -63,8 +63,19 @@ describe('exporters, filterEngine & optionBuilders', () => {
     for (const brief of briefs) {
       const spec = generateDemoDashboard(brief, generateDemoPlan(brief));
       const theme = THEMES[spec.themeId];
+      const nonEchartsTypes = new Set([
+        'kpi_card',
+        'data_table',
+        'insight_card',
+        'floor_plan',
+        'route_map',
+        'pipeline_flow',
+        'timeline_roadmap',
+        'status_matrix',
+        'allocation_grid',
+      ]);
       const chartWidgets = spec.tabs.flatMap((t) =>
-        t.widgets.filter((w) => !['kpi_card', 'data_table', 'insight_card'].includes(w.type))
+        t.widgets.filter((w) => !nonEchartsTypes.has(w.type))
       );
       for (const w of chartWidgets) {
         seenTypes.add(w.type);
@@ -105,6 +116,12 @@ describe('exporters, filterEngine & optionBuilders', () => {
     const html = buildOfflineHtmlString(spec, 'window.echarts = { registerMap(){}, init(){ return { setOption(){}, resize(){}, dispose(){} }; } };');
     expect(html).toContain('<!doctype html>');
     expect(html).toContain('prism_us');
+    expect(html).toContain("w.type === 'floor_plan'");
+    expect(html).toContain("w.type === 'route_map'");
+    expect(html).toContain("w.type === 'pipeline_flow'");
+    expect(html).toContain("w.type === 'timeline_roadmap'");
+    expect(html).toContain("w.type === 'status_matrix'");
+    expect(html).toContain("w.type === 'allocation_grid'");
     expect(html).not.toContain('Safe </script> Title');
   });
 

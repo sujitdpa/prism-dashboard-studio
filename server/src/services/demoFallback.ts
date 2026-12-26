@@ -20,6 +20,7 @@ import {
 } from '../../../shared/src/index.js';
 import { repairTabLayout, sanitizeDashboardSpec } from './validator.js';
 import { matchExtraDemoBlueprint } from './extraDemoBlueprints.js';
+import { attachIndustryGraphic } from './industryGraphics.js';
 
 type DomainKey =
   | 'healthcare'
@@ -1588,32 +1589,34 @@ export function generateDemoDashboard(
     };
   });
 
-  return sanitizeDashboardSpec({
-    schemaVersion: '1.0',
-    id: `dash_${crypto.randomBytes(5).toString('hex')}`,
-    createdAt: now,
-    updatedAt: now,
-    title: plan.title,
-    subtitle: plan.subtitle,
-    themeId: plan.recommendedTheme,
-    layoutArchetype: plan.layoutArchetype,
-    density: plan.density,
-    brief,
-    dataSource: profile
-      ? {
-          type: 'dataset',
-          datasetId: profile.id,
-          datasetName: profile.filename,
-          rowCount: profile.rowCount,
-          mode: profile.mode,
-        }
-      : { type: 'synthetic' },
-    datasets: blueprint.datasets,
-    globalFilters: plan.filters,
-    tabs,
-    generatedBy: 'demo',
-    model: 'demo-fallback',
-  });
+  return attachIndustryGraphic(
+    sanitizeDashboardSpec({
+      schemaVersion: '1.0',
+      id: `dash_${crypto.randomBytes(5).toString('hex')}`,
+      createdAt: now,
+      updatedAt: now,
+      title: plan.title,
+      subtitle: plan.subtitle,
+      themeId: plan.recommendedTheme,
+      layoutArchetype: plan.layoutArchetype,
+      density: plan.density,
+      brief,
+      dataSource: profile
+        ? {
+            type: 'dataset',
+            datasetId: profile.id,
+            datasetName: profile.filename,
+            rowCount: profile.rowCount,
+            mode: profile.mode,
+          }
+        : { type: 'synthetic' },
+      datasets: blueprint.datasets,
+      globalFilters: plan.filters,
+      tabs,
+      generatedBy: 'demo',
+      model: 'demo-fallback',
+    })
+  );
 }
 
 export function refineDemoDashboard(

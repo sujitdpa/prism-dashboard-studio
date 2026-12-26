@@ -230,6 +230,42 @@ function renderTab() {
       tbl.innerHTML = '<thead><tr>' + w.columns.map(c => '<th>' + c.label + '</th>').join('') + '</tr></thead><tbody>' +
         rows.map(r => '<tr>' + w.columns.map(c => '<td>' + (c.badge ? '<span class="badge">' + (r[c.key]??'') + '</span>' : (c.format ? fmt(r[c.key], c.format) : (r[c.key]??'—'))) + '</td>').join('') + '</tr>').join('') + '</tbody>';
       wrap.appendChild(tbl); card.appendChild(wrap);
+    } else if (w.type === 'floor_plan') {
+      const tone = s => s==='optimal'?t.colors.positive:s==='watch'?t.colors.warning:s==='critical'?t.colors.negative:t.colors.info;
+      const bg = s => s==='optimal'?t.colors.positiveSoft:s==='watch'?t.colors.warningSoft:s==='critical'?t.colors.negativeSoft:t.colors.infoSoft;
+      const d = document.createElement('div');
+      d.innerHTML = '<svg viewBox="0 0 100 62" style="width:100%;height:240px;background:' + t.colors.canvas + ';border-radius:10px;border:1px solid ' + t.colors.border + '">' +
+        (w.zones||[]).map(z => '<g><rect x="'+z.x+'" y="'+z.y+'" width="'+z.w+'" height="'+z.h+'" rx="2" fill="'+bg(z.status)+'" stroke="'+tone(z.status)+'" stroke-width="0.7"/><text x="'+(z.x+z.w/2)+'" y="'+(z.y+z.h/2)+'" text-anchor="middle" font-size="3.2" font-weight="700" fill="'+t.colors.text+'">'+z.label+'</text><text x="'+(z.x+z.w/2)+'" y="'+(z.y+z.h/2+4)+'" text-anchor="middle" font-size="2.6" fill="'+t.colors.textSecondary+'">'+z.metric+'</text></g>').join('') + '</svg>';
+      card.appendChild(d);
+    } else if (w.type === 'route_map') {
+      const hm = {}; (w.hubs||[]).forEach(h => hm[h.id]=h);
+      const tone = s => s==='optimal'?t.colors.positive:s==='watch'?t.colors.warning:s==='critical'?t.colors.negative:t.colors.primary;
+      const d = document.createElement('div');
+      d.innerHTML = '<svg viewBox="0 0 100 62" style="width:100%;height:240px;background:' + t.colors.canvas + ';border-radius:10px;border:1px solid ' + t.colors.border + '">' +
+        (w.routes||[]).map(r => { const a=hm[r.from],b=hm[r.to]; if(!a||!b) return ''; const mx=(a.x+b.x)/2, my=((a.y+b.y)/2/100)*60-6; return '<path d="M '+a.x+' '+(a.y/100*60+1)+' Q '+mx+' '+my+' '+b.x+' '+(b.y/100*60+1)+'" fill="none" stroke="'+tone(r.status)+'" stroke-width="1"/>'; }).join('') +
+        (w.hubs||[]).map(h => '<g><circle cx="'+h.x+'" cy="'+(h.y/100*60+1)+'" r="3.4" fill="'+t.colors.surface+'" stroke="'+tone(h.status)+'" stroke-width="1"/><text x="'+h.x+'" y="'+(h.y/100*60+2)+'" text-anchor="middle" font-size="2.2" font-weight="700" fill="'+tone(h.status)+'">'+h.code+'</text><text x="'+h.x+'" y="'+(h.y/100*60+8)+'" text-anchor="middle" font-size="2.4" fill="'+t.colors.textSecondary+'">'+h.label+'</text></g>').join('') + '</svg>';
+      card.appendChild(d);
+    } else if (w.type === 'pipeline_flow') {
+      const d = document.createElement('div');
+      d.style.cssText = 'display:flex;gap:8px;overflow-x:auto;padding-top:4px';
+      d.innerHTML = (w.stages||[]).map((s,i) => '<div style="flex:1;min-width:120px;padding:10px;border-radius:10px;border:1px solid '+t.colors.border+';background:'+t.colors.canvas+'"><div style="font-size:10px;font-weight:700;color:'+t.colors.primary+'">'+(s.code||('S'+(i+1)))+'</div><div style="font-size:12px;font-weight:700;margin-top:4px">'+s.label+'</div><div style="font-size:15px;font-weight:700;margin-top:2px">'+s.metric+'</div></div>' + (i<w.stages.length-1?'<div style="display:flex;align-items:center;color:'+t.colors.textMuted+'">→</div>':'')).join('');
+      card.appendChild(d);
+    } else if (w.type === 'timeline_roadmap') {
+      const d = document.createElement('div');
+      d.innerHTML = (w.phases||[]).map(p => { const c=p.status==='complete'?t.colors.positive:p.status==='at_risk'?t.colors.negative:t.colors.primary; return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600;margin-bottom:3px"><span>'+p.label+'</span><span style="color:'+c+'">'+(p.milestone||(p.progress+'%'))+'</span></div><div style="height:14px;background:'+t.colors.surfaceMuted+';border-radius:6px;position:relative;overflow:hidden"><div style="position:absolute;top:0;bottom:0;left:'+p.startPct+'%;width:'+Math.max(6,p.endPct-p.startPct)+'%;background:'+c+';opacity:.75;border-radius:6px"></div></div></div>'; }).join('');
+      card.appendChild(d);
+    } else if (w.type === 'status_matrix') {
+      const d = document.createElement('div');
+      d.style.cssText = 'display:grid;grid-template-columns:repeat('+Math.min(6,Math.max(2,w.columns||4))+',minmax(0,1fr));gap:8px';
+      d.innerHTML = (w.units||[]).map(u => { const c=u.status==='online'?t.colors.positive:u.status==='degraded'?t.colors.warning:u.status==='offline'?t.colors.negative:t.colors.info; return '<div style="padding:8px;border-radius:10px;border:1px solid '+t.colors.border+';background:'+t.colors.canvas+'"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700"><span>'+u.label+'</span><span style="width:7px;height:7px;border-radius:99px;background:'+c+';display:inline-block;margin-top:3px"></span></div>'+(u.metric?'<div style="font-size:11px;color:'+c+';margin-top:4px">'+u.metric+'</div>':'')+'</div>'; }).join('');
+      card.appendChild(d);
+    } else if (w.type === 'allocation_grid') {
+      const d = document.createElement('div');
+      const tot = (w.segments||[]).reduce((a,s)=>a+Math.max(0,s.value),0)||1;
+      const cols = []; (w.segments||[]).forEach((s,i)=>{ const n=Math.round((Math.max(0,s.value)/tot)*100); for(let k=0;k<n&&cols.length<100;k++) cols.push(s.color||t.chartPalette[i%t.chartPalette.length]); }); while(cols.length<100) cols.push(t.chartPalette[0]);
+      d.style.cssText = 'display:flex;gap:14px;align-items:center;flex-wrap:wrap';
+      d.innerHTML = '<div style="display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:150px">' + cols.map(c => '<span style="aspect-ratio:1;background:'+c+';border-radius:2px;display:block"></span>').join('') + '</div><div style="flex:1;min-width:140px;font-size:11px">' + (w.segments||[]).map((s,i)=>'<div style="display:flex;justify-content:space-between;margin:3px 0"><span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:'+(s.color||t.chartPalette[i%t.chartPalette.length])+';margin-right:6px"></span>'+s.label+'</span><strong>'+((s.percent??(s.value/tot*100)).toFixed(1))+'%</strong></div>').join('') + '</div>';
+      card.appendChild(d);
     } else {
       const chEl = document.createElement('div'); chEl.className = 'chart';
       card.appendChild(chEl);

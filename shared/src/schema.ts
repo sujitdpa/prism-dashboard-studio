@@ -38,6 +38,12 @@ export const WidgetTypeSchema = z.enum([
   'geo_map',
   'data_table',
   'insight_card',
+  'floor_plan',
+  'route_map',
+  'pipeline_flow',
+  'timeline_roadmap',
+  'status_matrix',
+  'allocation_grid',
 ]);
 export type WidgetType = z.infer<typeof WidgetTypeSchema>;
 
@@ -351,6 +357,113 @@ export const InsightCardWidgetSchema = BaseWidgetSchema.extend({
   recommendedActions: z.array(z.string()).default([]),
 });
 
+export const FloorPlanWidgetSchema = BaseWidgetSchema.extend({
+  type: z.literal('floor_plan'),
+  floorLabel: z.string().optional(),
+  zones: z.array(
+    z.object({
+      id: z.string(),
+      label: z.string(),
+      code: z.string().optional(),
+      x: z.number(),
+      y: z.number(),
+      w: z.number(),
+      h: z.number(),
+      utilization: z.number().min(0).max(100),
+      metric: z.string(),
+      detail: z.string().optional(),
+      status: z.enum(['optimal', 'healthy', 'watch', 'critical']).default('healthy'),
+    })
+  ).min(1),
+});
+
+export const RouteMapWidgetSchema = BaseWidgetSchema.extend({
+  type: z.literal('route_map'),
+  hubs: z.array(
+    z.object({
+      id: z.string(),
+      label: z.string(),
+      code: z.string(),
+      x: z.number().min(0).max(100),
+      y: z.number().min(0).max(100),
+      volume: z.number(),
+      status: z.enum(['optimal', 'healthy', 'watch', 'critical']).default('healthy'),
+    })
+  ).min(2),
+  routes: z.array(
+    z.object({
+      from: z.string(),
+      to: z.string(),
+      label: z.string(),
+      metric: z.string(),
+      status: z.enum(['optimal', 'healthy', 'watch', 'critical']).default('healthy'),
+      volume: z.number().optional(),
+    })
+  ).min(1),
+});
+
+export const PipelineFlowWidgetSchema = BaseWidgetSchema.extend({
+  type: z.literal('pipeline_flow'),
+  stages: z.array(
+    z.object({
+      id: z.string(),
+      label: z.string(),
+      code: z.string().optional(),
+      metric: z.string(),
+      subMetric: z.string().optional(),
+      dropOff: z.string().optional(),
+      status: z.enum(['optimal', 'healthy', 'watch', 'critical']).default('healthy'),
+      owner: z.string().optional(),
+    })
+  ).min(2),
+});
+
+export const TimelineRoadmapWidgetSchema = BaseWidgetSchema.extend({
+  type: z.literal('timeline_roadmap'),
+  rangeLabel: z.string().optional(),
+  todayPct: z.number().min(0).max(100).optional(),
+  phases: z.array(
+    z.object({
+      id: z.string(),
+      label: z.string(),
+      owner: z.string().optional(),
+      startPct: z.number().min(0).max(100),
+      endPct: z.number().min(0).max(100),
+      progress: z.number().min(0).max(100),
+      milestone: z.string().optional(),
+      status: z.enum(['complete', 'on_track', 'at_risk', 'upcoming']).default('on_track'),
+    })
+  ).min(1),
+});
+
+export const StatusMatrixWidgetSchema = BaseWidgetSchema.extend({
+  type: z.literal('status_matrix'),
+  groupLabel: z.string().optional(),
+  columns: z.number().int().min(2).max(8).default(4),
+  units: z.array(
+    z.object({
+      id: z.string(),
+      label: z.string(),
+      subLabel: z.string().optional(),
+      metric: z.string().optional(),
+      status: z.enum(['online', 'busy', 'degraded', 'offline', 'idle']).default('online'),
+    })
+  ).min(1),
+});
+
+export const AllocationGridWidgetSchema = BaseWidgetSchema.extend({
+  type: z.literal('allocation_grid'),
+  headline: z.string().optional(),
+  segments: z.array(
+    z.object({
+      label: z.string(),
+      value: z.number(),
+      percent: z.number().optional(),
+      color: z.string().optional(),
+    })
+  ).min(2),
+});
+
 export const WidgetSpecSchema = z.discriminatedUnion('type', [
   KpiCardWidgetSchema,
   CartesianChartWidgetSchema.extend({ type: z.literal('line') }),
@@ -367,6 +480,12 @@ export const WidgetSpecSchema = z.discriminatedUnion('type', [
   GeoMapWidgetSchema,
   DataTableWidgetSchema,
   InsightCardWidgetSchema,
+  FloorPlanWidgetSchema,
+  RouteMapWidgetSchema,
+  PipelineFlowWidgetSchema,
+  TimelineRoadmapWidgetSchema,
+  StatusMatrixWidgetSchema,
+  AllocationGridWidgetSchema,
 ]);
 export type WidgetSpec = z.infer<typeof WidgetSpecSchema>;
 

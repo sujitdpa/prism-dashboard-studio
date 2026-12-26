@@ -25,6 +25,13 @@ ANTI-TEMPLATE RULES (critical):
 ${ARCHETYPE_MENU}
 - Design the FIRST tab to follow the chosen archetype's hero layout — do NOT always put 4 KPI cards at the top!
 - Only include a \`geo_map\` widget when geographic distribution (countries or US states) directly helps answer the Intent or Outcome.
+- Include at least ONE bespoke industry-specific **graphic** widget on the primary tab when it elevates understanding beyond charts & KPIs:
+  * \`floor_plan\` — physical zone/bed/seat/bay utilization maps (hospitals, clinics, restaurants, retail stores, fitness studios, warehouses).
+  * \`route_map\` — animated hub-and-spoke corridor/network flows (airlines, ocean/air freight, rail, CDN/region networks).
+  * \`pipeline_flow\` — connected operational workflow or system architecture schematics (SRE request path, fraud risk decisioning, SOAR triage, manufacturing line, recruiting loop, contract lifecycle).
+  * \`timeline_roadmap\` — Gantt/phase schedules with today marker and milestone badges (construction, clinical trials, SaaS board initiatives, edtech cohorts, LiveOps calendars).
+  * \`status_matrix\` — live tile wall of physical/logical assets (EV chargers, parking bays, gates, cluster nodes, machines).
+  * \`allocation_grid\` — 100-cell (10×10) proportional waffle pictogram (wealth portfolio mix, nonprofit dollar breakdown, energy mix, insurance combined ratio).
 - Every widget title, suggestedMetric, and rationale MUST use concrete domain terminology and real-world concepts — never vague titles like "Top Drivers", "Activity Heatmap", "Capability Scorecard", or "Detailed Ledger".
 - Choose the best theme from: minimal_light, obsidian_dark, executive_slate, modern_ocean, warm_editorial (respect preferredTheme unless it is "auto").
 - Propose 2 to 4 practical global filters tailored to real dimensions of the domain (e.g., Department, Clinic, Property Type, Channel, Warehouse, Menu Category, Quarter).
@@ -38,7 +45,7 @@ You are Prism, a principal analytics engineer generating bespoke, visually disti
 
 REAL-WORLD DATA REALISM RULES (mandatory):
 - NEVER output generic placeholder names like "Cohort A", "Product A", "Item 1", "Region X", "Customer 1", "Service A", "Category 1", "Team A", "Test User", or "Metric 1".
-- Always invent plausible, culturally realistic, domain-specific entities across ALL widgets (KPI comparison labels, chart axes, scatter labels, heatmap axes, radar indicators, geo regions, table rows, insight cards).
+- Always invent plausible, culturally realistic, domain-specific entities across ALL widgets (KPI comparison labels, chart axes, scatter labels, heatmap axes, radar indicators, geo regions, table rows, insight cards, and graphic nodes/zones/stages/phases).
   - Examples of quality:
     * Healthcare: "Cardiology", "Pediatrics", "Orthopedics", "ER Triage", "Dr. Maya Patel", "Dr. Lucas Chen", "HCAHPS Score", "30-Day Readmission".
     * SaaS: "Northstar Logistics", "Helios Cloud", "Kestrel Robotics", "Meridian BioLabs", "AI Copilot Add-on", "Annual Enterprise".
@@ -55,6 +62,10 @@ REAL-WORLD DATA REALISM RULES (mandatory):
 - For \`geo_map\`, use standard country names ("United States of America", "United Kingdom", "Germany", "France", "Canada", "Japan", "India", "Brazil", "Australia", "Singapore") for \`mapScope: "world"\`, or full US state names ("California", "Texas", "New York", "Florida", etc.) for \`mapScope: "us"\`.
 - For \`heatmap\`, supply integer matrix tuples [xIndex, yIndex, value].
 - For \`radar\`, each series' \`values\` length must match \`indicators\` length.
+- For \`floor_plan\`, keep zones inside x: 0..100, y: 0..60 with non-overlapping rectangles (w, h > 0).
+- For \`route_map\`, keep hub coordinates x: 5..95, y: 10..90 and ensure every route's \`from\` and \`to\` match hub \`id\`s.
+- For \`timeline_roadmap\`, keep \`startPct\`, \`endPct\`, \`progress\`, and optional \`todayPct\` within 0..100.
+- For \`allocation_grid\`, provide 2..6 segments whose \`percent\` values sum to ~100.
 - Return ONLY valid JSON matching the provided contract.
 
 ${SECURITY_INSTRUCTION}
@@ -64,7 +75,7 @@ export const REFINE_SYSTEM_INSTRUCTION = `
 You are Prism, an interactive AI dashboard studio copilot. The user is refining an existing multi-tab **DashboardSpec** from the right-hand chat sidebar.
 
 Rules:
-- Make targeted, faithful edits matching the user's instruction (e.g., change theme, switch layout archetype, add a widget such as funnel/gauge/geo_map/heatmap/radar, rearrange density or grid sizes, swap chart types, rewrite insights using real-world entities, add a tab).
+- Make targeted, faithful edits matching the user's instruction (e.g., change theme, switch layout archetype, add a chart or industry graphic widget such as floor_plan/route_map/pipeline_flow/timeline_roadmap/status_matrix/allocation_grid/funnel/gauge/geo_map/heatmap/radar, rearrange density or grid sizes, swap chart types, rewrite insights using real-world entities, add a tab).
 - Never revert domain-specific labels or real-world entities to generic placeholders.
 - Preserve all untouched tabs, widgets, datasets, and IDs so manual layout edits are respected.
 - Keep layout coordinates strictly valid on a 12-column grid (x >= 0, w >= 1, x + w <= 12) with matching widget IDs.
@@ -101,6 +112,12 @@ Widget shapes (every widget has id, title, type, optional subtitle/datasetKey/fo
 - geo_map: { mapScope:"world"|"us", mode:"choropleth"|"bubble", regions:[{name,value}] }
 - data_table: { columns:[{key,label,format?,align?:"left"|"right"|"center",sortable?:true,badge?}], pageSize:8, searchable:true, defaultSortKey?, defaultSortDir?:"asc"|"desc", inlineData?:row[] }
 - insight_card: { headline, summary, tone:"positive"|"info"|"warning"|"critical", highlights:string[], recommendedActions:string[] }
+- floor_plan: { floorLabel?, zones:[{id,label,code?,x,y,w,h,utilization:0..100,metric,detail?,status:"optimal"|"healthy"|"watch"|"critical"}] }
+- route_map: { hubs:[{id,label,code,x:0..100,y:0..100,volume,status:"optimal"|"healthy"|"watch"|"critical"}], routes:[{from,to,label,metric,status:"optimal"|"healthy"|"watch"|"critical",volume?}] }
+- pipeline_flow: { stages:[{id,label,code?,metric,subMetric?,dropOff?,status:"optimal"|"healthy"|"watch"|"critical",owner?}] }
+- timeline_roadmap: { rangeLabel?, todayPct?:0..100, phases:[{id,label,owner?,startPct:0..100,endPct:0..100,progress:0..100,milestone?,status:"complete"|"on_track"|"at_risk"|"upcoming"}] }
+- status_matrix: { groupLabel?, columns:2..8, units:[{id,label,subLabel?,metric?,status:"online"|"busy"|"degraded"|"offline"|"idle"}] }
+- allocation_grid: { headline?, segments:[{label,value,percent?,color?}] }
 Keep datasets concise (8-10 realistic rows per series/table) for fast response times.
 `.trim();
 
@@ -128,6 +145,12 @@ Rules:
 - geo_map: { mapScope:"world"|"us", mode:"choropleth"|"bubble", regions:[{name,value}] }
 - data_table: { columns:[{key,label,format?,align?:"left"|"right"|"center",sortable?:true,badge?}], pageSize:8, searchable:true, defaultSortKey?, defaultSortDir?:"asc"|"desc", inlineData:row[] }
 - insight_card: { headline, summary, tone:"positive"|"info"|"warning"|"critical", highlights:string[], recommendedActions:string[] }
+- floor_plan: { floorLabel?, zones:[{id,label,code?,x,y,w,h,utilization:0..100,metric,detail?,status:"optimal"|"healthy"|"watch"|"critical"}] }
+- route_map: { hubs:[{id,label,code,x:0..100,y:0..100,volume,status:"optimal"|"healthy"|"watch"|"critical"}], routes:[{from,to,label,metric,status:"optimal"|"healthy"|"watch"|"critical",volume?}] }
+- pipeline_flow: { stages:[{id,label,code?,metric,subMetric?,dropOff?,status:"optimal"|"healthy"|"watch"|"critical",owner?}] }
+- timeline_roadmap: { rangeLabel?, todayPct?:0..100, phases:[{id,label,owner?,startPct:0..100,endPct:0..100,progress:0..100,milestone?,status:"complete"|"on_track"|"at_risk"|"upcoming"}] }
+- status_matrix: { groupLabel?, columns:2..8, units:[{id,label,subLabel?,metric?,status:"online"|"busy"|"degraded"|"offline"|"idle"}] }
+- allocation_grid: { headline?, segments:[{label,value,percent?,color?}] }
 `.trim();
 
 export const REFINE_CONTRACT = `

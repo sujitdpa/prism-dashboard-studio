@@ -135,6 +135,7 @@ describe('demoFallback & validator', () => {
     const titles = new Set<string>();
     const themes = new Set<string>();
     const archetypes = new Set<string>();
+    const widgetTypes = new Set<string>();
 
     for (const demo of STARTER_DEMOS) {
       const brief = DashboardBriefSchema.parse(demo.brief);
@@ -151,6 +152,9 @@ describe('demoFallback & validator', () => {
 
       for (const tab of spec.tabs) {
         expect(tab.layout.length).toBe(tab.widgets.length);
+        for (const w of tab.widgets) {
+          widgetTypes.add(w.type);
+        }
         for (const item of tab.layout) {
           expect(item.x).toBeGreaterThanOrEqual(0);
           expect(item.x + item.w).toBeLessThanOrEqual(12);
@@ -161,5 +165,15 @@ describe('demoFallback & validator', () => {
     expect(titles.size).toBe(26);
     expect(themes.size).toBe(5);
     expect(archetypes.size).toBe(6);
+    for (const gfx of [
+      'floor_plan',
+      'route_map',
+      'pipeline_flow',
+      'timeline_roadmap',
+      'status_matrix',
+      'allocation_grid',
+    ]) {
+      expect(widgetTypes.has(gfx), `Missing graphic widget type: ${gfx}`).toBe(true);
+    }
   });
 });

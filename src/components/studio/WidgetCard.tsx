@@ -5,6 +5,12 @@ import { EChartWidget } from '../widgets/EChartWidget.js';
 import { KpiCardWidget } from '../widgets/KpiCardWidget.js';
 import { DataTableWidget } from '../widgets/DataTableWidget.js';
 import { InsightCardWidget } from '../widgets/InsightCardWidget.js';
+import { FloorPlanWidget } from '../widgets/FloorPlanWidget.js';
+import { RouteMapWidget } from '../widgets/RouteMapWidget.js';
+import { PipelineFlowWidget } from '../widgets/PipelineFlowWidget.js';
+import { TimelineRoadmapWidget } from '../widgets/TimelineRoadmapWidget.js';
+import { StatusMatrixWidget } from '../widgets/StatusMatrixWidget.js';
+import { AllocationGridWidget } from '../widgets/AllocationGridWidget.js';
 
 interface WidgetCardProps {
   widget: WidgetSpec;
@@ -126,6 +132,18 @@ export const WidgetCard: React.FC<WidgetCardProps> = ({
           <DataTableWidget widget={widget} rows={rows} theme={theme} />
         ) : widget.type === 'insight_card' ? (
           <InsightCardWidget widget={widget} theme={theme} />
+        ) : widget.type === 'floor_plan' ? (
+          <FloorPlanWidget widget={widget} theme={theme} />
+        ) : widget.type === 'route_map' ? (
+          <RouteMapWidget widget={widget} theme={theme} />
+        ) : widget.type === 'pipeline_flow' ? (
+          <PipelineFlowWidget widget={widget} theme={theme} />
+        ) : widget.type === 'timeline_roadmap' ? (
+          <TimelineRoadmapWidget widget={widget} theme={theme} />
+        ) : widget.type === 'status_matrix' ? (
+          <StatusMatrixWidget widget={widget} theme={theme} />
+        ) : widget.type === 'allocation_grid' ? (
+          <AllocationGridWidget widget={widget} theme={theme} />
         ) : (
           <EChartWidget widget={widget} rows={rows} theme={theme} />
         )}

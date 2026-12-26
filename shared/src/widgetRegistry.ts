@@ -3,7 +3,7 @@ import type { WidgetType } from './schema.js';
 export interface WidgetMeta {
   type: WidgetType;
   label: string;
-  category: 'kpi' | 'trend' | 'composition' | 'distribution' | 'geo' | 'table' | 'narrative';
+  category: 'kpi' | 'trend' | 'composition' | 'distribution' | 'geo' | 'table' | 'narrative' | 'graphic';
   defaultW: number;
   defaultH: number;
   minW: number;
@@ -177,6 +177,72 @@ export const WIDGET_REGISTRY: Record<WidgetType, WidgetMeta> = {
     minH: 3,
     swappableTo: [],
     description: 'Executive summary, highlights, and recommended actions',
+  },
+  floor_plan: {
+    type: 'floor_plan',
+    label: 'Floor Plan / Zone Map',
+    category: 'graphic',
+    defaultW: 7,
+    defaultH: 6,
+    minW: 4,
+    minH: 4,
+    swappableTo: [],
+    description: 'Interactive spatial zone map (wards, dining room, warehouse, store)',
+  },
+  route_map: {
+    type: 'route_map',
+    label: 'Corridor / Route Map',
+    category: 'graphic',
+    defaultW: 7,
+    defaultH: 5,
+    minW: 4,
+    minH: 4,
+    swappableTo: [],
+    description: 'Hub-and-spoke animated flow diagram for flights, freight, or transit',
+  },
+  pipeline_flow: {
+    type: 'pipeline_flow',
+    label: 'Pipeline / Architecture',
+    category: 'graphic',
+    defaultW: 12,
+    defaultH: 4,
+    minW: 6,
+    minH: 3,
+    swappableTo: [],
+    description: 'Connected operational workflow, manufacturing line, or service architecture',
+  },
+  timeline_roadmap: {
+    type: 'timeline_roadmap',
+    label: 'Gantt / Phase Timeline',
+    category: 'graphic',
+    defaultW: 8,
+    defaultH: 5,
+    minW: 5,
+    minH: 4,
+    swappableTo: [],
+    description: 'Project schedule, clinical trial phases, or milestone roadmap',
+  },
+  status_matrix: {
+    type: 'status_matrix',
+    label: 'Live Status Board',
+    category: 'graphic',
+    defaultW: 6,
+    defaultH: 5,
+    minW: 4,
+    minH: 3,
+    swappableTo: [],
+    description: 'Unit wall for EV chargers, hospital bays, gates, CNC machines, or servers',
+  },
+  allocation_grid: {
+    type: 'allocation_grid',
+    label: 'Waffle Pictogram',
+    category: 'graphic',
+    defaultW: 5,
+    defaultH: 5,
+    minW: 4,
+    minH: 4,
+    swappableTo: ['donut', 'pie'],
+    description: '100-cell proportional unit pictogram for allocation & efficiency splits',
   },
 };
 
