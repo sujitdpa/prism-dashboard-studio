@@ -486,12 +486,19 @@ export function App() {
 
             <button
               type="button"
-              onClick={() => setChatOpen((v) => !v)}
+              onClick={() => {
+                if (!sidebarOpen) {
+                  setSidebarOpen(true);
+                  setChatOpen(true);
+                } else {
+                  setChatOpen((v) => !v);
+                }
+              }}
               className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
               style={{
-                borderColor: chatOpen ? theme.colors.primary : theme.colors.border,
-                backgroundColor: chatOpen ? theme.colors.primarySoft : theme.colors.surface,
-                color: chatOpen ? theme.colors.primary : theme.colors.textSecondary,
+                borderColor: sidebarOpen && chatOpen ? theme.colors.primary : theme.colors.border,
+                backgroundColor: sidebarOpen && chatOpen ? theme.colors.primarySoft : theme.colors.surface,
+                color: sidebarOpen && chatOpen ? theme.colors.primary : theme.colors.textSecondary,
               }}
             >
               <Sparkles className="h-3.5 w-3.5" />
@@ -558,18 +565,20 @@ export function App() {
       )}
 
       {stage === 'studio' && spec && activeTab && (
-        <div className="flex flex-1 min-h-[calc(100vh-3.5rem)] overflow-hidden">
-          {/* Collapsible Multi-Tab Sidebar */}
+        <div className="flex flex-1 min-h-[calc(100vh-3.5rem)] lg:h-[calc(100vh-3.5rem)] overflow-hidden">
+          {/* Collapsible Multi-Tab Sidebar + Prism Copilot */}
           {sidebarOpen && (
             <aside
-              className="no-print flex w-56 shrink-0 flex-col border-r p-3.5 theme-transition"
+              className={`no-print flex shrink-0 flex-col border-r p-3.5 theme-transition ${
+                chatOpen ? 'w-72 lg:w-[304px]' : 'w-56'
+              }`}
               style={{
                 backgroundColor: theme.colors.sidebar,
                 borderColor: theme.colors.border,
                 color: theme.colors.sidebarText,
               }}
             >
-              <div className="mb-4 px-2">
+              <div className="mb-3 px-2 shrink-0">
                 <div className="text-[10px] font-semibold uppercase tracking-widest opacity-60">
                   Views
                 </div>
@@ -580,7 +589,7 @@ export function App() {
                 </div>
               </div>
 
-              <nav className="flex-1 space-y-1">
+              <nav className={`shrink-0 space-y-1 ${chatOpen ? 'max-h-[38%] overflow-y-auto pr-0.5' : 'flex-1 overflow-y-auto'}`}>
                 {spec.tabs.map((t) => {
                   const active = t.id === activeTab.id;
                   return (
@@ -602,8 +611,26 @@ export function App() {
                 })}
               </nav>
 
-              <div className="mt-4 space-y-2 border-t pt-3" style={{ borderColor: `color-mix(in srgb, ${theme.colors.sidebarText} 12%, transparent)` }}>
-                <div className="px-2">
+              {/* Prism Copilot placed on the left directly below navigation menus */}
+              {chatOpen && (
+                <div className="mt-3 flex min-h-0 flex-1 flex-col">
+                  <ChatSidebar
+                    embedded
+                    messages={messages}
+                    suggestions={suggestions}
+                    loading={refining}
+                    canUndo={undoStack.length > 0}
+                    theme={theme}
+                    activeTabLabel={activeTab.label}
+                    onSend={handleRefine}
+                    onUndo={handleUndo}
+                    onClose={() => setChatOpen(false)}
+                  />
+                </div>
+              )}
+
+              <div className="mt-3 shrink-0 space-y-2 border-t pt-3" style={{ borderColor: `color-mix(in srgb, ${theme.colors.sidebarText} 12%, transparent)` }}>
+                <div className="px-1">
                   <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wider opacity-60">
                     Theme
                   </label>
@@ -738,21 +765,6 @@ export function App() {
               }}
             />
           </main>
-
-          {/* Persistent AI Refinement Sidebar */}
-          {chatOpen && (
-            <ChatSidebar
-              messages={messages}
-              suggestions={suggestions}
-              loading={refining}
-              canUndo={undoStack.length > 0}
-              theme={theme}
-              activeTabLabel={activeTab.label}
-              onSend={handleRefine}
-              onUndo={handleUndo}
-              onClose={() => setChatOpen(false)}
-            />
-          )}
         </div>
       )}
 

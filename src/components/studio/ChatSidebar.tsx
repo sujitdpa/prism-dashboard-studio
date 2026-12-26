@@ -9,6 +9,7 @@ interface ChatSidebarProps {
   canUndo: boolean;
   theme: ThemeTokens;
   activeTabLabel: string;
+  embedded?: boolean;
   onSend: (instruction: string) => Promise<void>;
   onUndo: () => void;
   onClose: () => void;
@@ -21,6 +22,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
   canUndo,
   theme,
   activeTabLabel,
+  embedded = false,
   onSend,
   onUndo,
   onClose,
@@ -36,35 +38,43 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
     setTimeout(() => endRef.current?.scrollIntoView({ behavior: 'smooth' }), 80);
   };
 
+  const RootTag = embedded ? 'section' : 'aside';
+
   return (
-    <aside
-      className="no-print flex h-full w-full flex-col border-l sm:w-80 lg:w-[340px] shrink-0"
+    <RootTag
+      aria-label="Prism Copilot"
+      className={
+        embedded
+          ? 'no-print flex min-h-[260px] flex-1 flex-col overflow-hidden rounded-xl border'
+          : 'no-print flex h-full w-full flex-col border-l sm:w-80 lg:w-[340px] shrink-0'
+      }
       style={{
         backgroundColor: theme.colors.surface,
         borderColor: theme.colors.border,
+        color: theme.colors.text,
       }}
     >
       <div
-        className="flex items-center justify-between border-b px-4 py-3.5"
+        className={`flex items-center justify-between border-b ${embedded ? 'px-3 py-2.5' : 'px-4 py-3.5'}`}
         style={{ borderColor: theme.colors.border }}
       >
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0">
           <div
-            className="flex h-7 w-7 items-center justify-center rounded-lg"
+            className={`flex shrink-0 items-center justify-center rounded-lg ${embedded ? 'h-6 w-6' : 'h-7 w-7'}`}
             style={{ backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}
           >
-            <Sparkles className="h-4 w-4" />
+            <Sparkles className={embedded ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
           </div>
-          <div>
-            <div className="text-xs font-bold" style={{ color: theme.colors.text }}>
+          <div className="min-w-0">
+            <div className="text-xs font-bold truncate" style={{ color: theme.colors.text }}>
               Prism Copilot
             </div>
-            <div className="text-[10px]" style={{ color: theme.colors.textMuted }}>
-              Refining tab: {activeTabLabel}
+            <div className="text-[10px] truncate" style={{ color: theme.colors.textMuted }}>
+              Refining: {activeTabLabel}
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-0.5 shrink-0">
           {canUndo && (
             <button
               type="button"
@@ -81,14 +91,14 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
             onClick={onClose}
             className="rounded-lg p-1.5 hover:opacity-80 cursor-pointer"
             style={{ color: theme.colors.textMuted }}
-            title="Close sidebar"
+            title="Hide Prism Copilot"
           >
-            <X className="h-4 w-4" />
+            <X className={embedded ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
           </button>
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto space-y-3 p-4">
+      <div className={`min-h-0 flex-1 overflow-y-auto space-y-2.5 ${embedded ? 'p-2.5' : 'p-4'}`}>
         {messages.map((msg) => (
           <div
             key={msg.id}
@@ -179,6 +189,6 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
           </button>
         </div>
       </form>
-    </aside>
+    </RootTag>
   );
 };
