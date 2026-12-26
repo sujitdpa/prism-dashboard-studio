@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest';
+import { THEMES } from '@shared/index.js';
+import { generateDemoDashboard, generateDemoPlan } from '../../server/src/services/demoFallback.js';
+import { buildEChartOption } from '@/components/widgets/optionBuilders.js';
+import { applyFiltersToRows } from '@/lib/filterEngine.js';
+import { escapeCsvCell, parseImportedDashboardJson, rowsToCsv } from '@/lib/exporters/jsonCsv.js';
+import { buildOfflineHtmlString } from '@/lib/exporters/offlineHtml.js';
+import { buildReactExportZip } from '@/lib/exporters/reactZip.js';
+
+const sampleBrief = {
+  context: 'E-commerce hardware store selling online globally.',
+  intent: 'Track GMV, funnel conversion, and US/World regional performance.',
+  purpose: 'Growth Analysis' as const,
+  audience: 'Growth Team',
+  keyMetrics: ['GMV', 'Conversion Rate', 'AOV', 'Repeat Rate'],
+  preferredTheme: 'modern_ocean' as const,
+  density: 'comfortable' as const,
+};
+
+describe('exporters, filterEngine & optionBuilders', () => {
+  it('neutralizes CSV formula injection and escapes quotes', () => {
+    expect(escapeCsvCell('=SUM(A1:A2)')).toBe("'=SUM(A1:A2)");
+    expect(escapeCsvCell('@cmd|calc')).toBe("'@cmd|calc");
+    expect(escapeCsvCell(-42.5)).toBe('-42.5');
+    expect(escapeCsvCell('Hello, "World"')).toBe('"Hello, ""World"""');
+    const csv = rowsToCsv([{ name: 'Alpha', formula: '=1+1' }]);
+    expect(csv).toContain("'=1+1");
+  });
+
+  it('builds valid ECharts options for all analytical & geo widget types', () => {
+    const spec = generateDemoDashboard(sampleBrief, generateDemoPlan(sampleBrief));
+    const theme = THEMES[spec.themeId];
+    const chartWidgets = spec.tabs.flatMap((t) =>
+      t.widgets.filter((w) => !['kpi_card', 'data_table', 'insight_card'].includes(w.type))
+    );
+    expect(chartWidgets.length).toBeGreaterThanOrEqual(8);
+
+    for (const w of chartWidgets) {
+      const rows = ('inlineData' in w && w.inlineData) || (w.datasetKey ? spec.datasets[w.datasetKey] || [] : []);
+      const opt = buildEChartOption(w, rows, theme);
+      expect(opt.series).toBeDefined();
+    }
+  });
+
+  it('filters inline rows using global filter values', () => {
+    const rows = [
+      { segment: 'Direct', period: 'Q4', revenue: 100 },
+      { segment: 'Email', period: 'Q4', revenue: 200 },
+      { segment: 'Direct', period: 'Q1', revenue: 50 },
+    ];
+    const filters = [
+      { id: 'f1', label: 'Segment', type: 'select' as const, field: 'segment' },
+      { id: 'f2', label: 'Search', type: 'search' as const, field: '__search__' },
+    ];
+    expect(applyFiltersToRows(rows, filters, { f1: 'Direct' }).length).toBe(2);
+    expect(applyFiltersToRows(rows, filters, { f1: 'Direct', f2: 'Q4' }).length).toBe(1);
+  });
+
+  it('generates self-contained offline HTML safely escaping script tags', () => {
+    const spec = generateDemoDashboard(sampleBrief, generateDemoPlan(sampleBrief));
+    spec.title = 'Safe </script> Title';
+    const html = buildOfflineHtmlString(spec, 'window.echarts = { registerMap(){}, init(){ return { setOption(){}, resize(){}, dispose(){} }; } };');
+    expect(html).toContain('<!doctype html>');
+    expect(html).toContain('prism_world');
+    expect(html).toContain('prism_us');
+    expect(html).not.toContain('Safe </script> Title');
+  });
+
+  it('generates runnable multi-file React + Tailwind ZIP archive', async () => {
+    const spec = generateDemoDashboard(sampleBrief, generateDemoPlan(sampleBrief));
+    const reimported = parseImportedDashboardJson(JSON.stringify(spec));
+    expect(reimported.id).toBe(spec.id);
+
+    const zip = await buildReactExportZip(spec);
+    const files = Object.keys(zip.files);
+    expect(files).toContain('package.json');
+    expect(files).toContain('src/components/Dashboard.tsx');
+    expect(files).toContain('src/components/widgets/ChartCard.tsx');
+    expect(files).toContain('src/data.ts');
+    expect(files).toContain('src/theme.css');
+  });
+});

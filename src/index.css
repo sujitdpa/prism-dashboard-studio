@@ -1,0 +1,143 @@
+@import "tailwindcss";
+@import "react-grid-layout/css/styles.css";
+
+:root {
+  --d-canvas: #F6F7FB;
+  --d-surface: #FFFFFF;
+  --d-surface-elevated: #FFFFFF;
+  --d-surface-muted: #F1F5F9;
+  --d-sidebar: #FFFFFF;
+  --d-sidebar-text: #0F172A;
+  --d-sidebar-muted: #64748B;
+  --d-sidebar-active: #EEF2FF;
+  --d-border: #E2E8F0;
+  --d-border-strong: #CBD5E1;
+  --d-text: #0F172A;
+  --d-text-secondary: #475569;
+  --d-text-muted: #64748B;
+  --d-primary: #4F46E5;
+  --d-primary-soft: #EEF2FF;
+  --d-primary-text: #FFFFFF;
+  --d-accent: #0EA5E9;
+  --d-positive: #059669;
+  --d-positive-soft: #ECFDF5;
+  --d-warning: #D97706;
+  --d-warning-soft: #FFFBEB;
+  --d-negative: #DC2626;
+  --d-negative-soft: #FEF2F2;
+  --d-info: #2563EB;
+  --d-info-soft: #EFF6FF;
+  --d-grid-line: #E2E8F0;
+  --d-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --d-radius-card: 14px;
+  --d-radius-control: 10px;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--d-canvas);
+  color: var(--d-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.theme-transition {
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--d-text-muted) 28%, transparent);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--d-text-muted) 45%, transparent);
+}
+
+/* react-grid-layout polish */
+.react-grid-item.react-grid-placeholder {
+  background: color-mix(in srgb, var(--d-primary) 14%, transparent) !important;
+  border: 1.5px dashed var(--d-primary) !important;
+  border-radius: var(--d-radius-card) !important;
+  opacity: 1 !important;
+}
+
+.react-grid-item > .react-resizable-handle {
+  width: 18px;
+  height: 18px;
+  bottom: 4px;
+  right: 4px;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.studio-editing .react-grid-item:hover > .react-resizable-handle {
+  opacity: 0.75;
+}
+
+.react-grid-item > .react-resizable-handle::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--d-primary);
+  border-bottom: 2px solid var(--d-primary);
+  border-radius: 1px;
+}
+
+/* Clean print / PDF export rules */
+@media print {
+  @page {
+    size: landscape;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-full-width {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  .widget-card-root {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    box-shadow: none !important;
+  }
+}
