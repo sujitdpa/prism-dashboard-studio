@@ -30,6 +30,10 @@ import {
   parseAndValidateRefine,
   parseAndValidateTab,
 } from './validator.js';
+import {
+  ensureTenDashboardTabs,
+  ensureTenPlanTabs,
+} from './tenViewsExpander.js';
 
 function getClient(): GoogleGenAI {
   if (!config.geminiApiKey) {
@@ -260,21 +264,22 @@ export async function createDashboardPlan(
   }
 
   const schema = buildCleanJsonSchema(DashboardPlanSchema);
-  const { data: plan, usedModel } = await runStructuredInteraction({
+  const { data: rawPlan, usedModel } = await runStructuredInteraction({
     model: config.geminiFastModel,
     fallbackModel: config.geminiPrimaryModel,
     systemInstruction: PLAN_SYSTEM_INSTRUCTION,
     input: buildPlanUserPrompt(brief, profile),
     jsonSchema: schema,
     thinkingLevel: 'minimal',
-    maxOutputTokens: 4096,
+    maxOutputTokens: 8192,
     validate: parseAndValidatePlan,
   });
 
   if (brief.preferredTheme !== 'auto') {
-    plan.recommendedTheme = brief.preferredTheme;
+    rawPlan.recommendedTheme = brief.preferredTheme;
   }
 
+  const plan = ensureTenPlanTabs(rawPlan, brief);
   return { plan, source: 'gemini', model: usedModel };
 }
 
@@ -291,21 +296,27 @@ export async function generateFullDashboard(
     };
   }
 
-  // Generate every tab in parallel: ~4-10s total instead of 50s+ monolithic output!
-  const tabResults = await Promise.all(
-    plan.tabs.map((planTab, idx) =>
-      runStructuredInteraction<DashboardTab>({
-        model: config.geminiPrimaryModel,
-        fallbackModel: config.geminiFastModel,
-        systemInstruction: `${GENERATE_SYSTEM_INSTRUCTION}\n\n${TAB_SPEC_CONTRACT}`,
-        input: buildTabUserPrompt(brief, plan, planTab, profile, idx === 0),
-        thinkingLevel: 'minimal',
-        maxOutputTokens: 6144,
-        budgetMs: TOTAL_BUDGET_MS,
-        validate: (raw) => parseAndValidateTab(raw, planTab),
-      })
-    )
-  );
+  // Generate tabs in two parallel batches of 5 to avoid burst 429 limits on 10-view generations.
+  const tabResults: Array<{ data: DashboardTab; usedModel: string }> = [];
+  const batchSize = 5;
+  for (let start = 0; start < plan.tabs.length; start += batchSize) {
+    const slice = plan.tabs.slice(start, start + batchSize);
+    const batch = await Promise.all(
+      slice.map((planTab, offset) =>
+        runStructuredInteraction<DashboardTab>({
+          model: config.geminiPrimaryModel,
+          fallbackModel: config.geminiFastModel,
+          systemInstruction: `${GENERATE_SYSTEM_INSTRUCTION}\n\n${TAB_SPEC_CONTRACT}`,
+          input: buildTabUserPrompt(brief, plan, planTab, profile, start + offset === 0),
+          thinkingLevel: 'minimal',
+          maxOutputTokens: 4096,
+          budgetMs: TOTAL_BUDGET_MS,
+          validate: (raw) => parseAndValidateTab(raw, planTab),
+        })
+      )
+    );
+    tabResults.push(...batch);
+  }
 
   const now = new Date().toISOString();
   const usedModel = tabResults[0]?.usedModel || config.geminiPrimaryModel;
@@ -313,7 +324,7 @@ export async function generateFullDashboard(
     ? { records: profile.sampleRows.slice(0, 200) }
     : {};
 
-  const dashboard: DashboardSpec = {
+  const dashboard: DashboardSpec = ensureTenDashboardTabs({
     schemaVersion: '1.0',
     id: `dash_${Date.now().toString(36)}`,
     createdAt: now,
@@ -338,7 +349,7 @@ export async function generateFullDashboard(
     tabs: tabResults.map((r) => r.data),
     generatedBy: 'gemini',
     model: usedModel,
-  };
+  });
 
   return {
     dashboard,

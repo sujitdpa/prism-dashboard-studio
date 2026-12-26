@@ -21,6 +21,11 @@ import {
 import { repairTabLayout, sanitizeDashboardSpec } from './validator.js';
 import { matchExtraDemoBlueprint } from './extraDemoBlueprints.js';
 import { attachIndustryGraphic } from './industryGraphics.js';
+import {
+  ensureTenDashboardTabs,
+  ensureTenPlanTabs,
+  materializeSupplementalTab,
+} from './tenViewsExpander.js';
 
 type DomainKey =
   | 'healthcare'
@@ -1501,17 +1506,23 @@ export function generateDemoPlan(brief: DashboardBrief, profile?: DatasetProfile
     const title = profile
       ? `${profile.filename.replace(/\.(csv|json|tsv)$/i, '').replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())} Studio`
       : extra.title;
-    return {
-      title,
-      subtitle: `${brief.purpose} · For ${brief.audience}${brief.outcome?.trim() ? ` · ${brief.outcome.trim().slice(0, 64)}` : ''}`,
-      recommendedTheme: extra.themeId,
-      themeRationale: extra.themeRationale,
-      layoutArchetype: extra.archetype,
-      archetypeRationale: extra.archetypeRationale,
-      density: brief.density,
-      filters: profile ? buildFiltersFromProfile(profile) : extra.filters,
-      tabs: extra.tabs,
-    };
+    return ensureTenPlanTabs(
+      {
+        title,
+        subtitle: `${brief.purpose} · For ${brief.audience}${brief.outcome?.trim() ? ` · ${brief.outcome.trim().slice(0, 64)}` : ''}`,
+        recommendedTheme: brief.preferredTheme !== 'auto' ? brief.preferredTheme : extra.themeId,
+        themeRationale:
+          brief.preferredTheme !== 'auto'
+            ? `Using your selected ${THEMES[brief.preferredTheme].name} theme.`
+            : extra.themeRationale,
+        layoutArchetype: extra.archetype,
+        archetypeRationale: extra.archetypeRationale,
+        density: brief.density,
+        filters: profile ? buildFiltersFromProfile(profile) : extra.filters,
+        tabs: extra.tabs,
+      },
+      brief
+    );
   }
 
   const domain = detectDomain(brief);
@@ -1523,17 +1534,20 @@ export function generateDemoPlan(brief: DashboardBrief, profile?: DatasetProfile
     ? `${profile.filename.replace(/\.(csv|json|tsv)$/i, '').replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())} Studio`
     : blueprint.title;
 
-  return {
-    title,
-    subtitle: `${brief.purpose} · For ${brief.audience}${brief.outcome?.trim() ? ` · ${brief.outcome.trim().slice(0, 64)}` : ''}`,
-    recommendedTheme: themeId,
-    themeRationale,
-    layoutArchetype: archetype,
-    archetypeRationale,
-    density: brief.density,
-    filters: profile ? buildFiltersFromProfile(profile) : blueprint.filters,
-    tabs: blueprint.tabs,
-  };
+  return ensureTenPlanTabs(
+    {
+      title,
+      subtitle: `${brief.purpose} · For ${brief.audience}${brief.outcome?.trim() ? ` · ${brief.outcome.trim().slice(0, 64)}` : ''}`,
+      recommendedTheme: themeId,
+      themeRationale,
+      layoutArchetype: archetype,
+      archetypeRationale,
+      density: brief.density,
+      filters: profile ? buildFiltersFromProfile(profile) : blueprint.filters,
+      tabs: blueprint.tabs,
+    },
+    brief
+  );
 }
 
 export function generateDemoDashboard(
@@ -1547,6 +1561,11 @@ export function generateDemoDashboard(
   const now = new Date().toISOString();
 
   const tabs: DashboardTab[] = plan.tabs.map((planTab) => {
+    // Materialize supplemental 10-view tabs straight from the 260 researched domain presets
+    if (planTab.id.startsWith('tab_x_') || planTab.widgets.some((w) => w.id.startsWith('vx_'))) {
+      return materializeSupplementalTab(planTab, plan.title, brief.context);
+    }
+
     const widgets: WidgetSpec[] = planTab.widgets.map((pw) => {
       const existing = blueprint.widgets[pw.id];
       if (existing) {
@@ -1589,33 +1608,35 @@ export function generateDemoDashboard(
     };
   });
 
-  return attachIndustryGraphic(
-    sanitizeDashboardSpec({
-      schemaVersion: '1.0',
-      id: `dash_${crypto.randomBytes(5).toString('hex')}`,
-      createdAt: now,
-      updatedAt: now,
-      title: plan.title,
-      subtitle: plan.subtitle,
-      themeId: plan.recommendedTheme,
-      layoutArchetype: plan.layoutArchetype,
-      density: plan.density,
-      brief,
-      dataSource: profile
-        ? {
-            type: 'dataset',
-            datasetId: profile.id,
-            datasetName: profile.filename,
-            rowCount: profile.rowCount,
-            mode: profile.mode,
-          }
-        : { type: 'synthetic' },
-      datasets: blueprint.datasets,
-      globalFilters: plan.filters,
-      tabs,
-      generatedBy: 'demo',
-      model: 'demo-fallback',
-    })
+  return ensureTenDashboardTabs(
+    attachIndustryGraphic(
+      sanitizeDashboardSpec({
+        schemaVersion: '1.0',
+        id: `dash_${crypto.randomBytes(5).toString('hex')}`,
+        createdAt: now,
+        updatedAt: now,
+        title: plan.title,
+        subtitle: plan.subtitle,
+        themeId: plan.recommendedTheme,
+        layoutArchetype: plan.layoutArchetype,
+        density: plan.density,
+        brief,
+        dataSource: profile
+          ? {
+              type: 'dataset',
+              datasetId: profile.id,
+              datasetName: profile.filename,
+              rowCount: profile.rowCount,
+              mode: profile.mode,
+            }
+          : { type: 'synthetic' },
+        datasets: blueprint.datasets,
+        globalFilters: plan.filters,
+        tabs,
+        generatedBy: 'demo',
+        model: 'demo-fallback',
+      })
+    )
   );
 }
 

@@ -45,7 +45,7 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
   };
 
   const addTab = () => {
-    if (plan.tabs.length >= 6) return;
+    if (plan.tabs.length >= 12) return;
     const id = `tab_custom_${Date.now()}`;
     onChange({
       ...plan,
@@ -373,7 +373,7 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
         <button
           type="button"
           onClick={addTab}
-          disabled={plan.tabs.length >= 6}
+          disabled={plan.tabs.length >= 12}
           className="inline-flex items-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs font-semibold disabled:opacity-40 cursor-pointer"
           style={{
             borderColor: 'var(--d-border)',
@@ -382,7 +382,7 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
           }}
         >
           <Plus className="h-4 w-4" />
-          Add Tab ({plan.tabs.length}/6)
+          Add View ({plan.tabs.length}/12)
         </button>
 
         <button

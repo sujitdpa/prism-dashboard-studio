@@ -205,7 +205,7 @@ export const DashboardPlanSchema = z.object({
   archetypeRationale: z.string().optional(),
   density: DensitySchema.default('comfortable'),
   filters: z.array(GlobalFilterSchema).default([]),
-  tabs: z.array(PlanTabSchema).min(1).max(6),
+  tabs: z.array(PlanTabSchema).min(1).max(12),
 });
 export type DashboardPlan = z.infer<typeof DashboardPlanSchema>;
 
@@ -519,7 +519,7 @@ export const DashboardSpecSchema = z.object({
   }),
   datasets: z.record(z.string(), z.array(z.record(z.string(), z.unknown()))).default({}),
   globalFilters: z.array(GlobalFilterSchema).default([]),
-  tabs: z.array(DashboardTabSchema).min(1).max(6),
+  tabs: z.array(DashboardTabSchema).min(1).max(12),
   generatedBy: z.enum(['gemini', 'demo']).default('demo'),
   model: z.string().optional(),
 });

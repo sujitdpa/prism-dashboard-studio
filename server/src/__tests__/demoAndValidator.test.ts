@@ -67,6 +67,7 @@ describe('demoFallback & validator', () => {
 
     for (const spec of specs) {
       expect(DashboardSpecSchema.safeParse(spec).success).toBe(true);
+      expect(spec.tabs.length).toBe(10);
       const serialized = JSON.stringify(spec);
       expect(serialized).not.toMatch(/Cohort [A-Z]\b|Item 1\b|Product A\b|Service A\b/);
       for (const tab of spec.tabs) {
@@ -143,6 +144,7 @@ describe('demoFallback & validator', () => {
       const spec = generateDemoDashboard(brief, plan);
       const validated = DashboardSpecSchema.safeParse(spec);
       expect(validated.success, `Invalid spec for ${demo.id}`).toBe(true);
+      expect(spec.tabs.length, `Expected 10 views for ${demo.id}`).toBe(10);
       expect(JSON.stringify(spec), `Placeholder found in ${demo.id}`).not.toMatch(
         /Cohort [A-Z]\b|Item 1\b|Product A\b|Service A\b/
       );

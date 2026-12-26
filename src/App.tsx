@@ -582,18 +582,20 @@ export function App() {
                 color: theme.colors.sidebarText,
               }}
             >
-              <div className="mb-3 px-2 shrink-0">
-                <div className="text-[10px] font-semibold uppercase tracking-widest opacity-60">
-                  Views
-                </div>
-                <div className="mt-0.5 text-xs font-medium opacity-75 truncate">
-                  {spec.dataSource.type === 'dataset'
-                    ? `Data: ${spec.dataSource.datasetName}`
-                    : 'Synthetic AI dataset'}
+              <div className="mb-2.5 px-2 shrink-0 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-[10px] font-semibold uppercase tracking-widest opacity-60">
+                    Views ({spec.tabs.length})
+                  </div>
+                  <div className="mt-0.5 text-xs font-medium opacity-75 truncate">
+                    {spec.dataSource.type === 'dataset'
+                      ? `Data: ${spec.dataSource.datasetName}`
+                      : 'Synthetic AI dataset'}
+                  </div>
                 </div>
               </div>
 
-              <nav className={`shrink-0 space-y-1 ${chatOpen ? 'max-h-[38%] overflow-y-auto pr-0.5' : 'flex-1 overflow-y-auto'}`}>
+              <nav className={`shrink-0 space-y-0.5 ${chatOpen ? 'max-h-[42%] overflow-y-auto pr-0.5' : 'flex-1 overflow-y-auto'}`}>
                 {spec.tabs.map((t) => {
                   const active = t.id === activeTab.id;
                   return (
@@ -601,7 +603,7 @@ export function App() {
                       key={t.id}
                       type="button"
                       onClick={() => setActiveTabId(t.id)}
-                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold transition cursor-pointer"
+                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold transition cursor-pointer"
                       style={{
                         backgroundColor: active ? theme.colors.sidebarActive : 'transparent',
                         color: active ? theme.colors.sidebarText : theme.colors.sidebarMuted,
