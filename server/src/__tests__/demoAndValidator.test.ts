@@ -5,7 +5,11 @@ import {
   generateDemoPlan,
   refineDemoDashboard,
 } from '../services/demoFallback.js';
-import { parseAndValidateDashboard, repairTabLayout } from '../services/validator.js';
+import {
+  parseAndValidateDashboard,
+  parseAndValidateTab,
+  repairTabLayout,
+} from '../services/validator.js';
 
 const baseBrief: DashboardBrief = {
   context: 'B2B SaaS platform selling Enterprise and SMB plans across North America and EMEA.',
@@ -83,5 +87,19 @@ describe('demoFallback & validator', () => {
     ]);
     expect(repaired[0].x + repaired[0].w).toBeLessThanOrEqual(12);
     expect(repaired.length).toBe(spec.tabs[0].widgets.length);
+  });
+
+  it('hydrates and validates individual tabs for parallel generation', () => {
+    const plan = generateDemoPlan(baseBrief);
+    const planTab = plan.tabs[0];
+    const spec = generateDemoDashboard(baseBrief, plan);
+    const rawTab = JSON.stringify({ widgets: spec.tabs[0].widgets });
+    const parsed = parseAndValidateTab(rawTab, planTab);
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.data.id).toBe(planTab.id);
+      expect(parsed.data.label).toBe(planTab.label);
+      expect(parsed.data.layout.length).toBe(spec.tabs[0].widgets.length);
+    }
   });
 });

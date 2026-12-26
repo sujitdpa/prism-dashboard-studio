@@ -158,6 +158,49 @@ export function buildGenerateUserPrompt(
   ].join('\n\n');
 }
 
+export const TAB_SPEC_CONTRACT = `
+Return a single JSON object for ONE dashboard tab:
+{
+  "id": string,
+  "label": string,
+  "icon": "layout-dashboard"|"activity"|"globe"|"table-2"|"bar-chart-3",
+  "description": string,
+  "layout": [{ "i": "<widget.id>", "x": 0..11, "y": int, "w": 1..12, "h": 2..12 }],
+  "widgets": [ ... ]
+}
+Rules:
+- Embed concise realistic data (6-10 rows) directly in each widget's "inlineData" array (do NOT reference external datasetKey).
+- Every widget has: id, title, type, optional subtitle/format/unit (format: "number"|"currency"|"percent"|"compact"|"duration"|"integer").
+- kpi_card: { value, delta?, deltaDirection:"up"|"down"|"neutral", goodDirection:"up"|"down", comparisonLabel?, sparkline?:number[], status:"positive"|"warning"|"negative"|"neutral" }
+- line|area|bar|horizontal_bar: { xKey, series:[{key,label,type?}], smooth?, showLegend?, inlineData:row[] }
+- donut|pie|funnel: { nameKey, valueKey, centerLabel?, showLegend?, inlineData:row[] }
+- scatter: { xKey, yKey, xLabel?, yLabel?, sizeKey?, groupKey?, labelKey?, inlineData:row[] }
+- heatmap: { xLabels:string[], yLabels:string[], matrix:[[xIdx,yIdx,val]], min?, max? }
+- radar: { indicators:[{name,max}], series:[{name,values:number[]}] }
+- gauge: { value, min:0, max:100, target?, label? }
+- geo_map: { mapScope:"world"|"us", mode:"choropleth"|"bubble", regions:[{name,value}] }
+- data_table: { columns:[{key,label,format?,align?:"left"|"right"|"center",sortable?:true,badge?}], pageSize:8, searchable:true, defaultSortKey?, defaultSortDir?:"asc"|"desc", inlineData:row[] }
+- insight_card: { headline, summary, tone:"positive"|"info"|"warning"|"critical", highlights:string[], recommendedActions:string[] }
+- Balanced 12-col layout: KPI cards w=3,h=3; charts w=6..8,h=5; tables w=12,h=6; insight_card w=6..12,h=4.
+`.trim();
+
+export function buildTabUserPrompt(
+  brief: DashboardBrief,
+  plan: DashboardPlan,
+  tab: DashboardPlan['tabs'][number],
+  profile?: DatasetProfile
+): string {
+  return [
+    `DASHBOARD: ${plan.title} — ${plan.subtitle} (theme: ${plan.recommendedTheme})`,
+    `CONTEXT: ${brief.context}`,
+    `INTENT: ${brief.intent}`,
+    `AUDIENCE: ${brief.audience}`,
+    `TAB TO BUILD:\n${JSON.stringify(tab)}`,
+    profile ? `DATASET:\n${formatDatasetContextForPrompt(profile)}` : 'No dataset uploaded — generate realistic, internally consistent sample data.',
+    `Keep id="${tab.id}", label="${tab.label}", icon="${tab.icon}". Include every widget from TAB TO BUILD.`,
+  ].join('\n\n');
+}
+
 export function buildRefineUserPrompt(
   dashboard: DashboardSpec,
   instruction: string,

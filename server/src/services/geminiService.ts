@@ -5,19 +5,20 @@ import {
   type DashboardBrief,
   type DashboardPlan,
   type DashboardSpec,
+  type DashboardTab,
   type DatasetProfile,
   type RefineResponse,
 } from '../../../shared/src/index.js';
 import { config, isGeminiConfigured } from '../config.js';
 import {
-  buildGenerateUserPrompt,
   buildPlanUserPrompt,
   buildRefineUserPrompt,
-  DASHBOARD_SPEC_CONTRACT,
+  buildTabUserPrompt,
   GENERATE_SYSTEM_INSTRUCTION,
   PLAN_SYSTEM_INSTRUCTION,
   REFINE_CONTRACT,
   REFINE_SYSTEM_INSTRUCTION,
+  TAB_SPEC_CONTRACT,
 } from './prompts.js';
 import {
   generateDemoDashboard,
@@ -25,9 +26,9 @@ import {
   refineDemoDashboard,
 } from './demoFallback.js';
 import {
-  parseAndValidateDashboard,
   parseAndValidatePlan,
   parseAndValidateRefine,
+  parseAndValidateTab,
 } from './validator.js';
 
 function getClient(): GoogleGenAI {
@@ -88,6 +89,10 @@ function isModelNotFoundError(err: unknown): boolean {
   return /\b404\b|not found|is not supported for/i.test(msg);
 }
 
+function isAbortError(err: unknown): boolean {
+  return err instanceof Error && (err.name === 'AbortError' || /abort|timed out/i.test(err.message));
+}
+
 function isSchemaTooComplexError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
   return /\b400\b|INVALID_ARGUMENT|schema/i.test(msg) && !/legacy Interactions API/i.test(msg);
@@ -95,7 +100,7 @@ function isSchemaTooComplexError(err: unknown): boolean {
 
 // Keep total serverless runtime safely inside Vercel's 60s maxDuration.
 const TOTAL_BUDGET_MS = 50_000;
-const REPAIR_CUTOFF_MS = 22_000;
+const REPAIR_CUTOFF_MS = 24_000;
 
 async function callInteractionsJson(params: {
   ai: GoogleGenAI;
@@ -158,21 +163,31 @@ async function runStructuredInteraction<T>(params: {
   jsonSchema?: Record<string, unknown>;
   thinkingLevel: 'minimal' | 'low';
   maxOutputTokens: number;
+  budgetMs?: number;
   validate: (raw: string) => { ok: true; data: T } | { ok: false; error: string };
 }): Promise<{ data: T; usedModel: string }> {
   const ai = getClient();
   const startedAt = Date.now();
+  const budgetMs = params.budgetMs ?? TOTAL_BUDGET_MS;
   const candidates = Array.from(
     new Set(
-      [params.model, params.fallbackModel, 'gemini-3.6-flash', 'gemini-3.5-flash-lite'].filter(Boolean)
+      [params.model, params.fallbackModel, 'gemini-3.5-flash-lite', 'gemini-3.6-flash'].filter(Boolean)
     )
   ) as string[];
 
   let lastError: unknown;
 
-  for (const candidate of candidates) {
-    const remaining = TOTAL_BUDGET_MS - (Date.now() - startedAt);
-    if (remaining < 8_000) break;
+  for (let i = 0; i < candidates.length; i++) {
+    const candidate = candidates[i];
+    const hasNext = i < candidates.length - 1;
+    const remaining = budgetMs - (Date.now() - startedAt);
+    if (remaining < 6_000) break;
+
+    // Reserve time for a fast fallback model if the primary model is slower than flash-lite
+    const callTimeout =
+      hasNext && candidate !== 'gemini-3.5-flash-lite'
+        ? Math.min(remaining, 22_000)
+        : remaining;
 
     try {
       const firstRaw = await callInteractionsJson({
@@ -183,15 +198,14 @@ async function runStructuredInteraction<T>(params: {
         jsonSchema: params.jsonSchema,
         thinkingLevel: params.thinkingLevel,
         maxOutputTokens: params.maxOutputTokens,
-        timeoutMs: remaining,
+        timeoutMs: callTimeout,
       });
 
       const firstCheck = params.validate(firstRaw);
       if (firstCheck.ok) return { data: firstCheck.data, usedModel: candidate };
 
-      // Skip auto-repair if we're already too close to serverless timeout
       const elapsed = Date.now() - startedAt;
-      if (elapsed > REPAIR_CUTOFF_MS) {
+      if (elapsed > Math.min(REPAIR_CUTOFF_MS, budgetMs - 8_000)) {
         throw new Error(`Gemini output failed schema validation: ${firstCheck.error}`);
       }
 
@@ -204,7 +218,7 @@ async function runStructuredInteraction<T>(params: {
         jsonSchema: params.jsonSchema,
         thinkingLevel: 'minimal',
         maxOutputTokens: params.maxOutputTokens,
-        timeoutMs: TOTAL_BUDGET_MS - elapsed,
+        timeoutMs: budgetMs - elapsed,
       });
       const repairCheck = params.validate(repairRaw);
       if (repairCheck.ok) return { data: repairCheck.data, usedModel: candidate };
@@ -215,7 +229,11 @@ async function runStructuredInteraction<T>(params: {
       if (isModelNotFoundError(err)) {
         continue;
       }
-      if (err instanceof Error && (err.name === 'AbortError' || /abort|timed out/i.test(err.message))) {
+      if (isAbortError(err) && hasNext && budgetMs - (Date.now() - startedAt) >= 10_000) {
+        console.warn(`[gemini] ${candidate} timed out; falling back to ${candidates[i + 1]}`);
+        continue;
+      }
+      if (isAbortError(err)) {
         throw new Error(
           `Gemini request timed out on ${candidate}. Try fewer tabs/metrics or set GEMINI_MODEL=gemini-3.5-flash-lite for faster responses.`
         );
@@ -273,33 +291,56 @@ export async function generateFullDashboard(
     };
   }
 
-  const dataSource: DashboardSpec['dataSource'] = profile
-    ? {
-        type: 'dataset',
-        datasetId: profile.id,
-        datasetName: profile.filename,
-        rowCount: profile.rowCount,
-        mode: profile.mode,
-      }
-    : { type: 'synthetic' };
+  // Generate every tab in parallel: ~4-10s total instead of 50s+ monolithic output!
+  const tabResults = await Promise.all(
+    plan.tabs.map((planTab) =>
+      runStructuredInteraction<DashboardTab>({
+        model: config.geminiPrimaryModel,
+        fallbackModel: config.geminiFastModel,
+        systemInstruction: `${GENERATE_SYSTEM_INSTRUCTION}\n\n${TAB_SPEC_CONTRACT}`,
+        input: buildTabUserPrompt(brief, plan, planTab, profile),
+        thinkingLevel: 'minimal',
+        maxOutputTokens: 6144,
+        budgetMs: TOTAL_BUDGET_MS,
+        validate: (raw) => parseAndValidateTab(raw, planTab),
+      })
+    )
+  );
 
-  const { data: dashboard, usedModel } = await runStructuredInteraction({
-    model: config.geminiPrimaryModel,
-    fallbackModel: config.geminiFastModel,
-    systemInstruction: `${GENERATE_SYSTEM_INSTRUCTION}\n\n${DASHBOARD_SPEC_CONTRACT}`,
-    input: buildGenerateUserPrompt(brief, plan, profile),
-    thinkingLevel: 'low',
-    maxOutputTokens: 16384,
-    validate: (raw) =>
-      parseAndValidateDashboard(raw, { brief, dataSource, model: config.geminiPrimaryModel }),
-  });
+  const now = new Date().toISOString();
+  const usedModel = tabResults[0]?.usedModel || config.geminiPrimaryModel;
+  const datasets: Record<string, Record<string, unknown>[]> = profile?.sampleRows?.length
+    ? { records: profile.sampleRows.slice(0, 200) }
+    : {};
+
+  const dashboard: DashboardSpec = {
+    schemaVersion: '1.0',
+    id: `dash_${Date.now().toString(36)}`,
+    createdAt: now,
+    updatedAt: now,
+    title: plan.title,
+    subtitle: plan.subtitle,
+    themeId: plan.recommendedTheme,
+    density: plan.density,
+    brief,
+    dataSource: profile
+      ? {
+          type: 'dataset',
+          datasetId: profile.id,
+          datasetName: profile.filename,
+          rowCount: profile.rowCount,
+          mode: profile.mode,
+        }
+      : { type: 'synthetic' },
+    datasets,
+    globalFilters: plan.filters,
+    tabs: tabResults.map((r) => r.data),
+    generatedBy: 'gemini',
+    model: usedModel,
+  };
 
   return {
-    dashboard: {
-      ...dashboard,
-      generatedBy: 'gemini',
-      model: usedModel,
-    },
+    dashboard,
     source: 'gemini',
     model: usedModel,
   };
@@ -326,7 +367,7 @@ export async function refineExistingDashboard(
     systemInstruction: `${REFINE_SYSTEM_INSTRUCTION}\n\n${REFINE_CONTRACT}`,
     input: buildRefineUserPrompt(dashboard, instruction, activeTabId, profile),
     thinkingLevel: 'minimal',
-    maxOutputTokens: 16384,
+    maxOutputTokens: 12288,
     validate: (raw) => parseAndValidateRefine(raw, dashboard),
   });
 

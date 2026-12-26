@@ -1,11 +1,14 @@
 import {
   DashboardPlanSchema,
   DashboardSpecSchema,
+  DashboardTabSchema,
   RefineResponseSchema,
   WIDGET_REGISTRY,
   type DashboardPlan,
   type DashboardSpec,
+  type DashboardTab,
   type GridItem,
+  type PlanTab,
   type RefineResponse,
   type WidgetSpec,
 } from '../../../shared/src/index.js';
@@ -154,6 +157,36 @@ export function parseAndValidateRefine(
       data: {
         ...validated.data,
         dashboard: sanitizeDashboardSpec(validated.data.dashboard),
+      },
+    };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : 'Invalid JSON output' };
+  }
+}
+
+export function parseAndValidateTab(
+  raw: string,
+  planTab: PlanTab
+): { ok: true; data: DashboardTab } | { ok: false; error: string } {
+  try {
+    const parsed = JSON.parse(extractJsonString(raw)) as Record<string, unknown>;
+    const hydrated: Record<string, unknown> = {
+      id: typeof parsed.id === 'string' && parsed.id ? parsed.id : planTab.id,
+      label: typeof parsed.label === 'string' && parsed.label ? parsed.label : planTab.label,
+      icon: typeof parsed.icon === 'string' && parsed.icon ? parsed.icon : planTab.icon,
+      description: typeof parsed.description === 'string' ? parsed.description : planTab.purpose,
+      layout: Array.isArray(parsed.layout) ? parsed.layout : [],
+      widgets: Array.isArray(parsed.widgets) ? parsed.widgets : [],
+    };
+    const validated = DashboardTabSchema.safeParse(hydrated);
+    if (!validated.success) {
+      return { ok: false, error: validated.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') };
+    }
+    return {
+      ok: true,
+      data: {
+        ...validated.data,
+        layout: repairTabLayout(validated.data.widgets, validated.data.layout),
       },
     };
   } catch (err) {
