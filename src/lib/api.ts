@@ -60,24 +60,30 @@ export async function queryDataset(
 }
 
 export async function requestDashboardPlan(
-  brief: DashboardBrief
+  brief: DashboardBrief,
+  datasetProfile?: DatasetProfile | null
 ): Promise<{ plan: DashboardPlan; source: 'gemini' | 'demo'; model: string }> {
   const res = await fetch('/api/plan', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(brief),
+    body: JSON.stringify(
+      datasetProfile ? { brief, datasetProfile } : brief
+    ),
   });
   return readJsonOrThrow(res);
 }
 
 export async function requestGenerateDashboard(
   brief: DashboardBrief,
-  plan: DashboardPlan
+  plan: DashboardPlan,
+  datasetProfile?: DatasetProfile | null
 ): Promise<{ dashboard: DashboardSpec; source: 'gemini' | 'demo'; model: string }> {
   const res = await fetch('/api/dashboards/generate', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ brief, plan }),
+    body: JSON.stringify(
+      datasetProfile ? { brief, plan, datasetProfile } : { brief, plan }
+    ),
   });
   return readJsonOrThrow(res);
 }

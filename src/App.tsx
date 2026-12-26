@@ -174,7 +174,7 @@ export function App() {
     setLoading(true);
     setError(null);
     try {
-      const res = await requestDashboardPlan(submittedBrief);
+      const res = await requestDashboardPlan(submittedBrief, datasetProfile);
       setPlan(res.plan);
       setPlanSource(res.source);
       setStage('plan');
@@ -190,7 +190,7 @@ export function App() {
     setLoading(true);
     setError(null);
     try {
-      const res = await requestGenerateDashboard(brief, plan);
+      const res = await requestGenerateDashboard(brief, plan, datasetProfile);
       setSpec(res.dashboard);
       setUndoStack([]);
       setRedoStack([]);

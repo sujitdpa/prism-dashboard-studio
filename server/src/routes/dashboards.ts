@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   DashboardBriefSchema,
   DashboardPlanSchema,
+  DatasetProfileSchema,
   RefineRequestSchema,
 } from '../../../shared/src/index.js';
 import { datasetStore } from '../services/datasetStore.js';
@@ -14,14 +15,23 @@ import {
 
 export const dashboardsRouter = Router();
 
+const PlanBodySchema = z.union([
+  z.object({
+    brief: DashboardBriefSchema,
+    datasetProfile: DatasetProfileSchema.optional(),
+  }),
+  DashboardBriefSchema.transform((brief) => ({ brief, datasetProfile: undefined })),
+]);
+
 const GenerateBodySchema = z.object({
   brief: DashboardBriefSchema,
   plan: DashboardPlanSchema,
+  datasetProfile: DatasetProfileSchema.optional(),
 });
 
 dashboardsRouter.post('/plan', async (req, res, next) => {
   try {
-    const parsed = DashboardBriefSchema.safeParse(req.body);
+    const parsed = PlanBodySchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({
         error: 'Invalid dashboard brief.',
@@ -29,10 +39,10 @@ dashboardsRouter.post('/plan', async (req, res, next) => {
       });
       return;
     }
-    const profile = parsed.data.datasetId
-      ? datasetStore.get(parsed.data.datasetId)?.profile
-      : undefined;
-    const result = await createDashboardPlan(parsed.data, profile);
+    const { brief, datasetProfile } = parsed.data;
+    const profile =
+      (brief.datasetId ? datasetStore.get(brief.datasetId)?.profile : undefined) ?? datasetProfile;
+    const result = await createDashboardPlan(brief, profile);
     res.json(result);
   } catch (err) {
     next(err);
@@ -49,10 +59,10 @@ dashboardsRouter.post('/dashboards/generate', async (req, res, next) => {
       });
       return;
     }
-    const profile = parsed.data.brief.datasetId
-      ? datasetStore.get(parsed.data.brief.datasetId)?.profile
-      : undefined;
-    const result = await generateFullDashboard(parsed.data.brief, parsed.data.plan, profile);
+    const { brief, plan, datasetProfile } = parsed.data;
+    const profile =
+      (brief.datasetId ? datasetStore.get(brief.datasetId)?.profile : undefined) ?? datasetProfile;
+    const result = await generateFullDashboard(brief, plan, profile);
     res.json(result);
   } catch (err) {
     next(err);

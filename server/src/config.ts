@@ -21,7 +21,7 @@ export const config: ServerConfig = {
   geminiApiKey: process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_API_KEY?.trim() || undefined,
   geminiPrimaryModel: process.env.GEMINI_MODEL?.trim() || 'gemini-3.6-flash',
   geminiFastModel: process.env.GEMINI_FAST_MODEL?.trim() || 'gemini-3.5-flash-lite',
-  maxUploadBytes: 10 * 1024 * 1024, // 10 MB
+  maxUploadBytes: process.env.VERCEL ? 4 * 1024 * 1024 : 10 * 1024 * 1024, // 4 MB on Vercel serverless, 10 MB standalone
   datasetTtlMs: 2 * 60 * 60 * 1000, // 2 hours
   maxDatasetsInMemory: 25,
   aiRateLimitPerMin: Number(process.env.AI_RATE_LIMIT_PER_MIN || 30),
