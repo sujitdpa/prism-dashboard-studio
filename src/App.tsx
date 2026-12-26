@@ -21,6 +21,7 @@ import {
   Unlock,
 } from 'lucide-react';
 import {
+  LAYOUT_ARCHETYPES,
   THEME_LIST,
   THEMES,
   themeToCssVars,
@@ -644,7 +645,7 @@ export function App() {
           <main className="print-full-width flex-1 overflow-y-auto px-4 py-5 sm:px-6">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <h1 className="text-xl font-bold tracking-tight sm:text-2xl" style={{ color: theme.colors.text }}>
                     {activeTab.label}
                   </h1>
@@ -657,6 +658,17 @@ export function App() {
                   >
                     {spec.generatedBy === 'gemini' ? 'Gemini Live' : 'Demo Mode'}
                   </span>
+                  {spec.layoutArchetype && (
+                    <span
+                      className="rounded-full border px-2 py-0.5 text-[10px] font-medium"
+                      style={{
+                        borderColor: theme.colors.border,
+                        color: theme.colors.textSecondary,
+                      }}
+                    >
+                      {LAYOUT_ARCHETYPES[spec.layoutArchetype].label}
+                    </span>
+                  )}
                 </div>
                 <p className="mt-0.5 text-xs sm:text-sm" style={{ color: theme.colors.textMuted }}>
                   {activeTab.description || spec.subtitle}

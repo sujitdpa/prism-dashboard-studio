@@ -33,36 +33,75 @@ const STARTER_EXAMPLES: Array<{
   brief: Partial<DashboardBrief>;
 }> = [
   {
-    label: 'B2B SaaS Revenue',
+    label: 'B2B SaaS Board Brief',
     brief: {
       context: 'Series B B2B SaaS workflow platform selling Enterprise, Mid-Market, and SMB subscriptions across North America, EMEA, and APAC.',
-      intent: 'Monitor ARR momentum, Net Revenue Retention, churn risks, AI add-on attach rate, and regional expansion opportunities.',
+      intent: 'Monitor ARR momentum, Net Revenue Retention, churn risks, and AI add-on attach rate.',
+      outcome: 'Decide which accounts need QBR rescue and where to fund EMEA Enterprise hiring.',
       purpose: 'Executive Monitoring',
       audience: 'CEO, CFO & Board',
-      keyMetrics: ['ARR', 'Net Revenue Retention', 'Active Customers', 'Logo Churn Rate'],
+      keyMetrics: ['Annual Recurring Revenue', 'Net Revenue Retention', 'Logo Churn Rate'],
       preferredTheme: 'auto',
     },
   },
   {
-    label: 'E-Commerce Growth',
+    label: 'Healthcare Clinic Flow',
     brief: {
-      context: 'Direct-to-consumer modern workspace hardware store selling via Direct, Paid Search, Email, and Social channels.',
-      intent: 'Identify highest-ROAS acquisition channels, diagnose checkout funnel drop-off, and optimize Q4 GMV and repeat purchases.',
-      purpose: 'Growth Analysis',
-      audience: 'VP Marketing & Growth Team',
-      keyMetrics: ['GMV', 'Conversion Rate', 'Average Order Value', 'Repeat Purchase Rate'],
-      preferredTheme: 'modern_ocean',
+      context: 'Multi-specialty regional outpatient clinic with Cardiology, Pediatrics, Orthopedics, and ER Triage staffed by attending physicians and float RNs.',
+      intent: 'Understand patient satisfaction (HCAHPS), ER wait-time surges, outpatient referral drop-off, and 30-day readmissions.',
+      outcome: 'Rebalance RN shift schedules to cut median ER wait time under 24 minutes.',
+      purpose: 'Presentation',
+      audience: 'Medical Director & Chief Nursing Officer',
+      keyMetrics: ['Patient Satisfaction (HCAHPS)', 'Median ER Wait Time', '30-Day Readmission Rate'],
+      preferredTheme: 'auto',
     },
   },
   {
-    label: 'Cloud Ops & SLA',
+    label: 'Real Estate Portfolio',
     brief: {
-      context: 'Multi-region cloud platform running Auth Gateway, Billing Core, Search Indexer, ETL Pipeline, and Edge CDN across 4 regions.',
-      intent: 'Track uptime SLA compliance, mean time to resolution, latency hotspots, and weekly incident intensity peaks.',
+      context: 'Regional multifamily and mixed-use property operator owning 1,350 units across Austin, Seattle, Denver, Raleigh, and Phoenix.',
+      intent: 'Compare state-by-state Net Operating Income, cap rates, lease renewal pacing, and rent collection variance.',
+      outcome: 'Decide which market to underwrite for Q2 expansion and where to offer renewal incentives.',
+      purpose: 'Financial Review',
+      audience: 'Investment Committee & Asset Managers',
+      keyMetrics: ['Annual Portfolio NOI', 'Weighted Occupancy', 'Blended Cap Rate'],
+      preferredTheme: 'auto',
+    },
+  },
+  {
+    label: 'Restaurant & Menu Margin',
+    brief: {
+      context: 'Neighborhood coastal bistro serving lunch, dinner, and weekend brunch with mains, starters, desserts, and craft beverages.',
+      intent: 'Evaluate dish popularity vs gross margin, reservation-to-seated conversion, and dining room peak seat occupancy.',
+      outcome: 'Re-price low-margin dishes and fill slow Tuesday/Wednesday lunch slots.',
+      purpose: 'Growth Analysis',
+      audience: 'Executive Chef & General Manager',
+      keyMetrics: ['Weekly Covers', 'Avg Check Size', 'Food Cost %', 'Avg Table Turn'],
+      preferredTheme: 'auto',
+    },
+  },
+  {
+    label: 'HR Talent Pipeline',
+    brief: {
+      context: 'Fast-growing 180-person tech company actively hiring across Platform Engineering, Enterprise Sales, Product Design, and Customer Success.',
+      intent: 'Track recruiting funnel drop-off, sourcing channel cost vs offer acceptance rate, and aging critical requisitions.',
+      outcome: 'Unblock Staff Backend and Senior Designer hiring without blowing agency budget.',
+      purpose: 'Product Analytics',
+      audience: 'VP People & Hiring Managers',
+      keyMetrics: ['Median Time-to-Fill', 'Offer Acceptance Rate', 'Open Critical Reqs', 'Annualized Attrition'],
+      preferredTheme: 'auto',
+    },
+  },
+  {
+    label: 'Cloud SRE Telemetry',
+    brief: {
+      context: 'Multi-region cloud API platform running edge-gateway, auth-token-svc, stripe-webhook-worker, search-indexer-eu, and pg-primary-us-east.',
+      intent: 'Monitor 30-day rolling uptime SLO, P95 latency bottlenecks, UTC 5xx error bursts, and remaining error budget.',
+      outcome: 'Prioritize autoscaling and maintenance windows to protect the 99.95% SLO.',
       purpose: 'Operational Tracking',
       audience: 'SRE & Platform Engineering',
-      keyMetrics: ['System Uptime SLA', 'Avg Resolution Time', 'Active Incidents', 'On-Time Fulfillment'],
-      preferredTheme: 'obsidian_dark',
+      keyMetrics: ['Platform Uptime SLO', 'P95 API Latency', 'MTTR', 'Open SEV-1/2 Alerts'],
+      preferredTheme: 'auto',
     },
   },
 ];
@@ -216,6 +255,24 @@ export const BriefView: React.FC<BriefViewProps> = ({
               value={brief.intent}
               onChange={(e) => setBrief({ ...brief, intent: e.target.value })}
               placeholder="e.g., Track ARR growth, spot churn risk early, and compare regional conversion performance..."
+              className="w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none focus:ring-2"
+              style={{
+                borderColor: 'var(--d-border)',
+                backgroundColor: 'var(--d-canvas)',
+                color: 'var(--d-text)',
+              }}
+            />
+          </div>
+
+          <div className="md:col-span-2">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--d-text-secondary)' }}>
+              Desired Outcome / Decision
+            </label>
+            <input
+              type="text"
+              value={brief.outcome ?? ''}
+              onChange={(e) => setBrief({ ...brief, outcome: e.target.value })}
+              placeholder="e.g., Rebalance nurse shifts to cut ER wait under 24 min, or decide which city to expand next quarter…"
               className="w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none focus:ring-2"
               style={{
                 borderColor: 'var(--d-border)',

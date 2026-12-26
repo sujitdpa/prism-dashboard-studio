@@ -293,12 +293,12 @@ export async function generateFullDashboard(
 
   // Generate every tab in parallel: ~4-10s total instead of 50s+ monolithic output!
   const tabResults = await Promise.all(
-    plan.tabs.map((planTab) =>
+    plan.tabs.map((planTab, idx) =>
       runStructuredInteraction<DashboardTab>({
         model: config.geminiPrimaryModel,
         fallbackModel: config.geminiFastModel,
         systemInstruction: `${GENERATE_SYSTEM_INSTRUCTION}\n\n${TAB_SPEC_CONTRACT}`,
-        input: buildTabUserPrompt(brief, plan, planTab, profile),
+        input: buildTabUserPrompt(brief, plan, planTab, profile, idx === 0),
         thinkingLevel: 'minimal',
         maxOutputTokens: 6144,
         budgetMs: TOTAL_BUDGET_MS,
@@ -321,6 +321,7 @@ export async function generateFullDashboard(
     title: plan.title,
     subtitle: plan.subtitle,
     themeId: plan.recommendedTheme,
+    layoutArchetype: plan.layoutArchetype,
     density: plan.density,
     brief,
     dataSource: profile

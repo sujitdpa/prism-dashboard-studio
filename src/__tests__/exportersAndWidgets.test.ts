@@ -27,19 +27,53 @@ describe('exporters, filterEngine & optionBuilders', () => {
     expect(csv).toContain("'=1+1");
   });
 
-  it('builds valid ECharts options for all analytical & geo widget types', () => {
-    const spec = generateDemoDashboard(sampleBrief, generateDemoPlan(sampleBrief));
-    const theme = THEMES[spec.themeId];
-    const chartWidgets = spec.tabs.flatMap((t) =>
-      t.widgets.filter((w) => !['kpi_card', 'data_table', 'insight_card'].includes(w.type))
-    );
-    expect(chartWidgets.length).toBeGreaterThanOrEqual(8);
+  it('builds valid ECharts options for all analytical & geo widget types across domains', () => {
+    const briefs = [
+      sampleBrief,
+      {
+        context: 'Multi-specialty outpatient clinic with Cardiology, Pediatrics, and ER Triage.',
+        intent: 'Track patient satisfaction and arrival surges.',
+        purpose: 'Presentation' as const,
+        audience: 'Medical Director',
+        keyMetrics: [],
+        preferredTheme: 'auto' as const,
+        density: 'comfortable' as const,
+      },
+      {
+        context: 'Regional multifamily real estate operator across Austin, Seattle, and Denver.',
+        intent: 'Compare state-level Net Operating Income and cap rates.',
+        purpose: 'Financial Review' as const,
+        audience: 'Investment Committee',
+        keyMetrics: [],
+        preferredTheme: 'auto' as const,
+        density: 'comfortable' as const,
+      },
+      {
+        context: 'Corporate treasury and cashflow planning for a Series B startup.',
+        intent: 'Monitor monthly burn, runway, and expense mix.',
+        purpose: 'Financial Review' as const,
+        audience: 'CFO',
+        keyMetrics: [],
+        preferredTheme: 'auto' as const,
+        density: 'comfortable' as const,
+      },
+    ];
 
-    for (const w of chartWidgets) {
-      const rows = ('inlineData' in w && w.inlineData) || (w.datasetKey ? spec.datasets[w.datasetKey] || [] : []);
-      const opt = buildEChartOption(w, rows, theme);
-      expect(opt.series).toBeDefined();
+    const seenTypes = new Set<string>();
+    for (const brief of briefs) {
+      const spec = generateDemoDashboard(brief, generateDemoPlan(brief));
+      const theme = THEMES[spec.themeId];
+      const chartWidgets = spec.tabs.flatMap((t) =>
+        t.widgets.filter((w) => !['kpi_card', 'data_table', 'insight_card'].includes(w.type))
+      );
+      for (const w of chartWidgets) {
+        seenTypes.add(w.type);
+        const rows = ('inlineData' in w && w.inlineData) || (w.datasetKey ? spec.datasets[w.datasetKey] || [] : []);
+        const opt = buildEChartOption(w, rows, theme);
+        expect(opt.series).toBeDefined();
+      }
     }
+    expect(seenTypes.size).toBeGreaterThanOrEqual(9);
   });
 
   it('filters inline rows using global filter values', () => {
@@ -56,12 +90,20 @@ describe('exporters, filterEngine & optionBuilders', () => {
     expect(applyFiltersToRows(rows, filters, { f1: 'Direct', f2: 'Q4' }).length).toBe(1);
   });
 
-  it('generates self-contained offline HTML safely escaping script tags', () => {
-    const spec = generateDemoDashboard(sampleBrief, generateDemoPlan(sampleBrief));
+  it('generates self-contained offline HTML safely escaping script tags and bundling used maps', () => {
+    const reBrief = {
+      context: 'Regional multifamily real estate operator across Austin, Seattle, and Denver.',
+      intent: 'Compare state-level Net Operating Income and cap rates.',
+      purpose: 'Financial Review' as const,
+      audience: 'Investment Committee',
+      keyMetrics: [],
+      preferredTheme: 'auto' as const,
+      density: 'comfortable' as const,
+    };
+    const spec = generateDemoDashboard(reBrief, generateDemoPlan(reBrief));
     spec.title = 'Safe </script> Title';
     const html = buildOfflineHtmlString(spec, 'window.echarts = { registerMap(){}, init(){ return { setOption(){}, resize(){}, dispose(){} }; } };');
     expect(html).toContain('<!doctype html>');
-    expect(html).toContain('prism_world');
     expect(html).toContain('prism_us');
     expect(html).not.toContain('Safe </script> Title');
   });

@@ -7,10 +7,13 @@ import {
   Trash2,
 } from 'lucide-react';
 import {
+  ARCHETYPE_LIST,
+  LAYOUT_ARCHETYPES,
   THEME_LIST,
   WIDGET_REGISTRY,
   WIDGET_TYPES,
   type DashboardPlan,
+  type LayoutArchetype,
   type ThemeId,
   type WidgetType,
 } from '@shared/index.js';
@@ -178,6 +181,37 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
             <p className="text-xs leading-relaxed" style={{ color: 'var(--d-text-muted)' }}>
               {plan.themeRationale}
             </p>
+            <div className="pt-2">
+              <label className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--d-text-muted)' }}>
+                Layout Archetype
+              </label>
+              <select
+                value={plan.layoutArchetype || 'executive_briefing'}
+                onChange={(e) =>
+                  onChange({
+                    ...plan,
+                    layoutArchetype: e.target.value as LayoutArchetype,
+                    archetypeRationale: LAYOUT_ARCHETYPES[e.target.value as LayoutArchetype].tagline,
+                  })
+                }
+                className="mt-1 w-full rounded-xl border px-3 py-2 text-sm font-medium outline-none"
+                style={{
+                  borderColor: 'var(--d-border)',
+                  backgroundColor: 'var(--d-canvas)',
+                  color: 'var(--d-text)',
+                }}
+              >
+                {ARCHETYPE_LIST.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.label}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--d-text-muted)' }}>
+                {plan.archetypeRationale ||
+                  LAYOUT_ARCHETYPES[plan.layoutArchetype || 'executive_briefing'].tagline}
+              </p>
+            </div>
           </div>
         </div>
       </div>

@@ -51,9 +51,20 @@ export const PurposeSchema = z.enum([
 ]);
 export type DashboardPurpose = z.infer<typeof PurposeSchema>;
 
+export const LayoutArchetypeSchema = z.enum([
+  'executive_briefing',
+  'command_center',
+  'conversion_lab',
+  'financial_ledger',
+  'regional_atlas',
+  'editorial_scorecard',
+]);
+export type LayoutArchetype = z.infer<typeof LayoutArchetypeSchema>;
+
 export const DashboardBriefSchema = z.object({
   context: z.string().min(3, 'Please describe the domain or context').max(2000),
   intent: z.string().min(3, 'Please describe the key questions or intent').max(2000),
+  outcome: z.string().max(1000).optional(),
   purpose: PurposeSchema.default('Executive Monitoring'),
   audience: z.string().min(2).max(200).default('Leadership & Product Team'),
   keyMetrics: z.array(z.string().min(1).max(80)).max(20).default([]),
@@ -184,6 +195,8 @@ export const DashboardPlanSchema = z.object({
   subtitle: z.string(),
   recommendedTheme: ThemeIdSchema,
   themeRationale: z.string(),
+  layoutArchetype: LayoutArchetypeSchema.optional(),
+  archetypeRationale: z.string().optional(),
   density: DensitySchema.default('comfortable'),
   filters: z.array(GlobalFilterSchema).default([]),
   tabs: z.array(PlanTabSchema).min(1).max(6),
@@ -375,6 +388,7 @@ export const DashboardSpecSchema = z.object({
   title: z.string(),
   subtitle: z.string(),
   themeId: ThemeIdSchema,
+  layoutArchetype: LayoutArchetypeSchema.optional(),
   density: DensitySchema.default('comfortable'),
   brief: DashboardBriefSchema,
   dataSource: z.object({

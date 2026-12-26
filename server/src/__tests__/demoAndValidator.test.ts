@@ -11,73 +11,95 @@ import {
   repairTabLayout,
 } from '../services/validator.js';
 
-const baseBrief: DashboardBrief = {
+const saasBrief: DashboardBrief = {
   context: 'B2B SaaS platform selling Enterprise and SMB plans across North America and EMEA.',
-  intent: 'Monitor ARR growth, NRR, conversion funnel drop-off, and regional performance.',
+  intent: 'Monitor ARR growth, NRR, and customer expansion.',
+  outcome: 'Decide which accounts need QBR rescue.',
   purpose: 'Executive Monitoring',
   audience: 'CEO & Board',
-  keyMetrics: ['ARR', 'Net Revenue Retention', 'Active Customers', 'Churn Rate'],
+  keyMetrics: ['Annual Recurring Revenue', 'Net Revenue Retention', 'Logo Churn Rate'],
+  preferredTheme: 'auto',
+  density: 'comfortable',
+};
+
+const healthcareBrief: DashboardBrief = {
+  context: 'Multi-specialty outpatient clinic with Cardiology, Pediatrics, Orthopedics, and ER Triage.',
+  intent: 'Track HCAHPS satisfaction, ER wait times, and 30-day readmissions.',
+  outcome: 'Rebalance RN shift schedules to cut ER wait time under 24 minutes.',
+  purpose: 'Presentation',
+  audience: 'Medical Director',
+  keyMetrics: [],
+  preferredTheme: 'auto',
+  density: 'comfortable',
+};
+
+const realEstateBrief: DashboardBrief = {
+  context: 'Regional multifamily real estate operator across Austin, Seattle, Denver, and Raleigh.',
+  intent: 'Compare state-level Net Operating Income, cap rates, and lease renewal pacing.',
+  outcome: 'Pick the next state for market expansion.',
+  purpose: 'Financial Review',
+  audience: 'Investment Committee',
+  keyMetrics: [],
+  preferredTheme: 'auto',
+  density: 'comfortable',
+};
+
+const opsBrief: DashboardBrief = {
+  context: 'Multi-region cloud SRE platform running edge-gateway and stripe-webhook-worker.',
+  intent: 'Monitor uptime SLO, P95 latency, and UTC error bursts.',
+  outcome: 'Protect the 99.95% rolling SLO.',
+  purpose: 'Operational Tracking',
+  audience: 'SRE Team',
+  keyMetrics: [],
   preferredTheme: 'auto',
   density: 'comfortable',
 };
 
 describe('demoFallback & validator', () => {
-  it('generates a valid multi-tab plan and DashboardSpec covering all 15 extended widget types', () => {
-    const plan = generateDemoPlan(baseBrief);
-    expect(plan.tabs.length).toBeGreaterThanOrEqual(3);
+  it('generates structurally distinct dashboards across domains with real-world entities', () => {
+    const briefs = [saasBrief, healthcareBrief, realEstateBrief, opsBrief];
+    const specs = briefs.map((b) => generateDemoDashboard(b, generateDemoPlan(b)));
 
-    const spec = generateDemoDashboard(baseBrief, plan);
-    const validated = DashboardSpecSchema.safeParse(spec);
-    expect(validated.success).toBe(true);
-
-    const widgetTypes = new Set(spec.tabs.flatMap((t) => t.widgets.map((w) => w.type)));
-    for (const expected of [
-      'kpi_card',
-      'area',
-      'donut',
-      'horizontal_bar',
-      'bar',
-      'funnel',
-      'scatter',
-      'heatmap',
-      'radar',
-      'gauge',
-      'geo_map',
-      'data_table',
-      'insight_card',
-    ]) {
-      expect(widgetTypes.has(expected as never)).toBe(true);
-    }
-
-    // Verify layout IDs match widgets and stay within 12 columns
-    for (const tab of spec.tabs) {
-      expect(tab.layout.length).toBe(tab.widgets.length);
-      for (const item of tab.layout) {
-        expect(item.x).toBeGreaterThanOrEqual(0);
-        expect(item.x + item.w).toBeLessThanOrEqual(12);
+    for (const spec of specs) {
+      expect(DashboardSpecSchema.safeParse(spec).success).toBe(true);
+      const serialized = JSON.stringify(spec);
+      expect(serialized).not.toMatch(/Cohort [A-Z]\b|Item 1\b|Product A\b|Service A\b/);
+      for (const tab of spec.tabs) {
+        expect(tab.layout.length).toBe(tab.widgets.length);
+        for (const item of tab.layout) {
+          expect(item.x).toBeGreaterThanOrEqual(0);
+          expect(item.x + item.w).toBeLessThanOrEqual(12);
+        }
       }
     }
+
+    // Archetypes, themes, and primary tab labels must genuinely differ
+    const archetypes = new Set(specs.map((s) => s.layoutArchetype));
+    expect(archetypes.size).toBe(4);
+    const primaryTabs = new Set(specs.map((s) => s.tabs[0].label));
+    expect(primaryTabs.size).toBe(4);
   });
 
-  it('refines theme, density, and adds widgets via natural language instructions', () => {
-    const plan = generateDemoPlan(baseBrief);
-    const spec = generateDemoDashboard(baseBrief, plan);
+  it('refines theme, archetype, density, and adds widgets via natural language', () => {
+    const plan = generateDemoPlan(saasBrief);
+    const spec = generateDemoDashboard(saasBrief, plan);
     const initialCount = spec.tabs[0].widgets.length;
 
     const refined = refineDemoDashboard(
       spec,
-      'Switch to Obsidian Dark, make it compact, and add a gauge widget',
+      'Switch to Obsidian Dark, make it compact, try Regional Atlas layout, and add a gauge widget',
       spec.tabs[0].id
     );
     expect(refined.dashboard.themeId).toBe('obsidian_dark');
+    expect(refined.dashboard.layoutArchetype).toBe('regional_atlas');
     expect(refined.dashboard.density).toBe('compact');
     expect(refined.dashboard.tabs[0].widgets.length).toBe(initialCount + 1);
-    expect(refined.changes.length).toBeGreaterThanOrEqual(3);
+    expect(refined.changes.length).toBeGreaterThanOrEqual(4);
   });
 
   it('extracts JSON from markdown code fences and repairs invalid layout coords', () => {
-    const plan = generateDemoPlan(baseBrief);
-    const spec = generateDemoDashboard(baseBrief, plan);
+    const plan = generateDemoPlan(saasBrief);
+    const spec = generateDemoDashboard(saasBrief, plan);
     const fenced = '```json\n' + JSON.stringify(spec) + '\n```';
     const parsed = parseAndValidateDashboard(fenced);
     expect(parsed.ok).toBe(true);
@@ -90,9 +112,9 @@ describe('demoFallback & validator', () => {
   });
 
   it('hydrates and validates individual tabs for parallel generation', () => {
-    const plan = generateDemoPlan(baseBrief);
+    const plan = generateDemoPlan(healthcareBrief);
     const planTab = plan.tabs[0];
-    const spec = generateDemoDashboard(baseBrief, plan);
+    const spec = generateDemoDashboard(healthcareBrief, plan);
     const rawTab = JSON.stringify({ widgets: spec.tabs[0].widgets });
     const parsed = parseAndValidateTab(rawTab, planTab);
     expect(parsed.ok).toBe(true);
