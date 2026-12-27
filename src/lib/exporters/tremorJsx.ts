@@ -202,7 +202,261 @@ export function ${name}() {
 }`;
   }
 
-  // Generic Tremor wrapper snippet for charts & bespoke graphics with inline JSON config
+  if (widget.type === 'bar') {
+    const key = widget.series[0]?.key || 'value';
+    const items = rows.slice(0, 8).map((r) => ({
+      label: String(r[widget.xKey] ?? ''),
+      value: Number(r[key] ?? 0),
+    }));
+    return `// Tremor-style BarChart Card — pure React + Tailwind
+const data = ${JSON.stringify(items, null, 2)};
+
+export function ${name}() {
+  const max = Math.max(...data.map((d) => d.value), 1);
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-950">
+      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50">${widget.title}</h3>${subtitleJsx}
+      <div className="mt-5 flex h-40 items-end gap-2.5">
+        {data.map((d) => (
+          <div key={d.label} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
+            <span className="text-[10px] font-medium tabular-nums text-slate-500">{d.value.toLocaleString()}</span>
+            <div className="w-full max-w-9 rounded-t-md bg-indigo-600 dark:bg-indigo-400" style={{ height: \`\${Math.max(4, (d.value / max) * 85)}%\` }} />
+            <span className="w-full truncate text-center text-[11px] text-slate-500">{d.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}`;
+  }
+
+  if (widget.type === 'line' || widget.type === 'area') {
+    const key = widget.series[0]?.key || 'value';
+    const vals = rows.slice(0, 12).map((r) => Number(r[key] ?? 0));
+    const labels = rows.slice(0, 12).map((r) => String(r[widget.xKey] ?? ''));
+    return `// Tremor-style ${widget.type === 'area' ? 'AreaChart' : 'LineChart'} Card — zero chart deps
+const labels = ${JSON.stringify(labels)};
+const values = ${JSON.stringify(vals)};
+
+export function ${name}() {
+  const min = Math.min(...values, 0);
+  const max = Math.max(...values, 1);
+  const span = max - min || 1;
+  const pts = values.map((v, i) => ({
+    x: values.length > 1 ? (i / (values.length - 1)) * 320 : 160,
+    y: 96 - ((v - min) / span) * 80,
+  }));
+  const line = pts.map((p, i) => \`\${i === 0 ? 'M' : 'L'}\${p.x.toFixed(1)},\${p.y.toFixed(1)}\`).join(' ');
+  const area = \`\${line} L320,104 L0,104 Z\`;
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-950">
+      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50">${widget.title}</h3>${subtitleJsx}
+      <svg viewBox="0 0 320 104" className="mt-4 h-36 w-full" preserveAspectRatio="none">
+        ${widget.type === 'area' ? '<path d={area} className="fill-indigo-500/15" />' : ''}
+        <path d={line} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="text-indigo-600 dark:text-indigo-400" />
+      </svg>
+      <div className="mt-2 flex justify-between text-[11px] text-slate-500">
+        <span>{labels[0] ?? ''}</span>
+        <span>{labels[labels.length - 1] ?? ''}</span>
+      </div>
+    </div>
+  );
+}`;
+  }
+
+  if (widget.type === 'donut' || widget.type === 'pie') {
+    const items = rows.slice(0, 6).map((r) => ({
+      name: String(r[widget.nameKey] ?? ''),
+      value: Number(r[widget.valueKey] ?? 0),
+    }));
+    return `// Tremor-style DonutChart + Legend — pure React + Tailwind
+const items = ${JSON.stringify(items, null, 2)};
+const colors = ['text-indigo-500', 'text-emerald-500', 'text-amber-500', 'text-sky-500', 'text-rose-500', 'text-slate-400'];
+
+export function ${name}() {
+  const total = items.reduce((sum, i) => sum + i.value, 0) || 1;
+  const r = 34, c = 2 * Math.PI * r;
+  let offset = 0;
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-950">
+      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50">${widget.title}</h3>${subtitleJsx}
+      <div className="mt-4 flex items-center gap-5">
+        <svg viewBox="0 0 84 84" className="h-24 w-24 shrink-0 -rotate-90">
+          {items.map((item, i) => {
+            const dash = (item.value / total) * c;
+            const dashOffset = -offset;
+            offset += dash;
+            return <circle key={item.name} cx="42" cy="42" r={r} fill="none" stroke="currentColor" strokeWidth="9" strokeDasharray={\`\${dash} \${c - dash}\`} strokeDashoffset={dashOffset} className={colors[i % colors.length]} />;
+          })}
+        </svg>
+        <ul className="flex-1 space-y-1.5 text-xs">
+          {items.map((item) => (
+            <li key={item.name} className="flex justify-between gap-2">
+              <span className="truncate text-slate-600 dark:text-slate-300">{item.name}</span>
+              <span className="font-semibold tabular-nums">{Math.round((item.value / total) * 100)}%</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}`;
+  }
+
+  if (widget.type === 'funnel') {
+    const items = rows.slice(0, 6).map((r) => ({
+      name: String(r[widget.nameKey] ?? ''),
+      value: Number(r[widget.valueKey] ?? 0),
+    }));
+    return `// Tremor-style Conversion Funnel BarList
+const stages = ${JSON.stringify(items, null, 2)};
+
+export function ${name}() {
+  const max = Math.max(...stages.map((s) => s.value), 1);
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-950">
+      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50">${widget.title}</h3>${subtitleJsx}
+      <div className="mt-4 space-y-2">
+        {stages.map((s) => (
+          <div key={s.name} className="space-y-1">
+            <div className="flex justify-between text-xs">
+              <span className="font-medium text-slate-700 dark:text-slate-200">{s.name}</span>
+              <span className="tabular-nums text-slate-500">{s.value.toLocaleString()} ({Math.round((s.value / max) * 100)}%)</span>
+            </div>
+            <div className="h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+              <div className="h-full rounded-full bg-indigo-600 dark:bg-indigo-400" style={{ width: \`\${Math.max(4, (s.value / max) * 100)}%\` }} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}`;
+  }
+
+  if (widget.type === 'gauge') {
+    const pct = Math.max(0, Math.min(100, Math.round(((widget.value - widget.min) / (widget.max - widget.min || 1)) * 100)));
+    return `// Tremor-style ProgressCircle Card
+export function ${name}() {
+  const pct = ${pct};
+  const r = 34, c = 2 * Math.PI * r;
+  return (
+    <div className="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-950">
+      <div className="relative h-20 w-20 shrink-0">
+        <svg viewBox="0 0 80 80" className="-rotate-90">
+          <circle cx="40" cy="40" r={r} fill="none" stroke="currentColor" strokeWidth="7" className="text-slate-100 dark:text-slate-800" />
+          <circle cx="40" cy="40" r={r} fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c - (pct / 100) * c} className="text-indigo-600 dark:text-indigo-400" />
+        </svg>
+        <span className="absolute inset-0 flex items-center justify-center text-sm font-bold tabular-nums">{pct}%</span>
+      </div>
+      <div>
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50">${widget.title}</h3>${subtitleJsx}
+      </div>
+    </div>
+  );
+}`;
+  }
+
+  if (widget.type === 'status_matrix') {
+    return `// Tremor-style Status Tracker Matrix
+const units = ${JSON.stringify(widget.units, null, 2)};
+
+export function ${name}() {
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-950">
+      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50">${widget.title}</h3>${subtitleJsx}
+      <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-${Math.min(4, widget.columns || 4)}">
+        {units.map((u) => (
+          <div key={u.id} className="rounded-lg border border-slate-200 p-2.5 text-xs dark:border-slate-800">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold truncate">{u.label}</span>
+              <span className={\`h-2 w-2 rounded-full \${u.status === 'online' ? 'bg-emerald-500' : u.status === 'degraded' || u.status === 'offline' ? 'bg-amber-500' : 'bg-slate-400'}\`} />
+            </div>
+            {u.metric && <p className="mt-1 tabular-nums text-slate-500">{u.metric}</p>}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}`;
+  }
+
+  if (widget.type === 'allocation_grid') {
+    return `// Tremor-style CategoryBar Allocation Mix
+const segments = ${JSON.stringify(widget.segments, null, 2)};
+const fills = ['bg-emerald-500', 'bg-indigo-500', 'bg-amber-500', 'bg-sky-500', 'bg-slate-400'];
+
+export function ${name}() {
+  const total = segments.reduce((s, x) => s + x.value, 0) || 1;
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-950">
+      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50">${widget.title}</h3>${subtitleJsx}
+      <div className="mt-4 flex h-3 w-full gap-0.5 overflow-hidden rounded-full">
+        {segments.map((s, i) => (
+          <div key={s.label} className={fills[i % fills.length]} style={{ width: \`\${(s.value / total) * 100}%\` }} />
+        ))}
+      </div>
+      <div className="mt-3 flex flex-wrap gap-3 text-[11px] text-slate-600 dark:text-slate-300">
+        {segments.map((s, i) => (
+          <span key={s.label} className="inline-flex items-center gap-1.5">
+            <span className={\`h-2 w-2 rounded-full \${fills[i % fills.length]}\`} />
+            {s.label} <strong className="tabular-nums">{s.percent ?? Math.round((s.value / total) * 100)}%</strong>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}`;
+  }
+
+  if (widget.type === 'timeline_roadmap') {
+    return `// Tremor-style Timeline Roadmap Progress Card
+const phases = ${JSON.stringify(widget.phases, null, 2)};
+
+export function ${name}() {
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-950">
+      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50">${widget.title}</h3>${subtitleJsx}
+      <div className="mt-4 space-y-3 text-xs">
+        {phases.map((p) => (
+          <div key={p.id}>
+            <div className="flex justify-between mb-1">
+              <span className="font-medium">{p.label}</span>
+              <span className="tabular-nums text-slate-500">{p.progress}%</span>
+            </div>
+            <div className="relative h-2.5 rounded-full bg-slate-100 dark:bg-slate-800">
+              <div className="absolute inset-y-0 rounded-full bg-indigo-600 dark:bg-indigo-400" style={{ left: \`\${p.startPct}%\`, width: \`\${Math.max(4, p.endPct - p.startPct)}%\` }} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}`;
+  }
+
+  if (widget.type === 'pipeline_flow') {
+    return `// Tremor-style Pipeline Flow Card
+const stages = ${JSON.stringify(widget.stages, null, 2)};
+
+export function ${name}() {
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-950">
+      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50">${widget.title}</h3>${subtitleJsx}
+      <div className="mt-4 flex flex-wrap gap-2">
+        {stages.map((s) => (
+          <div key={s.id} className="min-w-[120px] flex-1 rounded-lg border border-slate-200 p-3 text-xs dark:border-slate-800">
+            <p className="font-semibold text-slate-900 dark:text-slate-100">{s.label}</p>
+            <p className="mt-1 text-base font-bold tabular-nums text-indigo-600 dark:text-indigo-400">{s.metric}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}`;
+  }
+
+  // Generic Tremor wrapper snippet for geo maps & specialized graphics with inline JSON config
   const serialized = escapeJsx(JSON.stringify(widget, null, 2));
   return `// Tremor-style Dashboard Card wrapper for "${widget.title}" (${widget.type})
 const widgetSpec = ${serialized};
@@ -225,10 +479,20 @@ export function ${name}() {
 }`;
 }
 
+export type TremorBlockCategory =
+  | 'KPIs'
+  | 'Charts'
+  | 'Monitoring'
+  | 'Breakdown'
+  | 'Narrative'
+  | 'Tables'
+  | 'Controls'
+  | 'Layout';
+
 export interface TremorBlockTemplate {
   id: string;
   name: string;
-  category: 'KPIs' | 'Monitoring' | 'Breakdown' | 'Narrative' | 'Tables';
+  category: TremorBlockCategory;
   description: string;
   code: string;
   addableWidget?: {
@@ -238,7 +502,7 @@ export interface TremorBlockTemplate {
   };
 }
 
-export const TREMOR_BLOCKS: TremorBlockTemplate[] = [
+const CORE_TREMOR_BLOCKS: TremorBlockTemplate[] = [
   {
     id: 'kpi_goal_card',
     name: 'KPI Card with Ring Delta & Goal Bar',
@@ -623,4 +887,11 @@ export function BillingTableCard() {
   );
 }`,
   },
+];
+
+import { EXTRA_TREMOR_BLOCKS } from './tremorBlocksExtra.js';
+
+export const TREMOR_BLOCKS: TremorBlockTemplate[] = [
+  ...CORE_TREMOR_BLOCKS,
+  ...EXTRA_TREMOR_BLOCKS,
 ];

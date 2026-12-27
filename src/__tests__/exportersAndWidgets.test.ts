@@ -140,20 +140,43 @@ describe('exporters, filterEngine & optionBuilders', () => {
     expect(files).toContain('src/theme.css');
   });
 
-  it('generates valid copy-paste Tremor JSX for widgets and exposes 8 Tremor dashboard blocks', () => {
+  it('generates valid copy-paste Tremor JSX for widgets and exposes all 32 Tremor blocks across 8 categories', () => {
     const spec = generateDemoDashboard(sampleBrief, generateDemoPlan(sampleBrief));
     const allWidgets = spec.tabs.flatMap((t) => t.widgets);
     const kpi = allWidgets.find((w) => w.type === 'kpi_card');
     const insight = allWidgets.find((w) => w.type === 'insight_card');
     const table = allWidgets.find((w) => w.type === 'data_table');
+    const bar = allWidgets.find((w) => w.type === 'bar');
+    const lineOrArea = allWidgets.find((w) => w.type === 'line' || w.type === 'area');
+    const donut = allWidgets.find((w) => w.type === 'donut' || w.type === 'pie');
+    const funnel = allWidgets.find((w) => w.type === 'funnel');
+    const gauge = allWidgets.find((w) => w.type === 'gauge');
+
     expect(kpi && generateTremorWidgetJsx(kpi)).toContain('tabular-nums');
     expect(insight && generateTremorWidgetJsx(insight)).toContain('border-l-4');
     expect(table && generateTremorWidgetJsx(table, [{ a: 1 }])).toContain('<table');
+    if (bar) expect(generateTremorWidgetJsx(bar, [{ x: 'Q1', y: 10 }])).toContain('BarChart');
+    if (lineOrArea) expect(generateTremorWidgetJsx(lineOrArea, [{ x: 'Jan', y: 10 }])).toContain('<svg');
+    if (donut) expect(generateTremorWidgetJsx(donut, [{ name: 'A', value: 10 }])).toContain('DonutChart');
+    if (funnel) expect(generateTremorWidgetJsx(funnel, [{ name: 'Visit', value: 100 }])).toContain('Funnel');
+    if (gauge) expect(generateTremorWidgetJsx(gauge)).toContain('ProgressCircle');
 
-    expect(TREMOR_BLOCKS.length).toBe(8);
+    expect(TREMOR_BLOCKS.length).toBe(32);
+    const uniqueIds = new Set(TREMOR_BLOCKS.map((b) => b.id));
+    expect(uniqueIds.size).toBe(TREMOR_BLOCKS.length);
+
+    const categories = new Set(TREMOR_BLOCKS.map((b) => b.category));
+    expect(categories).toEqual(
+      new Set(['KPIs', 'Charts', 'Monitoring', 'Breakdown', 'Narrative', 'Tables', 'Controls', 'Layout'])
+    );
+
     for (const block of TREMOR_BLOCKS) {
       expect(block.code).toContain('export function');
-      expect(block.addableWidget?.widget.type).toBeDefined();
+      if (block.addableWidget) {
+        expect(block.addableWidget.widget.type).toBeDefined();
+        expect(block.addableWidget.w).toBeGreaterThanOrEqual(2);
+        expect(block.addableWidget.h).toBeGreaterThanOrEqual(2);
+      }
     }
   });
 });
