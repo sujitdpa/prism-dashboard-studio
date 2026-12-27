@@ -31,7 +31,7 @@ import {
   parseAndValidateTab,
 } from './validator.js';
 import {
-  ensureTenPlanTabs,
+  collapsePlanToSingleView,
   materializeSupplementalTab,
 } from './tenViewsExpander.js';
 
@@ -331,7 +331,7 @@ export async function createDashboardPlan(
       rawPlan.recommendedTheme = brief.preferredTheme;
     }
 
-    const plan = ensureTenPlanTabs(rawPlan, brief);
+    const plan = collapsePlanToSingleView(rawPlan);
     return { plan, source: 'gemini', model: usedModel };
   } catch (err) {
     if (isQuotaOrRateLimitError(err)) {
@@ -359,7 +359,7 @@ export async function generateFullDashboard(
     };
   }
 
-  // Generate tabs in two parallel batches of 5 to avoid burst 429 limits on 10-view generations.
+  // Generate tabs (single unified page by default; batched if user manually adds extra tabs).
   const tabResults: Array<{ data: DashboardTab; usedModel: string; fallback?: boolean }> = [];
   const batchSize = 5;
   for (let start = 0; start < plan.tabs.length; start += batchSize) {
@@ -373,7 +373,7 @@ export async function generateFullDashboard(
             systemInstruction: `${GENERATE_SYSTEM_INSTRUCTION}\n\n${TAB_SPEC_CONTRACT}`,
             input: buildTabUserPrompt(brief, plan, planTab, profile, start + offset === 0),
             thinkingLevel: 'minimal',
-            maxOutputTokens: 6144,
+            maxOutputTokens: 8192,
             budgetMs: TOTAL_BUDGET_MS,
             validate: (raw) => parseAndValidateTab(raw, planTab),
           });

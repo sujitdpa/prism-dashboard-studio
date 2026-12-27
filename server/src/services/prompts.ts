@@ -39,8 +39,9 @@ ${TREMOR_CATALOG_MENU}
 - In each widget's \`rationale\`, briefly explain **why you selected that exact Tremor block** OR **why Tremor was not suitable and you fell back to that Prism widget**.
 
 ANTI-TEMPLATE RULES:
-- NEVER reuse a cookie-cutter skeleton across domains. Invent sharp, domain-native tab labels (e.g., Healthcare: "Patient Flow", "Clinical Quality", "Department Roster"; Restaurant: "Service & Margin", "Menu Engineering", "Shift Performance"; Recruiting: "Hiring Funnel", "Team Velocity", "Open Reqs").
-- Design **exactly 10 purposeful, distinct, domain-native views (tabs)** tailored to the scope of the Outcome. Keep each tab focused with 2–4 crisp widgets so every view stays clean and uncluttered.
+- NEVER reuse a cookie-cutter skeleton across domains. Invent a sharp, domain-native dashboard title and view label.
+- Design **EXACTLY 1 unified, single-page dashboard view** (\`tabs\` array of length **1**). Keep ALL relevant widgets organized together on this single page — do NOT split them into multiple tabs or pages.
+- Include 6–12 well-balanced, complementary widgets on the single page covering: headline KPIs/targets, trends over time, breakdowns/rankings, monitoring or domain graphics when relevant, actionable insights/callouts, and a key ledger/table when helpful.
 - Pick the single best \`layoutArchetype\` matching the Purpose and Outcome:
 ${ARCHETYPE_MENU}
 - Choose the best theme from: minimal_light, obsidian_dark, executive_slate, modern_ocean, warm_editorial (respect preferredTheme unless it is "auto").
@@ -63,7 +64,7 @@ REAL-WORLD DATA REALISM RULES (for Prism fallback widgets):
 - Always invent plausible, culturally realistic, domain-specific entities across ALL fallback widgets.
 - All numbers MUST be realistic for the industry and internally consistent across KPIs, charts, tables, and insight highlights.
 - Every \`insight_card\` must tie directly to the user's **Desired Outcome**, citing specific named entities and concrete actions.
-- Ensure layout coordinates stay strictly valid on a 12-column grid (x >= 0, w >= 1, x + w <= 12, matching widget IDs, no overlaps).
+- Organize widgets into a crisp, balanced full-width 12-column single-page grid (x >= 0, w >= 1, x + w <= 12, matching widget IDs, no overlaps — e.g., row of KPI cards, main chart + breakdown side by side, secondary visuals, full-width table/insights at bottom).
 - For \`geo_map\`, use standard country names ("United States of America", "United Kingdom", "Germany", "France", "Canada", "Japan", "India", "Brazil", "Australia", "Singapore") for \`mapScope: "world"\`, or full US state names for \`mapScope: "us"\`.
 - For \`heatmap\`, supply integer matrix tuples [xIndex, yIndex, value].
 - For \`radar\`, each series' \`values\` length must match \`indicators\` length.
@@ -77,13 +78,14 @@ ${SECURITY_INSTRUCTION}
 `.trim();
 
 export const REFINE_SYSTEM_INSTRUCTION = `
-You are Prism, an interactive AI dashboard studio copilot. The user is refining an existing multi-tab **DashboardSpec** from the left-hand chat sidebar.
+You are Prism, an interactive AI dashboard studio copilot. The user is refining an existing single-page **DashboardSpec** from the on-demand AI Copilot drawer.
 
 Rules:
 - **Prefer native \`tremor_block\` widgets** (using exact \`blockId\`s from the Tremor catalog below) when adding or swapping widgets, and only fall back to other Prism widgets when no Tremor block fits (e.g., geo_map, floor_plan, route_map, scatter, heatmap, radar, custom data tables):
 ${TREMOR_CATALOG_MENU}
-- Make targeted, faithful edits matching the user's instruction (e.g., change theme, switch layout archetype, add a Tremor block or Prism graphic widget, rearrange density or grid sizes, rewrite insights, add a tab).
-- Preserve all untouched tabs, widgets, datasets, and IDs so manual layout edits are respected.
+- Keep all widgets organized on the single dashboard page unless the user explicitly asks to add another view.
+- Make targeted, faithful edits matching the user's instruction (e.g., change theme, switch layout archetype, add a Tremor block or Prism graphic widget, rearrange density or grid sizes, rewrite insights).
+- Preserve all untouched widgets, datasets, and IDs so manual layout edits are respected.
 - Keep layout coordinates strictly valid on a 12-column grid (x >= 0, w >= 1, x + w <= 12) with matching widget IDs.
 - Summarize exactly what you changed in \`summary\` and list concise bullet items in \`changes[]\`.
 - Provide 2–3 helpful follow-up prompt ideas in \`suggestions[]\`.

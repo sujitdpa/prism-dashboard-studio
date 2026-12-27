@@ -119,7 +119,7 @@ function makeMixedProfile(): DatasetProfile {
 }
 
 describe('buildDashboardFromDataset', () => {
-  it('builds a schema-valid multi-tab dashboard straight from a mixed dataset profile', () => {
+  it('builds a schema-valid single-page dashboard straight from a mixed dataset profile', () => {
     const spec = buildDashboardFromDataset(makeMixedProfile(), {
       themeId: 'obsidian_dark',
       density: 'compact',
@@ -134,20 +134,29 @@ describe('buildDashboardFromDataset', () => {
     expect(spec.dataSource.datasetName).toBe('regional_sales_2026.csv');
     expect(spec.model).toBe('instant-dataset-profiler');
 
-    const tabIds = spec.tabs.map((t) => t.id);
-    expect(tabIds).toContain('overview');
-    expect(tabIds).toContain('trends');
-    expect(tabIds).toContain('breakdowns');
-    expect(tabIds).toContain('correlations');
-    expect(tabIds).toContain('data');
+    expect(spec.tabs.length).toBe(1);
+    const page = spec.tabs[0];
+    const widgetTypes = page.widgets.map((w) => w.type);
+    expect(widgetTypes).toContain('kpi_card');
+    expect(widgetTypes).toContain('area');
+    expect(widgetTypes).toContain('donut');
+    expect(widgetTypes).toContain('geo_map');
+    expect(widgetTypes).toContain('scatter');
+    expect(widgetTypes).toContain('insight_card');
+    expect(widgetTypes).toContain('data_table');
+
+    // KPIs appear first, insights after charts, data table last
+    const firstKpi = widgetTypes.indexOf('kpi_card');
+    const firstChart = widgetTypes.findIndex((t) => t === 'area' || t === 'donut' || t === 'bar' || t === 'geo_map' || t === 'scatter');
+    const firstInsight = widgetTypes.indexOf('insight_card');
+    const tableIdx = widgetTypes.indexOf('data_table');
+    expect(firstKpi).toBeLessThan(firstChart);
+    expect(firstChart).toBeLessThan(firstInsight);
+    expect(tableIdx).toBe(widgetTypes.length - 1);
 
     // Numeric strings coerced for scatter & table sorting
     expect(spec.datasets.records[0].revenue).toBe(1200);
     expect(spec.datasets.records[0].margin_pct).toBe(18);
-
-    // Geo map included for recognized countries
-    const breakdowns = spec.tabs.find((t) => t.id === 'breakdowns')!;
-    expect(breakdowns.widgets.some((w) => w.type === 'geo_map')).toBe(true);
 
     // Filters generated from real categorical columns
     expect(spec.globalFilters.some((f) => f.type === 'search')).toBe(true);
@@ -178,8 +187,10 @@ describe('buildDashboardFromDataset', () => {
 
     const spec = buildDashboardFromDataset(profile);
     expect(DashboardSpecSchema.safeParse(spec).success).toBe(true);
-    expect(spec.tabs.some((t) => t.id === 'correlations')).toBe(true);
-    expect(spec.tabs.some((t) => t.id === 'data')).toBe(true);
+    expect(spec.tabs.length).toBe(1);
+    const widgetTypes = spec.tabs[0].widgets.map((w) => w.type);
+    expect(widgetTypes).toContain('scatter');
+    expect(widgetTypes).toContain('data_table');
   });
 
   it('handles categorical-only profiles with null warnings cleanly', () => {
@@ -224,8 +235,8 @@ describe('buildDashboardFromDataset', () => {
 
     const spec = buildDashboardFromDataset(profile);
     expect(DashboardSpecSchema.safeParse(spec).success).toBe(true);
-    const overview = spec.tabs.find((t) => t.id === 'overview')!;
-    const insight = overview.widgets.find((w) => w.type === 'insight_card');
+    expect(spec.tabs.length).toBe(1);
+    const insight = spec.tabs[0].widgets.find((w) => w.type === 'insight_card');
     expect(insight && insight.type === 'insight_card' && insight.tone).toBe('warning');
   });
 });

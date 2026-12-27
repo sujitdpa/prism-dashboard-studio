@@ -198,6 +198,44 @@ export function ensureTenPlanTabs(
   };
 }
 
+/**
+ * Consolidates a DashboardPlan into exactly ONE cohesive single-page view
+ * containing all relevant unique widgets without splitting them across tabs.
+ */
+export function collapsePlanToSingleView(plan: DashboardPlan): DashboardPlan {
+  if (plan.tabs.length <= 1) return plan;
+
+  const first = plan.tabs[0];
+  const seenIds = new Set<string>();
+  const seenTitles = new Set<string>();
+  const mergedWidgets: PlanTab['widgets'] = [];
+
+  for (const tab of plan.tabs) {
+    for (const w of tab.widgets) {
+      const titleKey = w.title.trim().toLowerCase();
+      if (seenIds.has(w.id) || seenTitles.has(titleKey)) continue;
+      seenIds.add(w.id);
+      seenTitles.add(titleKey);
+      mergedWidgets.push(w);
+      if (mergedWidgets.length >= 16) break;
+    }
+    if (mergedWidgets.length >= 16) break;
+  }
+
+  return {
+    ...plan,
+    tabs: [
+      {
+        ...first,
+        id: first.id || 'overview',
+        label: first.label || plan.title || 'Dashboard',
+        purpose: first.purpose || plan.subtitle || 'Unified single-page dashboard view.',
+        widgets: mergedWidgets.length > 0 ? mergedWidgets : first.widgets,
+      },
+    ],
+  };
+}
+
 function buildWidgetsForSupplementalTab(
   tab: DashboardTab | PlanTab,
   presets: DomainWidgetPreset[]

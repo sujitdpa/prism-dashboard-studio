@@ -24,7 +24,7 @@ import { repairTabLayout, sanitizeDashboardSpec } from './validator.js';
 import { matchExtraDemoBlueprint } from './extraDemoBlueprints.js';
 import { attachIndustryGraphic } from './industryGraphics.js';
 import {
-  ensureTenPlanTabs,
+  collapsePlanToSingleView,
   materializeSupplementalTab,
 } from './tenViewsExpander.js';
 
@@ -1507,23 +1507,20 @@ export function generateDemoPlan(brief: DashboardBrief, profile?: DatasetProfile
     const title = profile
       ? `${profile.filename.replace(/\.(csv|json|tsv)$/i, '').replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())} Studio`
       : extra.title;
-    return ensureTenPlanTabs(
-      {
-        title,
-        subtitle: `${brief.purpose} · For ${brief.audience}${brief.outcome?.trim() ? ` · ${brief.outcome.trim().slice(0, 64)}` : ''}`,
-        recommendedTheme: brief.preferredTheme !== 'auto' ? brief.preferredTheme : extra.themeId,
-        themeRationale:
-          brief.preferredTheme !== 'auto'
-            ? `Using your selected ${THEMES[brief.preferredTheme].name} theme.`
-            : extra.themeRationale,
-        layoutArchetype: extra.archetype,
-        archetypeRationale: extra.archetypeRationale,
-        density: brief.density,
-        filters: profile ? buildFiltersFromProfile(profile) : extra.filters,
-        tabs: extra.tabs,
-      },
-      brief
-    );
+    return collapsePlanToSingleView({
+      title,
+      subtitle: `${brief.purpose} · For ${brief.audience}${brief.outcome?.trim() ? ` · ${brief.outcome.trim().slice(0, 64)}` : ''}`,
+      recommendedTheme: brief.preferredTheme !== 'auto' ? brief.preferredTheme : extra.themeId,
+      themeRationale:
+        brief.preferredTheme !== 'auto'
+          ? `Using your selected ${THEMES[brief.preferredTheme].name} theme.`
+          : extra.themeRationale,
+      layoutArchetype: extra.archetype,
+      archetypeRationale: extra.archetypeRationale,
+      density: brief.density,
+      filters: profile ? buildFiltersFromProfile(profile) : extra.filters,
+      tabs: extra.tabs,
+    });
   }
 
   const domain = detectDomain(brief);
@@ -1535,20 +1532,17 @@ export function generateDemoPlan(brief: DashboardBrief, profile?: DatasetProfile
     ? `${profile.filename.replace(/\.(csv|json|tsv)$/i, '').replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())} Studio`
     : blueprint.title;
 
-  return ensureTenPlanTabs(
-    {
-      title,
-      subtitle: `${brief.purpose} · For ${brief.audience}${brief.outcome?.trim() ? ` · ${brief.outcome.trim().slice(0, 64)}` : ''}`,
-      recommendedTheme: themeId,
-      themeRationale,
-      layoutArchetype: archetype,
-      archetypeRationale,
-      density: brief.density,
-      filters: profile ? buildFiltersFromProfile(profile) : blueprint.filters,
-      tabs: blueprint.tabs,
-    },
-    brief
-  );
+  return collapsePlanToSingleView({
+    title,
+    subtitle: `${brief.purpose} · For ${brief.audience}${brief.outcome?.trim() ? ` · ${brief.outcome.trim().slice(0, 64)}` : ''}`,
+    recommendedTheme: themeId,
+    themeRationale,
+    layoutArchetype: archetype,
+    archetypeRationale,
+    density: brief.density,
+    filters: profile ? buildFiltersFromProfile(profile) : blueprint.filters,
+    tabs: blueprint.tabs,
+  });
 }
 
 export function generateDemoDashboard(
@@ -1561,8 +1555,16 @@ export function generateDemoDashboard(
   const blueprint = extra ?? buildDomainBlueprint(brief, domain, profile);
   const now = new Date().toISOString();
 
+  // Index preset layout dimensions from every blueprint tab so merged single-page layouts keep crisp sizes
+  const layoutByWidgetId = new Map<string, GridItem>();
+  for (const items of Object.values(blueprint.layouts)) {
+    for (const item of items) {
+      if (!layoutByWidgetId.has(item.i)) layoutByWidgetId.set(item.i, item);
+    }
+  }
+
   const tabs: DashboardTab[] = plan.tabs.map((planTab) => {
-    // Materialize supplemental 10-view tabs straight from the 260 researched domain presets
+    // Materialize supplemental tabs straight from the 260 researched domain presets
     if (planTab.id.startsWith('tab_x_') || planTab.widgets.some((w) => w.id.startsWith('vx_'))) {
       return materializeSupplementalTab(planTab, plan.title, brief.context);
     }
@@ -1616,14 +1618,33 @@ export function generateDemoDashboard(
       return { id, type: pw.type === 'horizontal_bar' || pw.type === 'line' || pw.type === 'area' ? pw.type : 'bar', title: pw.title, subtitle, xKey: 'name', series: [{ key: 'value', label: pw.suggestedMetric || 'Value' }], format: 'compact', inlineData: [{ name: 'North America', value: 420 }, { name: 'Europe', value: 295 }, { name: 'APAC', value: 210 }] };
     });
 
-    const preset = blueprint.layouts[planTab.id] || [];
+    // Pack all widgets cleanly on a full-width 12-column grid (single-page dashboard)
+    const packedLayout: GridItem[] = [];
+    let cursorX = 0;
+    let cursorY = 0;
+    let rowH = 0;
+    for (const w of widgets) {
+      const hint = layoutByWidgetId.get(w.id);
+      const meta = WIDGET_REGISTRY[w.type];
+      const itemW = Math.min(12, Math.max(meta.minW, hint?.w ?? meta.defaultW));
+      const itemH = Math.max(meta.minH, hint?.h ?? meta.defaultH);
+      if (cursorX + itemW > 12) {
+        cursorX = 0;
+        cursorY += rowH;
+        rowH = 0;
+      }
+      packedLayout.push({ i: w.id, x: cursorX, y: cursorY, w: itemW, h: itemH, minW: meta.minW, minH: meta.minH });
+      cursorX += itemW;
+      rowH = Math.max(rowH, itemH);
+    }
+
     return {
       id: planTab.id,
       label: planTab.label,
       icon: planTab.icon,
       description: planTab.purpose,
       widgets,
-      layout: repairTabLayout(widgets, preset),
+      layout: repairTabLayout(widgets, packedLayout),
     };
   });
 

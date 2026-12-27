@@ -54,32 +54,6 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
     });
   };
 
-  const addTab = () => {
-    if (plan.tabs.length >= 12) return;
-    const id = `tab_custom_${Date.now()}`;
-    onChange({
-      ...plan,
-      tabs: [
-        ...plan.tabs,
-        {
-          id,
-          label: `Section ${plan.tabs.length + 1}`,
-          icon: 'bar-chart-3',
-          purpose: 'Additional analytical breakdown.',
-          widgets: [
-            {
-              id: `w_custom_${Date.now()}`,
-              title: 'Key Metric Breakdown',
-              type: 'bar',
-              sizeHint: 'lg',
-              rationale: 'Added manually during plan review.',
-            },
-          ],
-        },
-      ],
-    });
-  };
-
   const removeTab = (tabId: string) => {
     if (plan.tabs.length <= 1) return;
     onChange({ ...plan, tabs: plan.tabs.filter((t) => t.id !== tabId) });
@@ -591,20 +565,15 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
       )}
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={addTab}
-          disabled={plan.tabs.length >= 12}
-          className="inline-flex items-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs font-semibold disabled:opacity-40 cursor-pointer"
-          style={{
-            borderColor: 'var(--d-border)',
-            backgroundColor: 'var(--d-surface)',
-            color: 'var(--d-text)',
-          }}
+        <div
+          className="text-xs font-medium"
+          style={{ color: 'var(--d-text-muted)' }}
         >
-          <Plus className="h-4 w-4" />
-          Add View ({plan.tabs.length}/12)
-        </button>
+          Single-page dashboard ·{' '}
+          <strong style={{ color: 'var(--d-text)' }}>
+            {plan.tabs.reduce((sum, t) => sum + t.widgets.length, 0)} widgets
+          </strong>
+        </div>
 
         <button
           type="button"

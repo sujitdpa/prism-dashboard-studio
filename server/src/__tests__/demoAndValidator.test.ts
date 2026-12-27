@@ -67,7 +67,7 @@ describe('demoFallback & validator', () => {
 
     for (const spec of specs) {
       expect(DashboardSpecSchema.safeParse(spec).success).toBe(true);
-      expect(spec.tabs.length).toBe(10);
+      expect(spec.tabs.length).toBe(1);
       const serialized = JSON.stringify(spec);
       expect(serialized).not.toMatch(/Cohort [A-Z]\b|Item 1\b|Product A\b|Service A\b/);
       for (const tab of spec.tabs) {
@@ -192,31 +192,32 @@ line two",
     }
   });
 
-  it('respects deleted plan sections and preserves edited widget heading and description', () => {
+  it('respects deleted plan widgets and preserves edited widget heading and description', () => {
     const plan = generateDemoPlan(saasBrief);
-    expect(plan.tabs.length).toBe(10);
+    expect(plan.tabs.length).toBe(1);
 
-    // Delete 3 sections and add a custom widget with updated heading + description
-    const trimmedTabs = plan.tabs.slice(0, 7).map((t, i) =>
-      i === 0
-        ? {
-            ...t,
-            widgets: [
-              ...t.widgets,
-              {
-                id: 'w_custom_user_1',
-                title: 'Executive Renewal Focus',
-                type: 'insight_card' as const,
-                sizeHint: 'md' as const,
-                rationale: 'Highlight QBR rescues for accounts above $100K ARR.',
-              },
-            ],
-          }
-        : t
-    );
+    // Delete 1 widget and add a custom widget with updated heading + description
+    const originalTab = plan.tabs[0];
+    const deletedId = originalTab.widgets[0].id;
+    const updatedTabs = [
+      {
+        ...originalTab,
+        widgets: [
+          ...originalTab.widgets.slice(1),
+          {
+            id: 'w_custom_user_1',
+            title: 'Executive Renewal Focus',
+            type: 'insight_card' as const,
+            sizeHint: 'md' as const,
+            rationale: 'Highlight QBR rescues for accounts above $100K ARR.',
+          },
+        ],
+      },
+    ];
 
-    const spec = generateDemoDashboard(saasBrief, { ...plan, tabs: trimmedTabs });
-    expect(spec.tabs.length).toBe(7);
+    const spec = generateDemoDashboard(saasBrief, { ...plan, tabs: updatedTabs });
+    expect(spec.tabs.length).toBe(1);
+    expect(spec.tabs[0].widgets.some((w) => w.id === deletedId)).toBe(false);
 
     const custom = spec.tabs[0].widgets.find((w) => w.id === 'w_custom_user_1');
     expect(custom).toBeDefined();
@@ -237,7 +238,7 @@ line two",
       const spec = generateDemoDashboard(brief, plan);
       const validated = DashboardSpecSchema.safeParse(spec);
       expect(validated.success, `Invalid spec for ${demo.id}`).toBe(true);
-      expect(spec.tabs.length, `Expected 10 views for ${demo.id}`).toBe(10);
+      expect(spec.tabs.length, `Expected 1 single-page view for ${demo.id}`).toBe(1);
       expect(JSON.stringify(spec), `Placeholder found in ${demo.id}`).not.toMatch(
         /Cohort [A-Z]\b|Item 1\b|Product A\b|Service A\b/
       );

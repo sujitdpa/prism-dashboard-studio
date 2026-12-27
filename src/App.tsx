@@ -1,25 +1,18 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Activity,
-  BarChart3,
   CheckCircle2,
   Code2,
   Download,
   FolderOpen,
-  Globe,
   Layers,
-  LayoutDashboard,
   Loader2,
   Lock,
   Monitor,
-  PanelLeftClose,
-  PanelLeftOpen,
   Plus,
   Redo2,
   Save,
   Smartphone,
   Sparkles,
-  Table2,
   Tablet,
   Undo2,
   Unlock,
@@ -80,21 +73,6 @@ const DEFAULT_BRIEF: DashboardBrief = {
   density: 'comfortable',
 };
 
-function renderTabIcon(name: string) {
-  switch (name) {
-    case 'activity':
-      return <Activity className="h-4 w-4 shrink-0" />;
-    case 'globe':
-      return <Globe className="h-4 w-4 shrink-0" />;
-    case 'table-2':
-      return <Table2 className="h-4 w-4 shrink-0" />;
-    case 'bar-chart-3':
-      return <BarChart3 className="h-4 w-4 shrink-0" />;
-    default:
-      return <LayoutDashboard className="h-4 w-4 shrink-0" />;
-  }
-}
-
 export function App() {
   const [stage, setStage] = useState<AppStage>('brief');
   const [mode, setMode] = useState<'live' | 'demo'>('demo');
@@ -109,8 +87,7 @@ export function App() {
   const [filterValues, setFilterValues] = useState<ActiveFilterValues>({});
 
   const [editing, setEditing] = useState(true);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [chatOpen, setChatOpen] = useState(true);
+  const [chatOpen, setChatOpen] = useState(false);
   const [previewMode, setPreviewMode] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [editingWidget, setEditingWidget] = useState<WidgetSpec | null>(null);
   const [showWidgetLibrary, setShowWidgetLibrary] = useState(false);
@@ -209,6 +186,7 @@ export function App() {
     setRedoStack([]);
     setActiveTabId(restored.tabs[0]?.id || '');
     setFilterValues({});
+    setChatOpen(false);
     setEditing(true);
     setInstantUploadBanner({
       kind: 'restored',
@@ -219,7 +197,7 @@ export function App() {
       {
         id: `restore_${Date.now()}`,
         role: 'assistant',
-        content: `Restored the exact original Prism dashboard "${restored.title}" from ${filename} (${restored.tabs.length} views, theme: ${restored.themeId}). Edit any card or click Save to Library to keep a copy!`,
+        content: `Restored the exact original Prism dashboard "${restored.title}" from ${filename} (${restored.tabs.length} ${restored.tabs.length === 1 ? 'view' : 'views'}, theme: ${restored.themeId}). Edit any card or click Save to Library to keep a copy!`,
         timestamp: new Date().toISOString(),
       },
     ]);
@@ -240,6 +218,7 @@ export function App() {
       setRedoStack([]);
       setActiveTabId(generated.tabs[0]?.id || '');
       setFilterValues({});
+      setChatOpen(false);
       setEditing(true);
       setInstantUploadBanner({
         kind: 'instant',
@@ -357,6 +336,7 @@ export function App() {
       setRedoStack([]);
       setActiveTabId(finalDashboard.tabs[0]?.id || '');
       setFilterValues({});
+      setChatOpen(false);
       dashboardStore.save(finalDashboard);
       refreshSaved();
       const engineLabel =
@@ -369,7 +349,7 @@ export function App() {
         {
           id: 'welcome',
           role: 'assistant',
-          content: `Generated "${finalDashboard.title}" with ${finalDashboard.tabs.length} views using ${engineLabel}. Drag/resize any card or ask me to refine anything!`,
+          content: `Generated "${finalDashboard.title}" (${finalDashboard.tabs.length} ${finalDashboard.tabs.length === 1 ? 'view' : 'views'}) using ${engineLabel}. Drag/resize any card or ask me to refine anything!`,
           timestamp: new Date().toISOString(),
         },
       ]);
@@ -462,6 +442,7 @@ export function App() {
     setInstantUploadBanner(null);
     setActiveTabId(loaded.tabs[0]?.id || '');
     setFilterValues({});
+    setChatOpen(false);
     setUndoStack([]);
     setRedoStack([]);
     setMessages([
@@ -483,6 +464,7 @@ export function App() {
     setInstantUploadBanner(null);
     setActiveTabId(imported.tabs[0]?.id || '');
     setFilterValues({});
+    setChatOpen(false);
     setStage('studio');
   };
 
@@ -504,17 +486,6 @@ export function App() {
       }}
     >
       <div className="flex items-center gap-2.5 min-w-0">
-        {stage === 'studio' && (
-          <button
-            type="button"
-            onClick={() => setSidebarOpen((v) => !v)}
-            className="rounded-lg p-1.5 hover:opacity-80 cursor-pointer"
-            style={{ color: theme.colors.textSecondary }}
-            title="Toggle navigation sidebar"
-          >
-            {sidebarOpen ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeftOpen className="h-4 w-4" />}
-          </button>
-        )}
         <button
           type="button"
           onClick={() => setStage('brief')}
@@ -673,23 +644,36 @@ export function App() {
 
             <button
               type="button"
-              onClick={() => {
-                if (!sidebarOpen) {
-                  setSidebarOpen(true);
-                  setChatOpen(true);
-                } else {
-                  setChatOpen((v) => !v);
-                }
-              }}
+              onClick={() => setChatOpen((v) => !v)}
+              aria-expanded={chatOpen}
               className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
               style={{
-                borderColor: sidebarOpen && chatOpen ? theme.colors.primary : theme.colors.border,
-                backgroundColor: sidebarOpen && chatOpen ? theme.colors.primarySoft : theme.colors.surface,
-                color: sidebarOpen && chatOpen ? theme.colors.primary : theme.colors.textSecondary,
+                borderColor: chatOpen ? theme.colors.primary : theme.colors.border,
+                backgroundColor: chatOpen ? theme.colors.primarySoft : theme.colors.surface,
+                color: chatOpen ? theme.colors.primary : theme.colors.textSecondary,
               }}
+              title="Open AI Copilot"
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">AI</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setChatOpen(false);
+                setStage('brief');
+              }}
+              className="hidden sm:inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium cursor-pointer"
+              style={{
+                borderColor: theme.colors.border,
+                backgroundColor: theme.colors.surface,
+                color: theme.colors.textSecondary,
+              }}
+              title="Create a new dashboard"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              New
             </button>
           </>
         )}
@@ -809,33 +793,11 @@ export function App() {
       )}
 
       {stage === 'studio' && spec && activeTab && (
-        <div className="flex flex-1 min-h-[calc(100vh-3.5rem)] lg:h-[calc(100vh-3.5rem)] overflow-hidden">
-          {/* Collapsible Multi-Tab Sidebar + Prism Copilot */}
-          {sidebarOpen && (
-            <aside
-              className={`no-print flex shrink-0 flex-col border-r p-3.5 theme-transition ${
-                chatOpen ? 'w-72 lg:w-[304px]' : 'w-56'
-              }`}
-              style={{
-                backgroundColor: theme.colors.sidebar,
-                borderColor: theme.colors.border,
-                color: theme.colors.sidebarText,
-              }}
-            >
-              <div className="mb-2.5 px-2 shrink-0 flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="text-[10px] font-semibold uppercase tracking-widest opacity-60">
-                    Views ({spec.tabs.length})
-                  </div>
-                  <div className="mt-0.5 text-xs font-medium opacity-75 truncate">
-                    {spec.dataSource.type === 'dataset'
-                      ? `Data: ${spec.dataSource.datasetName}`
-                      : 'Synthetic AI dataset'}
-                  </div>
-                </div>
-              </div>
-
-              <nav className={`shrink-0 space-y-0.5 ${chatOpen ? 'max-h-[42%] overflow-y-auto pr-0.5' : 'flex-1 overflow-y-auto'}`}>
+        <div className="relative flex flex-1 min-h-[calc(100vh-3.5rem)] w-full flex-col">
+          {/* Full-Width Single-Page Dashboard Workspace */}
+          <main className="print-full-width w-full flex-1 px-4 py-5 sm:px-6 lg:px-8">
+            {spec.tabs.length > 1 && (
+              <div className="no-print mb-4 flex flex-wrap items-center gap-1.5 border-b pb-3" style={{ borderColor: theme.colors.border }}>
                 {spec.tabs.map((t) => {
                   const active = t.id === activeTab.id;
                   return (
@@ -843,79 +805,18 @@ export function App() {
                       key={t.id}
                       type="button"
                       onClick={() => setActiveTabId(t.id)}
-                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold transition cursor-pointer"
+                      className="rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer"
                       style={{
-                        backgroundColor: active ? theme.colors.sidebarActive : 'transparent',
-                        color: active ? theme.colors.sidebarText : theme.colors.sidebarMuted,
+                        backgroundColor: active ? theme.colors.primary : theme.colors.surfaceMuted,
+                        color: active ? theme.colors.primaryText : theme.colors.textSecondary,
                       }}
                     >
-                      {renderTabIcon(t.icon)}
-                      <span className="truncate">{t.label}</span>
-                      <span className="ml-auto text-[10px] opacity-60">{t.widgets.length}</span>
+                      {t.label}
                     </button>
                   );
                 })}
-              </nav>
-
-              {/* Prism Copilot placed on the left directly below navigation menus */}
-              {chatOpen && (
-                <div className="mt-3 flex min-h-0 flex-1 flex-col">
-                  <ChatSidebar
-                    embedded
-                    messages={messages}
-                    suggestions={suggestions}
-                    loading={refining}
-                    canUndo={undoStack.length > 0}
-                    theme={theme}
-                    activeTabLabel={activeTab.label}
-                    onSend={handleRefine}
-                    onUndo={handleUndo}
-                    onClose={() => setChatOpen(false)}
-                  />
-                </div>
-              )}
-
-              <div className="mt-3 shrink-0 space-y-2 border-t pt-3" style={{ borderColor: `color-mix(in srgb, ${theme.colors.sidebarText} 12%, transparent)` }}>
-                <div className="px-1">
-                  <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wider opacity-60">
-                    Theme
-                  </label>
-                  <select
-                    value={spec.themeId}
-                    onChange={(e) => pushSpecChange({ ...spec, themeId: e.target.value as ThemeId })}
-                    className="w-full rounded-lg border px-2 py-1.5 text-xs outline-none"
-                    style={{
-                      borderColor: `color-mix(in srgb, ${theme.colors.sidebarText} 18%, transparent)`,
-                      backgroundColor: `color-mix(in srgb, ${theme.colors.sidebarText} 8%, transparent)`,
-                      color: theme.colors.sidebarText,
-                    }}
-                  >
-                    {THEME_LIST.map((t) => (
-                      <option key={t.id} value={t.id} style={{ color: '#0f172a' }}>
-                        {t.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setStage('brief')}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition hover:opacity-85 cursor-pointer"
-                  style={{
-                    borderColor: `color-mix(in srgb, ${theme.colors.sidebarText} 18%, transparent)`,
-                    color: theme.colors.sidebarText,
-                  }}
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  New Dashboard
-                </button>
               </div>
-            </aside>
-          )}
-
-          {/* Main Dashboard Workspace */}
-          <main className="print-full-width flex-1 overflow-y-auto px-4 py-5 sm:px-6">
+            )}
             <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -1135,6 +1036,30 @@ export function App() {
               }}
             />
           </main>
+
+          {/* On-demand AI Copilot drawer — opens only when the header AI button is clicked */}
+          {chatOpen && (
+            <>
+              <div
+                className="no-print fixed inset-0 top-14 z-30 bg-black/20 backdrop-blur-[1px]"
+                onClick={() => setChatOpen(false)}
+                aria-hidden="true"
+              />
+              <div className="no-print fixed right-0 top-14 bottom-0 z-40 flex w-[min(92vw,360px)] shadow-2xl">
+                <ChatSidebar
+                  messages={messages}
+                  suggestions={suggestions}
+                  loading={refining}
+                  canUndo={undoStack.length > 0}
+                  theme={theme}
+                  activeTabLabel={activeTab.label}
+                  onSend={handleRefine}
+                  onUndo={handleUndo}
+                  onClose={() => setChatOpen(false)}
+                />
+              </div>
+            </>
+          )}
         </div>
       )}
 

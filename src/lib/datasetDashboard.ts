@@ -815,6 +815,44 @@ export function buildDashboardFromDataset(
     layout: layoutGrid([{ id: 'data_explorer_table', w: 12, h: 10 }]),
   });
 
+  // Consolidate all relevant widgets into ONE single unified page view
+  const sizeByWidgetId = new Map<string, { w: number; h: number }>();
+  for (const tab of tabs) {
+    for (const item of tab.layout) {
+      sizeByWidgetId.set(item.i, { w: item.w, h: item.h });
+    }
+  }
+  const seenTitles = new Set<string>();
+  const allWidgets: WidgetSpec[] = [];
+  for (const tab of tabs) {
+    for (const w of tab.widgets) {
+      const key = w.title.trim().toLowerCase();
+      if (seenTitles.has(key)) continue;
+      seenTitles.add(key);
+      allWidgets.push(w);
+    }
+  }
+  // Keep clean reading order: KPIs -> Charts/Maps/Scatter -> Insights -> Data Table
+  const rank = (w: WidgetSpec) => {
+    if (w.type === 'kpi_card') return 0;
+    if (w.type === 'insight_card') return 2;
+    if (w.type === 'data_table') return 3;
+    return 1;
+  };
+  allWidgets.sort((a, b) => rank(a) - rank(b));
+  const unifiedSizes = allWidgets.map((w) => {
+    const s = sizeByWidgetId.get(w.id);
+    return { id: w.id, w: s?.w ?? 6, h: s?.h ?? 5 };
+  });
+  const unifiedTab: DashboardTab = {
+    id: 'overview',
+    label: title,
+    icon: 'layout-dashboard',
+    description: `${subtitle} · All widgets organized on a single page`,
+    widgets: allWidgets,
+    layout: layoutGrid(unifiedSizes),
+  };
+
   const spec: DashboardSpec = {
     schemaVersion: '1.0',
     id: `ds_dash_${profile.id}`,
@@ -846,7 +884,7 @@ export function buildDashboardFromDataset(
       records,
     },
     globalFilters,
-    tabs,
+    tabs: [unifiedTab],
     generatedBy: 'demo',
     model: 'instant-dataset-profiler',
   };
