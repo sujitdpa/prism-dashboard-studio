@@ -68,8 +68,9 @@ export const WidgetCard: React.FC<WidgetCardProps> = ({
             </h3>
             {widget.subtitle && (
               <p
-                className="mt-0.5 text-[11px] leading-tight truncate"
+                className="mt-0.5 text-[11px] leading-snug line-clamp-2"
                 style={{ color: theme.colors.textMuted }}
+                title={widget.subtitle}
               >
                 {widget.subtitle}
               </p>

@@ -91,12 +91,12 @@ export const WidgetEditorModal: React.FC<WidgetEditorModalProps> = ({
             <label className="mb-1 block text-xs font-semibold" style={{ color: theme.colors.textSecondary }}>
               Subtitle
             </label>
-            <input
-              type="text"
+            <textarea
+              rows={2}
               value={subtitle}
               onChange={(e) => setSubtitle(e.target.value)}
-              placeholder="Optional context note"
-              className="w-full rounded-xl border px-3 py-2 text-sm outline-none"
+              placeholder="Describe what this widget measures, compares, or informs"
+              className="w-full resize-none rounded-xl border px-3 py-2 text-sm leading-snug outline-none"
               style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas, color: theme.colors.text }}
             />
           </div>

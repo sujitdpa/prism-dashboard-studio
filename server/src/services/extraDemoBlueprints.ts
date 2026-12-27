@@ -1266,10 +1266,12 @@ function compileExtraBlueprint(
 
   const kpiIds = seed.kpis.map((k, idx) => {
     const id = `${prefix}_kpi_${idx + 1}`;
+    const kpiTitle = brief.keyMetrics[idx] || k.title;
     widgets[id] = {
       id,
       type: 'kpi_card',
-      title: brief.keyMetrics[idx] || k.title,
+      title: kpiTitle,
+      subtitle: k.comparison ? `${kpiTitle} (${k.comparison})` : `${seed.title} headline metric`,
       value: k.value,
       format: k.format,
       unit: k.unit,
@@ -1288,10 +1290,11 @@ function compileExtraBlueprint(
     id: insightId,
     type: 'insight_card',
     title: seed.insight.title,
+    subtitle: seed.insight.headline,
     tone: seed.insight.tone,
     headline: seed.insight.headline,
     summary: brief.outcome?.trim()
-      ? `Focused on "${brief.outcome.trim().slice(0, 100)}": ${seed.insight.summary}`
+      ? `Focused on "${brief.outcome.trim()}": ${seed.insight.summary}`
       : seed.insight.summary,
     highlights: seed.insight.highlights,
     recommendedActions: seed.insight.actions,
@@ -1314,6 +1317,7 @@ function compileExtraBlueprint(
     id: trendId,
     type: 'area',
     title: seed.trendTitle,
+    subtitle: `${seed.trendLabels[0]} vs ${seed.trendLabels[1]} across ${seed.trendPoints.length} periods`,
     xKey: 'period',
     series: [
       { key: 'a', label: seed.trendLabels[0], type: 'area' },
@@ -1330,6 +1334,7 @@ function compileExtraBlueprint(
     id: mixId,
     type: 'donut',
     title: seed.mixTitle,
+    subtitle: `Share across ${seed.mixItems.slice(0, 3).map(([n]) => n).join(', ')}${seed.mixItems.length > 3 ? ` +${seed.mixItems.length - 3} more` : ''}`,
     nameKey: 'name',
     valueKey: 'value',
     format: seed.mixFormat,
@@ -1342,6 +1347,7 @@ function compileExtraBlueprint(
     id: gaugeId,
     type: 'gauge',
     title: seed.gauge.title,
+    subtitle: `${seed.gauge.label} — pacing against ${seed.gauge.target}% target`,
     value: seed.gauge.value,
     min: 0,
     max: 100,
@@ -1352,7 +1358,13 @@ function compileExtraBlueprint(
 
   const pushTab1 = (id: string, x: number, y: number, w: number, h: number) => {
     const spec = widgets[id];
-    tab1Widgets.push({ id, title: spec.title, type: spec.type, sizeHint: w >= 7 ? 'lg' : w <= 4 ? 'sm' : 'md', rationale: `${spec.title} supports ${brief.purpose}.` });
+    tab1Widgets.push({
+      id,
+      title: spec.title,
+      type: spec.type,
+      sizeHint: w >= 7 ? 'lg' : w <= 4 ? 'sm' : 'md',
+      rationale: spec.subtitle?.trim() || `${spec.title} for ${seed.title}`,
+    });
     tab1Layout.push({ i: id, x, y, w, h });
   };
 
@@ -1363,6 +1375,7 @@ function compileExtraBlueprint(
       id: geoId,
       type: 'geo_map',
       title: seed.geo.title,
+      subtitle: `${seed.geo.scope === 'us' ? 'State-level' : 'Regional'} distribution across ${seed.geo.regions.length} tracked markets`,
       mapScope: seed.geo.scope,
       mode: 'choropleth',
       format: seed.geo.format,
@@ -1378,6 +1391,7 @@ function compileExtraBlueprint(
       id: funnelId,
       type: 'funnel',
       title: seed.funnelTitle || 'Conversion Funnel',
+      subtitle: `${seed.funnelItems.length}-stage progression from ${seed.funnelItems[0][0]} to ${seed.funnelItems[seed.funnelItems.length - 1][0]}`,
       nameKey: 'stage',
       valueKey: 'count',
       format: 'compact',
@@ -1417,6 +1431,7 @@ function compileExtraBlueprint(
     id: tableId,
     type: 'data_table',
     title: seed.tableTitle,
+    subtitle: `Sortable ledger covering ${seed.columns.slice(0, 4).map((c) => c.label).join(', ')} (${seed.rows.length} rows)`,
     datasetKey: 'records',
     columns: seed.columns.map((c) => ({ ...c, sortable: true })),
     pageSize: 8,
@@ -1426,9 +1441,9 @@ function compileExtraBlueprint(
   };
 
   const tab2Widgets: DashboardPlan['tabs'][number]['widgets'] = [
-    { id: mixId, title: widgets[mixId].title, type: 'donut', sizeHint: 'md', rationale: 'Breakdown share.' },
-    { id: gaugeId, title: widgets[gaugeId].title, type: 'gauge', sizeHint: 'md', rationale: 'Target attainment.' },
-    { id: tableId, title: seed.tableTitle, type: 'data_table', sizeHint: 'full', rationale: 'Granular operational ledger.' },
+    { id: mixId, title: widgets[mixId].title, type: 'donut', sizeHint: 'md', rationale: widgets[mixId].subtitle || seed.mixTitle },
+    { id: gaugeId, title: widgets[gaugeId].title, type: 'gauge', sizeHint: 'md', rationale: widgets[gaugeId].subtitle || seed.gauge.title },
+    { id: tableId, title: seed.tableTitle, type: 'data_table', sizeHint: 'full', rationale: widgets[tableId].subtitle || seed.tableTitle },
   ];
   const tab2Layout: GridItem[] = [
     { i: mixId, x: 0, y: 0, w: 6, h: 5 },

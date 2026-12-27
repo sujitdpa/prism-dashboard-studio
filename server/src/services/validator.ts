@@ -509,6 +509,9 @@ function normalizeRawWidget(raw: unknown, idx: number): Record<string, unknown> 
       if (!w.category && meta) {
         w.category = meta.category;
       }
+      if ((typeof w.subtitle !== 'string' || !w.subtitle.trim()) && meta) {
+        w.subtitle = meta.bestFor;
+      }
       break;
     }
   }
@@ -615,27 +618,34 @@ export function parseAndValidateTab(
       if (!rw || typeof rw !== 'object') return rw;
       const obj = rw as Record<string, unknown>;
       const planned = typeof obj.id === 'string' ? plannedById.get(obj.id) : undefined;
+      const resolvedSubtitle =
+        typeof obj.subtitle === 'string' && obj.subtitle.trim()
+          ? obj.subtitle.trim()
+          : planned?.rationale?.trim() || undefined;
       if (planned && planned.type === 'tremor_block' && planned.blockId) {
         const meta = getTremorBlockMeta(planned.blockId);
         return {
           id: planned.id,
           type: 'tremor_block',
           title: typeof obj.title === 'string' && obj.title.trim() ? obj.title : planned.title,
-          subtitle:
-            typeof obj.subtitle === 'string' && obj.subtitle.trim()
-              ? obj.subtitle
-              : planned.rationale,
+          subtitle: resolvedSubtitle || meta?.bestFor || meta?.description,
           blockId: meta ? meta.id : resolveTremorBlockId(planned.blockId, planned.title) ?? 'kpi_goal_card',
           category: meta?.category,
         };
       }
-      return rw;
+      return {
+        ...obj,
+        ...(resolvedSubtitle ? { subtitle: resolvedSubtitle } : {}),
+      };
     });
     const hydrated: Record<string, unknown> = normalizeRawTab({
       id: typeof parsed.id === 'string' && parsed.id ? parsed.id : planTab.id,
       label: typeof parsed.label === 'string' && parsed.label ? parsed.label : planTab.label,
       icon: typeof parsed.icon === 'string' && parsed.icon ? parsed.icon : planTab.icon,
-      description: typeof parsed.description === 'string' ? parsed.description : planTab.purpose,
+      description:
+        typeof parsed.description === 'string' && parsed.description.trim()
+          ? parsed.description.trim()
+          : planTab.purpose,
       layout: Array.isArray(parsed.layout) ? parsed.layout : [],
       widgets: reconciledWidgets,
     });

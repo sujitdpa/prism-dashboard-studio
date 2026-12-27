@@ -27,17 +27,19 @@ export const TremorBlockPreview: React.FC<{
   block: TremorBlockTemplate;
   theme: ThemeTokens;
   fill?: boolean;
-}> = ({ block, theme, fill = false }) => {
+  title?: string;
+  subtitle?: string;
+}> = ({ block, theme, fill = false, title, subtitle }) => {
   switch (block.id) {
     case 'kpi_goal_card':
       return (
         <div className={fill ? 'flex h-full w-full flex-col justify-between gap-3' : 'space-y-2.5'}>
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium" style={{ color: theme.colors.textMuted }}>
-              Quarterly Revenue
+            <span className="text-xs font-medium truncate" style={{ color: theme.colors.textMuted }}>
+              {title || 'Quarterly Revenue'}
             </span>
             <span
-              className="rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset tabular-nums"
+              className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset tabular-nums"
               style={{
                 backgroundColor: theme.colors.positiveSoft,
                 color: theme.colors.positive,
@@ -50,45 +52,45 @@ export const TremorBlockPreview: React.FC<{
           <div className={fill ? 'text-3xl font-bold tracking-tight tabular-nums' : 'text-2xl font-bold tracking-tight tabular-nums'} style={{ color: theme.colors.text }}>
             $4.86M
           </div>
-          <TremorProgressBar value={97} label="Target $5.0M" valueLabel="97%" theme={theme} />
+          <TremorProgressBar value={97} label={subtitle || 'Target $5.0M'} valueLabel="97%" theme={theme} />
         </div>
       );
 
     case 'kpi_delta_bar_card':
       return (
         <div className={fill ? 'flex h-full w-full flex-col justify-between gap-3' : 'space-y-3'}>
-          <div className="flex items-baseline justify-between">
+          <div className="flex items-baseline justify-between gap-2">
             <span className={fill ? 'text-3xl font-bold tabular-nums' : 'text-2xl font-bold tabular-nums'} style={{ color: theme.colors.text }}>24.8%</span>
-            <span className="text-[11px] font-semibold tabular-nums" style={{ color: theme.colors.positive }}>+2.8 pts vs plan</span>
+            <span className="shrink-0 text-[11px] font-semibold tabular-nums" style={{ color: theme.colors.positive }}>+2.8 pts vs plan</span>
           </div>
-          <TremorDeltaBar value={44} isIncreasePositive label="Net Margin Variance" theme={theme} />
+          <TremorDeltaBar value={44} isIncreasePositive label={subtitle || 'Net Margin Variance'} theme={theme} />
         </div>
       );
 
     case 'kpi_marker_bar_card':
       return (
         <div className={fill ? 'flex h-full w-full flex-col justify-between gap-3' : 'space-y-3'}>
-          <div className="flex items-baseline justify-between">
+          <div className="flex items-baseline justify-between gap-2">
             <span className={fill ? 'text-3xl font-bold tabular-nums' : 'text-2xl font-bold tabular-nums'} style={{ color: theme.colors.text }}>68 NPS</span>
             <span
-              className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+              className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold"
               style={{ backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}
             >
               In target band
             </span>
           </div>
-          <TremorMarkerBar value={68} minValue={55} maxValue={75} label="Target Range" theme={theme} />
+          <TremorMarkerBar value={68} minValue={55} maxValue={75} label={subtitle || 'Target Range'} theme={theme} />
         </div>
       );
 
     case 'uptime_tracker':
       return (
         <div className={fill ? 'flex h-full w-full flex-col justify-between gap-3' : 'space-y-2.5'}>
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold" style={{ color: theme.colors.text }}>
-              API Availability
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold truncate" style={{ color: theme.colors.text }}>
+              {title || 'API Availability'}
             </span>
-            <span className="text-xs font-bold tabular-nums" style={{ color: theme.colors.positive }}>
+            <span className="shrink-0 text-xs font-bold tabular-nums" style={{ color: theme.colors.positive }}>
               99.96%
             </span>
           </div>
@@ -322,9 +324,9 @@ export const TremorBlockPreview: React.FC<{
       return (
         <div className={`flex items-center gap-4 ${fill ? 'h-full w-full justify-center' : ''}`}>
           <TremorProgressCircle value={84} theme={theme} />
-          <div>
-            <div className="text-sm font-semibold" style={{ color: theme.colors.text }}>Annual Quota</div>
-            <div className="text-xs mt-0.5" style={{ color: theme.colors.textMuted }}>$4.2M closed of $5.0M target</div>
+          <div className="min-w-0">
+            <div className="text-sm font-semibold truncate" style={{ color: theme.colors.text }}>{title || 'Annual Quota'}</div>
+            <div className="text-xs mt-0.5 leading-snug line-clamp-2" style={{ color: theme.colors.textMuted }}>{subtitle || '$4.2M closed of $5.0M target'}</div>
           </div>
         </div>
       );
@@ -334,8 +336,8 @@ export const TremorBlockPreview: React.FC<{
         <div className={fill ? 'flex h-full w-full flex-col justify-center' : ''}>
           <TremorCallout
             tone="warning"
-            title="Queue latency crossed 180ms in eu-central-1"
-            body="Autoscaling added 2 worker replicas. Raise minReplicas to 10 ahead of peak traffic."
+            title={title || 'Queue latency crossed 180ms in eu-central-1'}
+            body={subtitle || 'Autoscaling added 2 worker replicas. Raise minReplicas to 10 ahead of peak traffic.'}
             theme={theme}
           />
         </div>
@@ -350,7 +352,7 @@ export const TremorBlockPreview: React.FC<{
           >
             <span className="flex items-center gap-1.5 font-medium">
               <Bell className="h-3.5 w-3.5 shrink-0" style={{ color: theme.colors.primary }} />
-              Postgres 17 cutover scheduled Sunday 02:00 UTC.
+              {subtitle || 'Postgres 17 cutover scheduled Sunday 02:00 UTC.'}
             </span>
             <span className="rounded-md px-2 py-1 text-[10px] font-semibold" style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>
               Checklist
@@ -392,12 +394,12 @@ export const TremorBlockPreview: React.FC<{
     case 'empty_state_card':
       return (
         <div
-          className={`flex flex-col items-center justify-center rounded-lg border border-dashed text-center ${fill ? 'h-full w-full flex-1' : 'py-6'}`}
+          className={`flex flex-col items-center justify-center rounded-lg border border-dashed text-center px-4 ${fill ? 'h-full w-full flex-1' : 'py-6'}`}
           style={{ borderColor: theme.colors.borderStrong, backgroundColor: theme.colors.canvas }}
         >
           <Inbox className="h-6 w-6 opacity-50" style={{ color: theme.colors.textMuted }} />
-          <div className="mt-1.5 text-xs font-semibold" style={{ color: theme.colors.text }}>No alerts triggered yet</div>
-          <div className="mt-0.5 text-[10px]" style={{ color: theme.colors.textMuted }}>Add a rule to monitor metric drift.</div>
+          <div className="mt-1.5 text-xs font-semibold" style={{ color: theme.colors.text }}>{title || 'No alerts triggered yet'}</div>
+          <div className="mt-0.5 text-[10px] leading-snug line-clamp-2" style={{ color: theme.colors.textMuted }}>{subtitle || 'Add a rule to monitor metric drift.'}</div>
         </div>
       );
 
@@ -476,11 +478,11 @@ export const TremorBlockPreview: React.FC<{
     case 'billing_usage_meter':
       return (
         <div className={fill ? 'flex h-full w-full flex-col justify-center gap-3' : 'space-y-2.5'}>
-          <div className="flex items-baseline justify-between">
-            <span className="text-xs font-semibold" style={{ color: theme.colors.text }}>Growth Plan · API Quota</span>
-            <span className="text-sm font-bold tabular-nums" style={{ color: theme.colors.text }}>$299/mo</span>
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-xs font-semibold truncate" style={{ color: theme.colors.text }}>{title || 'Growth Plan · API Quota'}</span>
+            <span className="shrink-0 text-sm font-bold tabular-nums" style={{ color: theme.colors.text }}>$299/mo</span>
           </div>
-          <TremorProgressBar value={78} label="API Events" valueLabel="784K / 1M" tone="warning" theme={theme} />
+          <TremorProgressBar value={78} label={subtitle || 'API Events'} valueLabel="784K / 1M" tone="warning" theme={theme} />
         </div>
       );
 
@@ -519,12 +521,12 @@ export const TremorBlockPreview: React.FC<{
     case 'file_upload_dropzone':
       return (
         <div
-          className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed text-center ${fill ? 'h-full w-full flex-1' : 'py-5'}`}
+          className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed text-center px-4 ${fill ? 'h-full w-full flex-1' : 'py-5'}`}
           style={{ borderColor: theme.colors.borderStrong, backgroundColor: theme.colors.canvas }}
         >
           <Upload className="h-5 w-5" style={{ color: theme.colors.primary }} />
-          <span className="mt-1.5 text-xs font-semibold" style={{ color: theme.colors.text }}>Drop CSV, Excel, or JSON</span>
-          <span className="text-[10px]" style={{ color: theme.colors.textMuted }}>Up to 10 MB</span>
+          <span className="mt-1.5 text-xs font-semibold" style={{ color: theme.colors.text }}>{title || 'Drop CSV, Excel, or JSON'}</span>
+          <span className="text-[10px] leading-snug line-clamp-2" style={{ color: theme.colors.textMuted }}>{subtitle || 'Up to 10 MB'}</span>
         </div>
       );
 
@@ -555,11 +557,11 @@ export const TremorBlockPreview: React.FC<{
       return (
         <div className={`border-b pb-0.5 ${fill ? 'flex h-full w-full flex-col justify-between gap-3' : 'space-y-3'}`} style={{ borderColor: theme.colors.border }}>
           <div className="flex items-center justify-between gap-2">
-            <div>
-              <div className="text-sm font-bold" style={{ color: theme.colors.text }}>Revenue Operations</div>
-              <div className="text-[11px]" style={{ color: theme.colors.textMuted }}>Q4 2026 Executive Summary</div>
+            <div className="min-w-0">
+              <div className="text-sm font-bold truncate" style={{ color: theme.colors.text }}>{title || 'Revenue Operations'}</div>
+              <div className="text-[11px] leading-snug line-clamp-2" style={{ color: theme.colors.textMuted }}>{subtitle || 'Q4 2026 Executive Summary'}</div>
             </div>
-            <span className="rounded-md px-2.5 py-1 text-[10px] font-semibold" style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>
+            <span className="shrink-0 rounded-md px-2.5 py-1 text-[10px] font-semibold" style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>
               Export
             </span>
           </div>
@@ -601,9 +603,9 @@ export const TremorBlockPreview: React.FC<{
           style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}
         >
           <div>
-            <div className="font-bold" style={{ color: theme.colors.text }}>Archive workspace?</div>
-            <p className="mt-1 text-[11px]" style={{ color: theme.colors.textMuted }}>
-              Exports pause immediately. Restorable within 30 days.
+            <div className="font-bold" style={{ color: theme.colors.text }}>{title || 'Archive workspace?'}</div>
+            <p className="mt-1 text-[11px] leading-snug line-clamp-2" style={{ color: theme.colors.textMuted }}>
+              {subtitle || 'Exports pause immediately. Restorable within 30 days.'}
             </p>
           </div>
           <div className="mt-3 flex justify-end gap-2 text-[10px] font-semibold">

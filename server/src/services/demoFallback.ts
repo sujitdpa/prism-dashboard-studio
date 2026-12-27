@@ -1502,6 +1502,14 @@ function buildDomainBlueprint(
 }
 
 export function generateDemoPlan(brief: DashboardBrief, profile?: DatasetProfile): DashboardPlan {
+  const buildDashboardSubtitle = (fallbackPurpose?: string): string => {
+    const outcome = brief.outcome?.trim();
+    const intent = brief.intent?.trim();
+    const lead = outcome || intent || fallbackPurpose || `${brief.purpose} for ${brief.audience}`;
+    const meta = `${brief.purpose} · For ${brief.audience}`;
+    return lead.includes(brief.audience) ? `${brief.purpose} · ${lead}` : `${meta} · ${lead}`;
+  };
+
   const extra = matchExtraDemoBlueprint(brief, profile);
   if (extra) {
     const title = profile
@@ -1509,7 +1517,7 @@ export function generateDemoPlan(brief: DashboardBrief, profile?: DatasetProfile
       : extra.title;
     return collapsePlanToSingleView({
       title,
-      subtitle: `${brief.purpose} · For ${brief.audience}${brief.outcome?.trim() ? ` · ${brief.outcome.trim().slice(0, 64)}` : ''}`,
+      subtitle: buildDashboardSubtitle(extra.tabs[0]?.purpose),
       recommendedTheme: brief.preferredTheme !== 'auto' ? brief.preferredTheme : extra.themeId,
       themeRationale:
         brief.preferredTheme !== 'auto'
@@ -1534,7 +1542,7 @@ export function generateDemoPlan(brief: DashboardBrief, profile?: DatasetProfile
 
   return collapsePlanToSingleView({
     title,
-    subtitle: `${brief.purpose} · For ${brief.audience}${brief.outcome?.trim() ? ` · ${brief.outcome.trim().slice(0, 64)}` : ''}`,
+    subtitle: buildDashboardSubtitle(blueprint.tabs[0]?.purpose),
     recommendedTheme: themeId,
     themeRationale,
     layoutArchetype: archetype,
@@ -1579,7 +1587,7 @@ export function generateDemoDashboard(
           id,
           type: 'tremor_block',
           title: pw.title || meta?.name || 'Tremor Block',
-          subtitle: subtitle || meta?.description,
+          subtitle: subtitle || meta?.bestFor || meta?.description,
           blockId: resolvedId,
           category: meta?.category,
         };

@@ -254,7 +254,7 @@ function buildWidgetsForSupplementalTab(
         id: pw.id,
         type: 'tremor_block',
         title: pw.title || meta?.name || 'Tremor Block',
-        subtitle: editedSubtitle || meta?.description,
+        subtitle: editedSubtitle || meta?.bestFor || meta?.description,
         blockId: resolvedId,
         category: meta?.category,
       };

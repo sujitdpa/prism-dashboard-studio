@@ -855,8 +855,10 @@ export function App() {
                     </span>
                   )}
                 </div>
-                <p className="mt-0.5 text-xs sm:text-sm" style={{ color: theme.colors.textMuted }}>
-                  {activeTab.description || spec.subtitle}
+                <p className="mt-0.5 text-xs sm:text-sm leading-snug" style={{ color: theme.colors.textMuted }}>
+                  {spec.tabs.length === 1
+                    ? spec.subtitle || activeTab.description
+                    : activeTab.description || spec.subtitle}
                 </p>
               </div>
               <div className="no-print flex items-center gap-2 text-[11px]" style={{ color: theme.colors.textMuted }}>

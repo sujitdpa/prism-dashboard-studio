@@ -72,7 +72,7 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
           blockId: 'kpi_goal_card',
           selectionMode: 'tremor_default',
           sizeHint: 'md',
-          rationale: 'Default Tremor KPI Goal Card — switch block or fall back to another Prism widget if needed.',
+          rationale: 'Headline KPI performance tracked against target goal and prior period.',
         },
       ],
     }));
@@ -428,8 +428,8 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
                   <textarea
                     rows={2}
                     value={w.rationale}
-                    aria-label={`Description for ${w.title}`}
-                    placeholder="Describe what this widget should show..."
+                    aria-label={`Subtitle and description for ${w.title}`}
+                    placeholder="Write a descriptive subtitle (metric, timeframe, comparison, or decision goal)..."
                     onChange={(e) =>
                       updateTab(tab.id, (t) => ({
                         ...t,

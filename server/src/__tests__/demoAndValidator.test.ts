@@ -340,4 +340,143 @@ line two",
     expect(demoSpec.tabs[0].widgets[0].type).toBe('tremor_block');
     expect(demoSpec.tabs[0].widgets[0].type === 'tremor_block' && demoSpec.tabs[0].widgets[0].blockId).toBe('kpi_goal_card');
   });
+
+  it('captures descriptive dashboard and widget subtitles without boilerplate or mid-word truncation', () => {
+    const longOutcome =
+      'Prioritize Q4 enterprise expansion outreach and prevent churn among accounts exceeding $100K annual contract value.';
+    const briefWithLongOutcome: DashboardBrief = {
+      ...saasBrief,
+      outcome: longOutcome,
+    };
+    const plan = generateDemoPlan(briefWithLongOutcome);
+    expect(plan.subtitle).toContain(longOutcome);
+
+    // Every widget across all 26 starter demos has a non-empty descriptive subtitle without boilerplate
+    for (const demo of STARTER_DEMOS) {
+      const brief = DashboardBriefSchema.parse(demo.brief);
+      const demoPlan = generateDemoPlan(brief);
+      const spec = generateDemoDashboard(brief, demoPlan);
+      for (const tab of spec.tabs) {
+        for (const w of tab.widgets) {
+          expect(w.subtitle?.trim().length, `Missing subtitle on ${demo.id}/${w.id}`).toBeGreaterThan(3);
+          expect(w.subtitle).not.toMatch(/supports (Executive Monitoring|Operational Tracking|Financial Review|Presentation|Growth)/i);
+          expect(w.subtitle).not.toBe('Breakdown share.');
+          expect(w.subtitle).not.toBe('Target attainment.');
+          expect(w.subtitle).not.toBe('Granular operational ledger.');
+        }
+      }
+    }
+
+    // parseAndValidateTab backfills planned.rationale for non-Tremor widgets & rejects empty tab description
+    const testPlanTab = {
+      id: 'tab_sub',
+      label: 'Revenue Focus',
+      icon: 'layout-dashboard' as const,
+      purpose: 'Tracks recurring ARR momentum and regional coverage.',
+      widgets: [
+        {
+          id: 'w_kpi_sub',
+          title: 'ARR Run-Rate',
+          type: 'kpi_card' as const,
+          sizeHint: 'sm' as const,
+          rationale: 'Annualized recurring revenue compared against Q3 baseline.',
+        },
+        {
+          id: 'w_bar_sub',
+          title: 'MRR by Region',
+          type: 'bar' as const,
+          sizeHint: 'lg' as const,
+          rationale: 'Regional recurring bookings split across EMEA and NA.',
+        },
+      ],
+    };
+
+    const rawNoSubs = JSON.stringify({
+      description: '   ',
+      widgets: [
+        { id: 'w_kpi_sub', type: 'kpi_card', title: 'ARR Run-Rate', value: 4860000, format: 'currency' },
+        {
+          id: 'w_bar_sub',
+          type: 'bar',
+          title: 'MRR by Region',
+          subtitle: 'Custom explicit subtitle from Gemini output',
+          xKey: 'region',
+          series: [{ key: 'mrr', label: 'MRR' }],
+          inlineData: [{ region: 'North America', mrr: 320000 }],
+        },
+      ],
+    });
+    const parsed = parseAndValidateTab(rawNoSubs, testPlanTab);
+    expect(parsed.ok, parsed.ok ? '' : parsed.error).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.data.description).toBe(testPlanTab.purpose);
+      expect(parsed.data.widgets[0].subtitle).toBe('Annualized recurring revenue compared against Q3 baseline.');
+      expect(parsed.data.widgets[1].subtitle).toBe('Custom explicit subtitle from Gemini output');
+    }
+
+    // Tremor block subtitles: preserve explicit, backfill rationale, fall back to meta.bestFor
+    const tremorSubTab = {
+      id: 'tab_tremor_sub',
+      label: 'Executive Pulse',
+      icon: 'layout-dashboard' as const,
+      purpose: 'Tracks headline KPIs and uptime using Tremor blocks.',
+      widgets: [
+        {
+          id: 'tr_explicit',
+          title: 'FY26 ARR Attainment',
+          type: 'tremor_block' as const,
+          blockId: 'kpi_goal_card',
+          sizeHint: 'sm' as const,
+          rationale: 'Planned fallback note for ARR goal.',
+        },
+        {
+          id: 'tr_backfill',
+          title: 'API Uptime SLA',
+          type: 'tremor_block' as const,
+          blockId: 'uptime_tracker',
+          sizeHint: 'md' as const,
+          rationale: 'Rolling 30-day availability across core payment gateways.',
+        },
+        {
+          id: 'tr_bestfor',
+          title: 'Net Margin Drift',
+          type: 'tremor_block' as const,
+          blockId: 'kpi_delta_bar_card',
+          sizeHint: 'sm' as const,
+          rationale: '',
+        },
+      ],
+    };
+
+    const rawTremorSubs = JSON.stringify({
+      widgets: [
+        {
+          id: 'tr_explicit',
+          type: 'tremor_block',
+          blockId: 'kpi_goal_card',
+          title: 'FY26 ARR Attainment',
+          subtitle: 'Net new ARR pacing toward the $5.0M board target.',
+        },
+        {
+          id: 'tr_backfill',
+          type: 'tremor_block',
+          blockId: 'uptime_tracker',
+          title: 'API Uptime SLA',
+        },
+        {
+          id: 'tr_bestfor',
+          type: 'tremor_block',
+          blockId: 'kpi_delta_bar_card',
+          title: 'Net Margin Drift',
+        },
+      ],
+    });
+    const parsedTremor = parseAndValidateTab(rawTremorSubs, tremorSubTab);
+    expect(parsedTremor.ok, parsedTremor.ok ? '' : parsedTremor.error).toBe(true);
+    if (parsedTremor.ok) {
+      expect(parsedTremor.data.widgets[0].subtitle).toBe('Net new ARR pacing toward the $5.0M board target.');
+      expect(parsedTremor.data.widgets[1].subtitle).toBe('Rolling 30-day availability across core payment gateways.');
+      expect(parsedTremor.data.widgets[2].subtitle).toContain('variance');
+    }
+  });
 });
