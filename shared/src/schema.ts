@@ -44,6 +44,7 @@ export const WidgetTypeSchema = z.enum([
   'timeline_roadmap',
   'status_matrix',
   'allocation_grid',
+  'tremor_block',
 ]);
 export type WidgetType = z.infer<typeof WidgetTypeSchema>;
 
@@ -464,6 +465,12 @@ export const AllocationGridWidgetSchema = BaseWidgetSchema.extend({
   ).min(2),
 });
 
+export const TremorBlockWidgetSchema = BaseWidgetSchema.extend({
+  type: z.literal('tremor_block'),
+  blockId: z.string(),
+  category: z.string().optional(),
+});
+
 export const WidgetSpecSchema = z.discriminatedUnion('type', [
   KpiCardWidgetSchema,
   CartesianChartWidgetSchema.extend({ type: z.literal('line') }),
@@ -486,6 +493,7 @@ export const WidgetSpecSchema = z.discriminatedUnion('type', [
   TimelineRoadmapWidgetSchema,
   StatusMatrixWidgetSchema,
   AllocationGridWidgetSchema,
+  TremorBlockWidgetSchema,
 ]);
 export type WidgetSpec = z.infer<typeof WidgetSpecSchema>;
 

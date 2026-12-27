@@ -266,6 +266,11 @@ function renderTab() {
       d.style.cssText = 'display:flex;gap:14px;align-items:center;flex-wrap:wrap';
       d.innerHTML = '<div style="display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:150px">' + cols.map(c => '<span style="aspect-ratio:1;background:'+c+';border-radius:2px;display:block"></span>').join('') + '</div><div style="flex:1;min-width:140px;font-size:11px">' + (w.segments||[]).map((s,i)=>'<div style="display:flex;justify-content:space-between;margin:3px 0"><span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:'+(s.color||t.chartPalette[i%t.chartPalette.length])+';margin-right:6px"></span>'+s.label+'</span><strong>'+((s.percent??(s.value/tot*100)).toFixed(1))+'%</strong></div>').join('') + '</div>';
       card.appendChild(d);
+    } else if (w.type === 'tremor_block') {
+      const d = document.createElement('div');
+      d.style.cssText = 'padding:14px;border-radius:12px;border:1px solid '+t.colors.border+';background:'+t.colors.canvas+';font-size:12px;color:'+t.colors.textSecondary;
+      d.innerHTML = '<div style="display:inline-block;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;background:'+t.colors.primarySoft+';color:'+t.colors.primary+';margin-bottom:8px">Tremor Block · '+(w.category||'UI')+'</div><div style="font-weight:600;color:'+t.colors.text+'">'+w.title+'</div>'+(w.subtitle?'<div style="margin-top:4px;font-size:11px">'+w.subtitle+'</div>':'')+'<div style="margin-top:8px;font-size:10px;opacity:.75">Block ID: '+w.blockId+'</div>';
+      card.appendChild(d);
     } else {
       const chEl = document.createElement('div'); chEl.className = 'chart';
       card.appendChild(chEl);

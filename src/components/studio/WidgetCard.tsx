@@ -11,6 +11,7 @@ import { PipelineFlowWidget } from '../widgets/PipelineFlowWidget.js';
 import { TimelineRoadmapWidget } from '../widgets/TimelineRoadmapWidget.js';
 import { StatusMatrixWidget } from '../widgets/StatusMatrixWidget.js';
 import { AllocationGridWidget } from '../widgets/AllocationGridWidget.js';
+import { TremorBlockWidget } from '../widgets/TremorBlockWidget.js';
 import { generateTremorWidgetJsx } from '@/lib/exporters/tremorJsx.js';
 import { CopyButton } from './CopyButton.js';
 
@@ -153,6 +154,8 @@ export const WidgetCard: React.FC<WidgetCardProps> = ({
           <StatusMatrixWidget widget={widget} theme={theme} />
         ) : widget.type === 'allocation_grid' ? (
           <AllocationGridWidget widget={widget} theme={theme} />
+        ) : widget.type === 'tremor_block' ? (
+          <TremorBlockWidget widget={widget} theme={theme} />
         ) : (
           <EChartWidget widget={widget} rows={rows} theme={theme} />
         )}

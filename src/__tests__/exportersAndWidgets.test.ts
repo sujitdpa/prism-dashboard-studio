@@ -6,7 +6,12 @@ import { applyFiltersToRows } from '@/lib/filterEngine.js';
 import { escapeCsvCell, parseImportedDashboardJson, rowsToCsv } from '@/lib/exporters/jsonCsv.js';
 import { buildOfflineHtmlString } from '@/lib/exporters/offlineHtml.js';
 import { buildReactExportZip } from '@/lib/exporters/reactZip.js';
-import { generateTremorWidgetJsx, TREMOR_BLOCKS } from '@/lib/exporters/tremorJsx.js';
+import {
+  generateTremorWidgetJsx,
+  getTremorBlockGridSize,
+  TREMOR_BLOCKS,
+} from '@/lib/exporters/tremorJsx.js';
+import { WidgetSpecSchema } from '@shared/index.js';
 
 const sampleBrief = {
   context: 'E-commerce hardware store selling online globally.',
@@ -123,6 +128,7 @@ describe('exporters, filterEngine & optionBuilders', () => {
     expect(html).toContain("w.type === 'timeline_roadmap'");
     expect(html).toContain("w.type === 'status_matrix'");
     expect(html).toContain("w.type === 'allocation_grid'");
+    expect(html).toContain("w.type === 'tremor_block'");
     expect(html).not.toContain('Safe </script> Title');
   });
 
@@ -140,7 +146,7 @@ describe('exporters, filterEngine & optionBuilders', () => {
     expect(files).toContain('src/theme.css');
   });
 
-  it('generates valid copy-paste Tremor JSX for widgets and exposes all 32 Tremor blocks across 8 categories', () => {
+  it('generates valid copy-paste Tremor JSX for widgets and replicates all 32 Tremor blocks verbatim', () => {
     const spec = generateDemoDashboard(sampleBrief, generateDemoPlan(sampleBrief));
     const allWidgets = spec.tabs.flatMap((t) => t.widgets);
     const kpi = allWidgets.find((w) => w.type === 'kpi_card');
@@ -172,11 +178,20 @@ describe('exporters, filterEngine & optionBuilders', () => {
 
     for (const block of TREMOR_BLOCKS) {
       expect(block.code).toContain('export function');
-      if (block.addableWidget) {
-        expect(block.addableWidget.widget.type).toBeDefined();
-        expect(block.addableWidget.w).toBeGreaterThanOrEqual(2);
-        expect(block.addableWidget.h).toBeGreaterThanOrEqual(2);
-      }
+      const widget = {
+        id: `w_${block.id}`,
+        type: 'tremor_block' as const,
+        title: block.name,
+        subtitle: block.description,
+        blockId: block.id,
+        category: block.category,
+      };
+      expect(WidgetSpecSchema.safeParse(widget).success).toBe(true);
+      expect(generateTremorWidgetJsx(widget)).toBe(block.code);
+      const size = getTremorBlockGridSize(block);
+      expect(size.w).toBeGreaterThanOrEqual(2);
+      expect(size.w).toBeLessThanOrEqual(12);
+      expect(size.h).toBeGreaterThanOrEqual(2);
     }
   });
 });

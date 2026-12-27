@@ -1,7 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Code2, Plus, Search, Sparkles, X } from 'lucide-react';
 import type { ThemeTokens, WidgetSpecInput } from '@shared/index.js';
-import { TREMOR_BLOCKS, type TremorBlockCategory, type TremorBlockTemplate } from '@/lib/exporters/tremorJsx.js';
+import {
+  getTremorBlockGridSize,
+  TREMOR_BLOCKS,
+  type TremorBlockCategory,
+  type TremorBlockTemplate,
+} from '@/lib/exporters/tremorJsx.js';
 import { TremorBlockPreview } from './TremorBlockPreview.js';
 import { CopyButton } from './CopyButton.js';
 
@@ -84,8 +89,18 @@ export const TremorBlocksModal: React.FC<TremorBlocksModalProps> = ({
   }, [category, query]);
 
   const handleAdd = (block: TremorBlockTemplate) => {
-    if (!block.addableWidget) return;
-    onAddWidget(block.addableWidget.widget, block.addableWidget.w, block.addableWidget.h);
+    const size = getTremorBlockGridSize(block);
+    onAddWidget(
+      {
+        type: 'tremor_block',
+        title: block.name,
+        subtitle: block.description,
+        blockId: block.id,
+        category: block.category,
+      },
+      size.w,
+      size.h
+    );
     setAddedIds((prev) => ({ ...prev, [block.id]: true }));
     window.setTimeout(() => {
       setAddedIds((prev) => {
@@ -281,20 +296,18 @@ export const TremorBlocksModal: React.FC<TremorBlocksModalProps> = ({
                           compact
                           theme={theme}
                         />
-                        {block.addableWidget && (
-                          <button
-                            type="button"
-                            onClick={() => handleAdd(block)}
-                            className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer hover:opacity-90"
-                            style={{
-                              backgroundColor: isAdded ? theme.colors.positive : theme.colors.primary,
-                              color: theme.colors.primaryText,
-                            }}
-                          >
-                            {isAdded ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
-                            {isAdded ? 'Added' : 'Add to View'}
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleAdd(block)}
+                          className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer hover:opacity-90"
+                          style={{
+                            backgroundColor: isAdded ? theme.colors.positive : theme.colors.primary,
+                            color: theme.colors.primaryText,
+                          }}
+                        >
+                          {isAdded ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
+                          {isAdded ? 'Added' : 'Add to View'}
+                        </button>
                       </div>
                     </div>
                   </article>

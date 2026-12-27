@@ -32,6 +32,7 @@ export function kindForWidgetType(type: WidgetType): WidgetPresetKind {
     type === 'timeline_roadmap' ||
     type === 'status_matrix' ||
     type === 'allocation_grid' ||
+    type === 'tremor_block' ||
     type === 'geo_map'
   ) {
     return 'Graphic';

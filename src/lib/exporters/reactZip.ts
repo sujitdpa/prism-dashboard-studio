@@ -361,6 +361,14 @@ export const Dashboard: React.FC = () => {
                       ))}
                     </div>
                   </div>
+                ) : w.type === 'tremor_block' ? (
+                  <div className="mt-2 rounded-xl border p-4 text-xs" style={{ borderColor: THEME.colors.border, background: THEME.colors.canvas, color: THEME.colors.textSecondary }}>
+                    <span className="inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold mb-2" style={{ background: THEME.colors.primarySoft, color: THEME.colors.primary }}>
+                      Tremor Block · {w.category || 'UI'}
+                    </span>
+                    <div className="font-semibold" style={{ color: THEME.colors.text }}>{w.title}</div>
+                    {w.subtitle && <p className="mt-1 text-[11px]">{w.subtitle}</p>}
+                  </div>
                 ) : (
                   <ChartCard widget={w} rows={rows} palette={THEME.chartPalette} />
                 )}

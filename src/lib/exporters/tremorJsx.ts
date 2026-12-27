@@ -19,6 +19,11 @@ export function generateTremorWidgetJsx(
   widget: WidgetSpec,
   rows: Record<string, unknown>[] = []
 ): string {
+  if (widget.type === 'tremor_block') {
+    const matched = TREMOR_BLOCKS.find((b) => b.id === widget.blockId);
+    if (matched) return matched.code;
+  }
+
   const name = componentName(widget.title);
   const subtitleJsx = widget.subtitle
     ? `\n      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">${widget.subtitle}</p>`
@@ -895,3 +900,33 @@ export const TREMOR_BLOCKS: TremorBlockTemplate[] = [
   ...CORE_TREMOR_BLOCKS,
   ...EXTRA_TREMOR_BLOCKS,
 ];
+
+/**
+ * Returns faithful default 12-column grid dimensions matching each Tremor block's
+ * original visual proportions so added blocks render cleanly without distortion.
+ */
+export function getTremorBlockGridSize(block: TremorBlockTemplate): { w: number; h: number } {
+  if (block.addableWidget) {
+    return { w: block.addableWidget.w, h: block.addableWidget.h };
+  }
+  switch (block.id) {
+    case 'page_shell_header':
+    case 'filterbar_control':
+    case 'table_actions_pagination':
+    case 'announcement_banner':
+      return { w: 12, h: 3 };
+    case 'pricing_tiers_card':
+    case 'grid_list_workspaces':
+      return { w: 8, h: 4 };
+    case 'chart_tooltip_showcase':
+    case 'badges_showcase':
+    case 'dialog_confirm_card':
+      return { w: 4, h: 4 };
+    case 'file_upload_dropzone':
+    case 'empty_state_card':
+    case 'account_access_card':
+      return { w: 6, h: 4 };
+    default:
+      return { w: 6, h: 4 };
+  }
+}

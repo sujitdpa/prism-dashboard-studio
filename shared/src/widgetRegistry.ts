@@ -244,6 +244,17 @@ export const WIDGET_REGISTRY: Record<WidgetType, WidgetMeta> = {
     swappableTo: ['donut', 'pie'],
     description: '100-cell proportional unit pictogram for allocation & efficiency splits',
   },
+  tremor_block: {
+    type: 'tremor_block',
+    label: 'Tremor Block',
+    category: 'graphic',
+    defaultW: 6,
+    defaultH: 4,
+    minW: 3,
+    minH: 2,
+    swappableTo: [],
+    description: 'Exact original Tremor copy-paste block rendered natively in its original format',
+  },
 };
 
 export const WIDGET_TYPES = Object.keys(WIDGET_REGISTRY) as WidgetType[];
