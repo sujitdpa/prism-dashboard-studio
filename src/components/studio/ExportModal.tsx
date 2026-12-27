@@ -15,6 +15,7 @@ import { downloadAllDatasetsCsv, downloadDashboardJson } from '@/lib/exporters/j
 import { exportElementAsPng, printDashboardAsPdf } from '@/lib/exporters/snapshot.js';
 import { downloadOfflineHtml } from '@/lib/exporters/offlineHtml.js';
 import { downloadReactZip } from '@/lib/exporters/reactZip.js';
+import { downloadVercelDropInTsx } from '@/lib/exporters/vercelBundle.js';
 
 interface ExportModalProps {
   spec: DashboardSpec;
@@ -50,6 +51,20 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const slug = spec.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'dashboard';
 
   const cards = [
+    {
+      key: 'react',
+      icon: Code2,
+      title: 'Vercel + React Project ZIP',
+      desc: "Full Vite + React 19 + Tailwind v4 app with vercel.json, 'use client' components & README deploy guide.",
+      action: () => downloadReactZip(spec),
+    },
+    {
+      key: 'vercel_tsx',
+      icon: FileCode2,
+      title: 'Vercel / Next.js Drop-In TSX',
+      desc: "Single zero-dependency 'use client' TSX file ready to drop into any Vercel Next.js App Router or React app.",
+      action: () => downloadVercelDropInTsx(spec),
+    },
     {
       key: 'json',
       icon: FileJson,
@@ -90,13 +105,6 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       title: 'Standalone Offline HTML',
       desc: 'Single self-contained .html with bundled ECharts, TopoJSON maps, tabs, filters & theme switcher.',
       action: () => downloadOfflineHtml(spec),
-    },
-    {
-      key: 'react',
-      icon: Code2,
-      title: 'React + Tailwind ZIP',
-      desc: 'Clean Vite + React + TypeScript + Tailwind project ready to run with npm install && npm run dev.',
-      action: () => downloadReactZip(spec),
     },
   ];
 

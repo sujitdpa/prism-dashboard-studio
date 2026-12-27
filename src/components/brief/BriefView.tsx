@@ -58,6 +58,7 @@ interface BriefViewProps {
     profile: DatasetProfile,
     options?: { themeId?: ThemeId; density?: Density }
   ) => Promise<void>;
+  onOpenShowcase?: () => void;
   loading: boolean;
   error: string | null;
   mode: 'live' | 'demo';
@@ -69,6 +70,7 @@ export const BriefView: React.FC<BriefViewProps> = ({
   onSubmit,
   onRestoreDashboard,
   onAnalyzeDataset,
+  onOpenShowcase,
   loading,
   error,
   mode,
@@ -212,6 +214,38 @@ export const BriefView: React.FC<BriefViewProps> = ({
             Upload Data / JSON
           </button>
         </div>
+
+        {onOpenShowcase && (
+          <div
+            className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left"
+            style={{
+              borderColor: 'var(--d-primary)',
+              backgroundColor: 'var(--d-primary-soft)',
+            }}
+          >
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-bold" style={{ color: 'var(--d-text)' }}>
+                <Layers className="h-4 w-4 shrink-0" style={{ color: 'var(--d-primary)' }} />
+                <span>100 Best Industry Dashboards Showcase · React + Vercel Ready</span>
+              </div>
+              <p className="mt-0.5 text-[11px]" style={{ color: 'var(--d-text-secondary)' }}>
+                Explore 100 deeply researched multi-template Tremor dashboards across 10 industries — open in Studio or download instant Vercel ZIP / Drop-In TSX bundles.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenShowcase}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition hover:opacity-90 cursor-pointer"
+              style={{
+                backgroundColor: 'var(--d-primary)',
+                color: 'var(--d-primary-text)',
+              }}
+            >
+              Browse 100 Dashboards
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
 
         {entryMode === 'plan' && (
         /* Calm Progressive Demo Browser */

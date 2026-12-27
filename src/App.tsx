@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import {
   LAYOUT_ARCHETYPES,
+  SHOWCASE_DASHBOARDS,
   THEME_LIST,
   THEMES,
   themeToCssVars,
@@ -31,6 +32,7 @@ import {
   type Density,
   type DomainWidgetPreset,
   type GridItem,
+  type ShowcaseDashboardEntry,
   type ThemeId,
   type WidgetSpec,
   type WidgetType,
@@ -59,6 +61,7 @@ import { ChatSidebar } from '@/components/studio/ChatSidebar.js';
 import { WidgetEditorModal } from '@/components/studio/WidgetEditorModal.js';
 import { WidgetLibraryDrawer } from '@/components/studio/WidgetLibraryDrawer.js';
 import { TremorBlocksModal } from '@/components/studio/TremorBlocksModal.js';
+import { ShowcaseLibraryModal } from '@/components/studio/ShowcaseLibraryModal.js';
 import { ExportModal } from '@/components/studio/ExportModal.js';
 import { GalleryModal } from '@/components/layout/GalleryModal.js';
 
@@ -93,6 +96,7 @@ export function App() {
   const [editingWidget, setEditingWidget] = useState<WidgetSpec | null>(null);
   const [showWidgetLibrary, setShowWidgetLibrary] = useState(false);
   const [showTremorBlocks, setShowTremorBlocks] = useState(false);
+  const [showShowcase, setShowShowcase] = useState(false);
   const [showExport, setShowExport] = useState(false);
   const [showGallery, setShowGallery] = useState(false);
   const [savedItems, setSavedItems] = useState<SavedDashboardMeta[]>(() => dashboardStore.list());
@@ -204,6 +208,33 @@ export function App() {
     ]);
     setStage('studio');
   }, []);
+
+  const handleOpenShowcaseDashboard = useCallback(
+    (showcaseSpec: DashboardSpec, entry: ShowcaseDashboardEntry) => {
+      setHeaderUploadErr(null);
+      setError(null);
+      setUploadedDatasetProfile(null);
+      setSpec(showcaseSpec);
+      setBrief(showcaseSpec.brief);
+      setUndoStack([]);
+      setRedoStack([]);
+      setActiveTabId(showcaseSpec.tabs[0]?.id || '');
+      setFilterValues({});
+      setChatOpen(false);
+      setEditing(true);
+      setInstantUploadBanner(null);
+      setMessages([
+        {
+          id: `showcase_${Date.now()}`,
+          role: 'assistant',
+          content: `Loaded Showcase #${String(entry.rank).padStart(2, '0')} "${entry.title}" (${entry.sector} · designed for ${entry.persona}). ${entry.decisionImpact} Click Export anytime to download a ready-to-deploy Vercel + React ZIP or single-file 'use client' TSX component.`,
+          timestamp: new Date().toISOString(),
+        },
+      ]);
+      setStage('studio');
+    },
+    []
+  );
 
   const handleInstantUploadDashboard = useCallback(
     (profile: DatasetProfile, options?: { themeId?: ThemeId; density?: Density }) => {
@@ -707,6 +738,27 @@ export function App() {
 
         <button
           type="button"
+          onClick={() => setShowShowcase(true)}
+          className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+          style={{
+            borderColor: theme.colors.primary,
+            backgroundColor: theme.colors.primarySoft,
+            color: theme.colors.primary,
+          }}
+          title="100 Best Industry Dashboards Showcase (React + Vercel Ready)"
+        >
+          <Sparkles className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">Showcase</span>
+          <span
+            className="rounded-full px-1.5 py-0.2 text-[10px] font-bold"
+            style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}
+          >
+            {SHOWCASE_DASHBOARDS.length}
+          </span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => {
             refreshSaved();
             setShowGallery(true);
@@ -765,6 +817,7 @@ export function App() {
           onSubmit={handleProposePlan}
           onRestoreDashboard={handleRestoreDashboard}
           onAnalyzeDataset={handleAnalyzeDataset}
+          onOpenShowcase={() => setShowShowcase(true)}
           loading={loading}
           error={error}
           mode={mode}
@@ -1165,6 +1218,14 @@ export function App() {
           }}
           onImport={handleImportSpec}
           onClose={() => setShowGallery(false)}
+        />
+      )}
+
+      {showShowcase && (
+        <ShowcaseLibraryModal
+          theme={theme}
+          onOpenDashboard={handleOpenShowcaseDashboard}
+          onClose={() => setShowShowcase(false)}
         />
       )}
     </div>

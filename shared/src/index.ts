@@ -8,3 +8,4 @@ export * from './tremorCatalog.js';
 export * from './tremorOfficialCatalog.js';
 export * from './tremorData.js';
 export * from './layoutOrganizer.js';
+export * from './showcaseDashboards.js';

@@ -1,5 +1,10 @@
 import JSZip from 'jszip';
-import { resolvePreviewBlockId, THEMES, type DashboardSpec } from '@shared/index.js';
+import {
+  getOfficialTremorBlock,
+  resolvePreviewBlockId,
+  THEMES,
+  type DashboardSpec,
+} from '@shared/index.js';
 
 export async function buildReactExportZip(spec: DashboardSpec): Promise<JSZip> {
   const zip = new JSZip();
@@ -11,10 +16,15 @@ export async function buildReactExportZip(spec: DashboardSpec): Promise<JSZip> {
   const theme = THEMES[spec.themeId];
   const usesGeo = spec.tabs.some((t) => t.widgets.some((w) => w.type === 'geo_map'));
   const tremorPreviewMap: Record<string, string> = {};
+  const tremorCategoryMap: Record<string, string> = {};
   for (const tab of spec.tabs) {
     for (const w of tab.widgets) {
       if (w.type === 'tremor_block') {
         tremorPreviewMap[w.blockId] = resolvePreviewBlockId(w.blockId);
+        const official = getOfficialTremorBlock(w.blockId);
+        if (official) {
+          tremorCategoryMap[w.blockId] = official.categoryId;
+        }
       }
     }
   }
@@ -55,6 +65,24 @@ export async function buildReactExportZip(spec: DashboardSpec): Promise<JSZip> {
 
   zip.file('package.json', JSON.stringify(pkg, null, 2));
   zip.file(
+    'vercel.json',
+    JSON.stringify(
+      {
+        $schema: 'https://openapi.vercel.sh/vercel.json',
+        framework: 'vite',
+        buildCommand: 'npm run build',
+        outputDirectory: 'dist',
+        rewrites: [{ source: '/(.*)', destination: '/index.html' }],
+      },
+      null,
+      2
+    )
+  );
+  zip.file(
+    '.gitignore',
+    `node_modules\ndist\n.vercel\n.env*\n*.local\n`
+  );
+  zip.file(
     'vite.config.ts',
     `import { defineConfig } from 'vite';\nimport react from '@vitejs/plugin-react';\nimport tailwindcss from '@tailwindcss/vite';\n\nexport default defineConfig({\n  plugins: [react(), tailwindcss()],\n});\n`
   );
@@ -86,7 +114,44 @@ export async function buildReactExportZip(spec: DashboardSpec): Promise<JSZip> {
 
   zip.file(
     'README.md',
-    `# ${spec.title}\n\n${spec.subtitle}\n\nExported from **Prism Studio** (Gemini Dashboard Generator).\n\n## Run Locally\n\n\`\`\`bash\nnpm install\nnpm run dev\n\`\`\`\n`
+    `# ${spec.title}
+
+${spec.subtitle}
+
+Exported from **Prism Dashboard Studio** — compatible with **React 19**, **Tailwind CSS v4**, and **Vercel** (standalone Vite app or Next.js App Router drop-in).
+
+## Option 1: Deploy Immediately to Vercel
+
+\`\`\`bash
+npm install
+npx vercel --prod
+\`\`\`
+
+\`vercel.json\` is pre-configured for zero-setup deployment.
+
+## Option 2: Run Locally
+
+\`\`\`bash
+npm install
+npm run dev
+\`\`\`
+
+## Option 3: Integrate into an Existing Next.js / Vercel App
+
+1. Install peer runtime libraries in your Vercel app:
+   \`\`\`bash
+   npm install echarts lucide-react
+   \`\`\`
+2. Copy \`src/components/Dashboard.tsx\`, \`src/components/widgets/*\`, and \`src/data.ts\` into your app (for example, \`components/dashboard/\`).
+3. All components already include the \`'use client';\` directive for Next.js App Router compatibility:
+   \`\`\`tsx
+   import { Dashboard } from '@/components/dashboard/Dashboard';
+
+   export default function Page() {
+     return <Dashboard />;
+   }
+   \`\`\`
+`
   );
 
   zip.file(
@@ -96,7 +161,7 @@ export async function buildReactExportZip(spec: DashboardSpec): Promise<JSZip> {
 
   zip.file(
     'src/data.ts',
-    `export const DASHBOARD_SPEC = ${JSON.stringify(spec, null, 2)} as const;\nexport const THEME = ${JSON.stringify(theme, null, 2)} as const;\nexport const TREMOR_PREVIEW_MAP: Record<string, string> = ${JSON.stringify(tremorPreviewMap, null, 2)};\n`
+    `export const DASHBOARD_SPEC = ${JSON.stringify(spec, null, 2)} as const;\nexport const THEME = ${JSON.stringify(theme, null, 2)} as const;\nexport const TREMOR_PREVIEW_MAP: Record<string, string> = ${JSON.stringify(tremorPreviewMap, null, 2)};\nexport const TREMOR_CATEGORY_MAP: Record<string, string> = ${JSON.stringify(tremorCategoryMap, null, 2)};\n`
   );
 
   zip.file(
@@ -106,8 +171,10 @@ export async function buildReactExportZip(spec: DashboardSpec): Promise<JSZip> {
 
   zip.file(
     'src/components/widgets/TremorBlockCard.tsx',
-    `import React from 'react';
-import { THEME, TREMOR_PREVIEW_MAP } from '../../data';
+    `'use client';
+
+import React from 'react';
+import { THEME, TREMOR_CATEGORY_MAP, TREMOR_PREVIEW_MAP } from '../../data';
 import { ChartCard } from './ChartCard';
 
 function numVal(v: unknown): number | null {
@@ -125,6 +192,7 @@ function fmt(v: unknown, format?: string): string {
   if (n === null) return String(v);
   if (format === 'currency') return n >= 1e6 ? \`$\${(n / 1e6).toFixed(2)}M\` : n >= 1e3 ? \`$\${(n / 1e3).toFixed(1)}K\` : \`$\${n.toFixed(0)}\`;
   if (format === 'percent') return \`\${n.toFixed(1)}%\`;
+  if (format === 'duration') return \`\${n.toFixed(1)}\`;
   if (format === 'integer') return Math.round(n).toLocaleString();
   if (format === 'compact') return n >= 1e6 ? \`\${(n / 1e6).toFixed(2)}M\` : n >= 1e3 ? \`\${(n / 1e3).toFixed(1)}K\` : n.toFixed(1);
   return n.toLocaleString();
@@ -132,6 +200,7 @@ function fmt(v: unknown, format?: string): string {
 
 export const TremorBlockCard: React.FC<{ widget: any; rows: any[] }> = ({ widget, rows }) => {
   const pid = TREMOR_PREVIEW_MAP[widget.blockId] || widget.blockId;
+  const officialCat = TREMOR_CATEGORY_MAP[widget.blockId] || '';
   const keys = rows.length ? Object.keys(rows[0]) : [];
   const numKeys = keys.filter((k) => rows.slice(0, 10).filter((r) => numVal(r[k]) !== null).length >= Math.max(1, Math.ceil(Math.min(rows.length, 10) * 0.6)));
   const strKeys = keys.filter((k) => !numKeys.includes(k));
@@ -145,15 +214,25 @@ export const TremorBlockCard: React.FC<{ widget: any; rows: any[] }> = ({ widget
   const numV = typeof rawVal === 'number' ? rawVal : numVal(rawVal);
   const pct = widget.target && numV ? Math.min(100, Math.max(0, Math.round((numV / widget.target) * 100))) : (widget.format === 'percent' && numV !== null ? Math.min(100, Math.max(0, Math.round(numV))) : 84);
 
-  if (['combo_bar_line_card', 'stacked_area_card', 'grouped_bar_chart', 'multi_line_chart', 'donut_chart_legend'].includes(pid)) {
-    const chartType = pid === 'donut_chart_legend' ? 'donut' : pid === 'grouped_bar_chart' ? 'bar' : pid === 'stacked_area_card' ? 'area' : 'line';
+  if (
+    ['combo_bar_line_card', 'stacked_area_card', 'grouped_bar_chart', 'multi_line_chart', 'donut_chart_legend'].includes(pid) ||
+    ['area-charts', 'bar-charts', 'line-charts', 'chart-compositions', 'donut-charts'].includes(officialCat)
+  ) {
+    const chartType =
+      pid === 'donut_chart_legend' || officialCat === 'donut-charts'
+        ? 'donut'
+        : pid === 'grouped_bar_chart' || officialCat === 'bar-charts'
+          ? 'bar'
+          : pid === 'stacked_area_card' || officialCat === 'area-charts'
+            ? 'area'
+            : 'line';
     const synthetic = chartType === 'donut'
       ? { ...widget, type: 'donut', nameKey: xKey, valueKey: valKey }
       : { ...widget, type: chartType, xKey, series: (widget.series?.length ? widget.series : numKeys.slice(0, 3).map((k) => ({ key: k, label: k }))) };
     return <ChartCard widget={synthetic} rows={rows} palette={THEME.chartPalette} />;
   }
 
-  if (pid === 'ranked_bar_list') {
+  if (pid === 'ranked_bar_list' || officialCat === 'bar-lists') {
     const agg = new Map<string, number>();
     rows.forEach((r) => { const k = String(r[xKey] ?? 'Item'); agg.set(k, (agg.get(k) ?? 0) + (numVal(r[valKey]) ?? 1)); });
     const items = Array.from(agg.entries()).sort((a, b) => b[1] - a[1]).slice(0, 6);
@@ -173,14 +252,93 @@ export const TremorBlockCard: React.FC<{ widget: any; rows: any[] }> = ({ widget
     );
   }
 
-  if (pid === 'compact_billing_table') {
+  if (pid === 'compact_billing_table' || ['tables', 'table-actions', 'table-pagination'].includes(officialCat)) {
     const cols = widget.columns?.length ? widget.columns : keys.slice(0, 5).map((k) => ({ key: k, label: k }));
     return (
-      <div className="overflow-auto max-h-72 mt-2 rounded-lg border" style={{ borderColor: THEME.colors.border }}>
-        <table className="w-full text-xs border-collapse">
-          <thead><tr>{cols.map((c: any) => <th key={c.key} className="text-left p-2 border-b" style={{ borderColor: THEME.colors.border }}>{c.label}</th>)}</tr></thead>
-          <tbody>{rows.slice(0, 8).map((r: any, i: number) => <tr key={i}>{cols.map((c: any) => <td key={c.key} className="p-2 border-b tabular-nums" style={{ borderColor: THEME.colors.border }}>{c.format ? fmt(r[c.key], c.format) : String(r[c.key] ?? '—')}</td>)}</tr>)}</tbody>
-        </table>
+      <div className="mt-2 space-y-2">
+        <div className="overflow-auto max-h-72 rounded-lg border" style={{ borderColor: THEME.colors.border }}>
+          <table className="w-full text-xs border-collapse">
+            <thead>
+              <tr style={{ background: THEME.colors.surfaceMuted }}>
+                {cols.map((c: any) => <th key={c.key} className="text-left p-2 border-b font-semibold" style={{ borderColor: THEME.colors.border }}>{c.label}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.slice(0, 8).map((r: any, i: number) => (
+                <tr key={i} className="border-b last:border-b-0" style={{ borderColor: THEME.colors.border }}>
+                  {cols.map((c: any) => (
+                    <td key={c.key} className="p-2 tabular-nums">
+                      {c.badge ? (
+                        <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ background: THEME.colors.positiveSoft, color: THEME.colors.positive }}>
+                          {String(r[c.key] ?? 'Healthy')}
+                        </span>
+                      ) : c.format ? fmt(r[c.key], c.format) : String(r[c.key] ?? '—')}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {officialCat === 'table-pagination' && (
+          <div className="flex items-center justify-between text-[11px]" style={{ color: THEME.colors.textMuted }}>
+            <span>Showing 1–{Math.min(8, rows.length)} of {rows.length}</span>
+            <span>Page 1 of {Math.max(1, Math.ceil(rows.length / 8))}</span>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (officialCat === 'status-monitoring' || widget.blockId.startsWith('tracker-')) {
+    const slaVal = nums.length ? (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(2) : '99.95';
+    return (
+      <div className="mt-3 space-y-3">
+        <div className="flex items-center justify-between text-xs">
+          <span className="font-medium">All checks operational</span>
+          <span className="rounded-full px-2 py-0.5 font-semibold tabular-nums" style={{ background: THEME.colors.positiveSoft, color: THEME.colors.positive }}>
+            {slaVal}% SLA
+          </span>
+        </div>
+        <div className="flex h-7 gap-1 rounded-lg border p-1" style={{ borderColor: THEME.colors.border }}>
+          {Array.from({ length: 24 }, (_, idx) => (
+            <div key={idx} className="flex-1 rounded-sm" style={{ background: idx === 17 ? THEME.colors.warning : THEME.colors.positive }} />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (officialCat === 'onboarding-feed' || widget.blockId.startsWith('onboarding-feed-')) {
+    const steps = rows.slice(0, 4);
+    return (
+      <ol className="mt-3 divide-y rounded-lg border text-xs" style={{ borderColor: THEME.colors.border }}>
+        {(steps.length ? steps : [{ entity: 'Primary checklist step', secondaryMetric: 100 }]).map((s: any, idx: number) => (
+          <li key={idx} className="flex items-center justify-between px-3 py-2" style={{ borderColor: THEME.colors.border }}>
+            <span className="font-medium truncate">{String(s[xKey] ?? \`Step \${idx + 1}\`)}</span>
+            <span className="font-semibold tabular-nums" style={{ color: THEME.colors.positive }}>{fmt(s[valKey], widget.format)}</span>
+          </li>
+        ))}
+      </ol>
+    );
+  }
+
+  if (officialCat === 'filterbar' || widget.blockId.startsWith('filterbar-')) {
+    return (
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+        {rows.slice(0, 4).map((r: any, idx: number) => (
+          <span
+            key={idx}
+            className="rounded-lg border px-2.5 py-1 font-medium"
+            style={{
+              borderColor: idx === 0 ? THEME.colors.primary : THEME.colors.border,
+              background: idx === 0 ? THEME.colors.primarySoft : THEME.colors.canvas,
+              color: idx === 0 ? THEME.colors.primary : THEME.colors.text,
+            }}
+          >
+            {String(r[xKey] ?? \`Filter \${idx + 1}\`)}
+          </span>
+        ))}
       </div>
     );
   }
@@ -241,7 +399,9 @@ export const TremorBlockCard: React.FC<{ widget: any; rows: any[] }> = ({ widget
 
   zip.file(
     'src/components/widgets/ChartCard.tsx',
-    `import React, { useEffect, useRef } from 'react';
+    `'use client';
+
+import React, { useEffect, useRef } from 'react';
 import * as echarts from 'echarts';
 ${
   usesGeo
@@ -336,19 +496,37 @@ export const ChartCard: React.FC<{ widget: any; rows: any[]; palette: readonly s
 
   zip.file(
     'src/components/Dashboard.tsx',
-    `import React, { useState } from 'react';
+    `'use client';
+
+import React, { useMemo, useState } from 'react';
 import { DASHBOARD_SPEC, THEME } from '../data';
 import { ChartCard } from './widgets/ChartCard';
 import { TremorBlockCard } from './widgets/TremorBlockCard';
 
 export const Dashboard: React.FC = () => {
   const [activeTabId, setActiveTabId] = useState<string>(DASHBOARD_SPEC.tabs[0].id);
+  const [filters, setFilters] = useState<Record<string, string>>({});
   const tab = DASHBOARD_SPEC.tabs.find((t) => t.id === activeTabId) || DASHBOARD_SPEC.tabs[0];
   const layoutMap = Object.fromEntries((tab.layout || []).map((l) => [l.i, l]));
 
+  const activeFilters = DASHBOARD_SPEC.globalFilters || [];
+
+  const filterRows = useMemo(() => {
+    return (inputRows: any[]) => {
+      if (!activeFilters.length) return inputRows;
+      return inputRows.filter((row) =>
+        activeFilters.every((f: any) => {
+          const val = filters[f.id];
+          if (!val || val === 'All') return true;
+          return String(row[f.field] ?? '') === val;
+        })
+      );
+    };
+  }, [activeFilters, filters]);
+
   return (
     <div className="min-h-screen flex flex-col md:flex-row" style={{ background: THEME.colors.canvas, color: THEME.colors.text }}>
-      <aside className="w-full md:w-60 p-5 border-b md:border-b-0 md:border-r shrink-0" style={{ background: THEME.colors.sidebar, color: THEME.colors.sidebarText, borderColor: THEME.colors.border }}>
+      <aside className="w-full md:w-64 p-5 border-b md:border-b-0 md:border-r shrink-0" style={{ background: THEME.colors.sidebar, color: THEME.colors.sidebarText, borderColor: THEME.colors.border }}>
         <div className="font-bold text-base tracking-tight">{DASHBOARD_SPEC.title}</div>
         <div className="text-xs opacity-70 mt-1">{DASHBOARD_SPEC.subtitle}</div>
         <nav className="mt-6 space-y-1">
@@ -365,18 +543,40 @@ export const Dashboard: React.FC = () => {
         </nav>
       </aside>
       <main className="flex-1 p-6">
-        <header className="mb-6">
-          <h1 className="text-2xl font-bold tracking-tight">{tab.label}</h1>
-          {tab.description && <p className="text-sm mt-1" style={{ color: THEME.colors.textMuted }}>{tab.description}</p>}
+        <header className="mb-5 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">{tab.label}</h1>
+            {tab.description && <p className="text-sm mt-1" style={{ color: THEME.colors.textMuted }}>{tab.description}</p>}
+          </div>
+          {activeFilters.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              {activeFilters.map((f: any) => (
+                <label key={f.id} className="inline-flex items-center gap-1.5 text-xs">
+                  <span style={{ color: THEME.colors.textMuted }}>{f.label}:</span>
+                  <select
+                    value={filters[f.id] || 'All'}
+                    onChange={(e) => setFilters((prev) => ({ ...prev, [f.id]: e.target.value }))}
+                    className="rounded-lg border px-2.5 py-1 text-xs font-medium"
+                    style={{ borderColor: THEME.colors.border, background: THEME.colors.surface, color: THEME.colors.text }}
+                  >
+                    {(f.options || ['All']).map((opt: string) => (
+                      <option key={opt} value={opt}>{opt}</option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+          )}
         </header>
         <div className="grid grid-cols-12 gap-4">
           {tab.widgets.map((w: any) => {
             const colSpan = Math.min(12, Math.max(3, layoutMap[w.id]?.w || 6));
-            const rows = (w.inlineData?.length ? w.inlineData : undefined) || (w.datasetKey ? (DASHBOARD_SPEC.datasets as any)[w.datasetKey] || [] : (w.type === 'tremor_block' ? (DASHBOARD_SPEC.datasets as any).records || [] : []));
+            const baseRows = (w.inlineData?.length ? w.inlineData : undefined) || (w.datasetKey ? (DASHBOARD_SPEC.datasets as any)[w.datasetKey] || [] : (w.type === 'tremor_block' ? (DASHBOARD_SPEC.datasets as any).records || [] : []));
+            const rows = filterRows(baseRows);
             return (
               <div
                 key={w.id}
-                className="rounded-xl border p-4"
+                className="rounded-xl border p-4 col-span-12"
                 style={{ gridColumn: \`span \${colSpan} / span \${colSpan}\`, background: THEME.colors.surface, borderColor: THEME.colors.border }}
               >
                 <div className="font-semibold text-sm">{w.title}</div>
@@ -535,7 +735,7 @@ export async function downloadReactZip(spec: DashboardSpec): Promise<void> {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `${slug}-react-tailwind.zip`;
+  a.download = `${slug}-vercel-react.zip`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
