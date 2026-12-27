@@ -22,7 +22,7 @@ function legacyCopy(text: string): boolean {
 }
 
 interface CopyButtonProps {
-  getText: () => string;
+  getText: () => string | Promise<string>;
   label: string;
   compact?: boolean;
   iconOnly?: boolean;
@@ -49,7 +49,7 @@ export const CopyButton: React.FC<CopyButtonProps> = ({
   }, []);
 
   const handleCopy = async () => {
-    const text = getText();
+    const text = await getText();
     if (!text) return;
 
     let ok = false;

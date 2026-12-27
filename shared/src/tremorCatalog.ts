@@ -1,3 +1,5 @@
+import { OFFICIAL_TREMOR_BLOCK_ID_SET } from './tremorOfficialCatalog.js';
+
 export type TremorCatalogCategory =
   | 'KPIs'
   | 'Charts'
@@ -341,8 +343,9 @@ export function getTremorBlockMeta(blockId: string | undefined): TremorBlockMeta
  * Returns undefined only when no sensible match exists.
  */
 export function resolveTremorBlockId(rawId?: string, title?: string): string | undefined {
-  if (rawId && META_BY_ID.has(rawId.trim())) {
-    return rawId.trim();
+  const trimmed = rawId?.trim();
+  if (trimmed && (META_BY_ID.has(trimmed) || OFFICIAL_TREMOR_BLOCK_ID_SET.has(trimmed))) {
+    return trimmed;
   }
   const haystack = `${rawId ?? ''} ${title ?? ''}`.toLowerCase();
   if (/uptime|availability|sla\s*track|status\s*strip/.test(haystack)) return 'uptime_tracker';

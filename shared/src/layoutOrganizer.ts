@@ -1,5 +1,6 @@
 import type { GridItem, WidgetSpec, WidgetType } from './schema.js';
 import { getTremorBlockMeta } from './tremorCatalog.js';
+import { getOfficialTremorBlock } from './tremorOfficialCatalog.js';
 import { WIDGET_REGISTRY } from './widgetRegistry.js';
 
 export const GRID_COLS = 12;
@@ -22,8 +23,9 @@ export interface LayoutBandCandidate {
 export function getVisualBandRank(widget: LayoutBandCandidate): number {
   if (widget.type === 'tremor_block') {
     const meta = getTremorBlockMeta(widget.blockId);
-    const cat = widget.category || meta?.category;
-    const id = meta?.id || widget.blockId;
+    const official = meta ? undefined : getOfficialTremorBlock(widget.blockId);
+    const cat = widget.category || meta?.category || official?.prismCategory;
+    const id = meta?.id || official?.previewBlockId || widget.blockId;
 
     if (cat === 'Controls' || id === 'page_shell_header') return 0;
     if (id === 'revenue_area_card') return 2;
@@ -68,7 +70,7 @@ export function getDefaultWidgetSize(widget: LayoutBandCandidate): {
 } {
   const reg = WIDGET_REGISTRY[widget.type];
   if (widget.type === 'tremor_block') {
-    const meta = getTremorBlockMeta(widget.blockId);
+    const meta = getTremorBlockMeta(widget.blockId) ?? getOfficialTremorBlock(widget.blockId);
     if (meta) {
       return {
         w: Math.min(GRID_COLS, Math.max(reg.minW, meta.defaultW)),

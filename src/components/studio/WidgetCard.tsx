@@ -1,6 +1,6 @@
 import React from 'react';
 import { Copy, GripVertical, Pencil, Trash2 } from 'lucide-react';
-import { WIDGET_REGISTRY, type ThemeTokens, type WidgetSpec, type WidgetType } from '@shared/index.js';
+import { getOfficialTremorBlock, WIDGET_REGISTRY, type ThemeTokens, type WidgetSpec, type WidgetType } from '@shared/index.js';
 import { EChartWidget } from '../widgets/EChartWidget.js';
 import { KpiCardWidget } from '../widgets/KpiCardWidget.js';
 import { DataTableWidget } from '../widgets/DataTableWidget.js';
@@ -13,6 +13,7 @@ import { StatusMatrixWidget } from '../widgets/StatusMatrixWidget.js';
 import { AllocationGridWidget } from '../widgets/AllocationGridWidget.js';
 import { TremorBlockWidget } from '../widgets/TremorBlockWidget.js';
 import { generateTremorWidgetJsx } from '@/lib/exporters/tremorJsx.js';
+import { fetchOfficialTremorSource } from '@/lib/tremorOfficialSource.js';
 import { CopyButton } from './CopyButton.js';
 
 interface WidgetCardProps {
@@ -100,7 +101,12 @@ export const WidgetCard: React.FC<WidgetCardProps> = ({
             </select>
           )}
           <CopyButton
-            getText={() => generateTremorWidgetJsx(widget, rows)}
+            getText={async () => {
+              if (widget.type === 'tremor_block' && getOfficialTremorBlock(widget.blockId)) {
+                return fetchOfficialTremorSource(widget.blockId);
+              }
+              return generateTremorWidgetJsx(widget, rows);
+            }}
             label={`Copy Tremor JSX for ${widget.title}`}
             iconOnly
             compact

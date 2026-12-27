@@ -615,6 +615,75 @@ export const TremorBlockPreview: React.FC<{
         </div>
       );
 
+    case 'feature_sections_preview':
+      return (
+        <div className={`grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs ${fill ? 'h-full w-full items-stretch' : 'text-[11px]'}`}>
+          {[
+            ['Real-Time Alerts', 'Threshold drift alerts with webhook routing and Slack digests.'],
+            ['SQL & CSV Sync', 'Profile spreadsheets, JSONL, and Excel sheets automatically.'],
+            ['Role Governance', 'Scoped workspace views, SSO access, and audit exports.'],
+          ].map(([heading, copy]) => (
+            <div
+              key={heading}
+              className="flex flex-col justify-between rounded-lg border p-3"
+              style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}
+            >
+              <div>
+                <div className="mb-1.5 h-2 w-6 rounded-full" style={{ backgroundColor: theme.colors.primary }} />
+                <div className="font-semibold" style={{ color: theme.colors.text }}>{heading}</div>
+                <p className="mt-1 text-[10px] leading-snug" style={{ color: theme.colors.textMuted }}>{copy}</p>
+              </div>
+              <span className="mt-2 text-[10px] font-semibold" style={{ color: theme.colors.primary }}>Learn more →</span>
+            </div>
+          ))}
+        </div>
+      );
+
+    case 'form_layouts_preview':
+      return (
+        <div className={`rounded-xl border p-3.5 text-xs ${fill ? 'flex h-full w-full flex-col justify-between gap-2.5' : 'space-y-2.5'}`} style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>
+          <div>
+            <div className="font-semibold" style={{ color: theme.colors.text }}>{title || 'Workspace Settings'}</div>
+            <p className="mt-0.5 text-[10px]" style={{ color: theme.colors.textMuted }}>{subtitle || 'Configure billing contact and default region.'}</p>
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-[10px]">
+            <div>
+              <div className="mb-1 font-medium" style={{ color: theme.colors.textSecondary }}>Workspace Name</div>
+              <div className="rounded-md border px-2 py-1.5" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surface, color: theme.colors.text }}>Northstar Analytics</div>
+            </div>
+            <div>
+              <div className="mb-1 font-medium" style={{ color: theme.colors.textSecondary }}>Primary Region</div>
+              <div className="rounded-md border px-2 py-1.5" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surface, color: theme.colors.text }}>us-east-1</div>
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 text-[10px] font-semibold">
+            <span className="rounded-md border px-2.5 py-1" style={{ borderColor: theme.colors.border, color: theme.colors.textSecondary }}>Cancel</span>
+            <span className="rounded-md px-2.5 py-1" style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>Save Changes</span>
+          </div>
+        </div>
+      );
+
+    case 'logins_preview':
+      return (
+        <div className={`mx-auto w-full max-w-xs rounded-xl border p-4 text-xs ${fill ? 'flex h-full flex-col justify-center gap-2.5' : 'space-y-2.5'}`} style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>
+          <div className="text-center">
+            <div className="font-bold" style={{ color: theme.colors.text }}>{title || 'Sign in to workspace'}</div>
+            <p className="mt-0.5 text-[10px]" style={{ color: theme.colors.textMuted }}>{subtitle || 'Enter your work email or continue with SSO'}</p>
+          </div>
+          <div className="space-y-1.5 text-[10px]">
+            <div className="rounded-md border px-2.5 py-1.5" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surface, color: theme.colors.textMuted }}>
+              alex@company.com
+            </div>
+            <div className="rounded-md px-2.5 py-1.5 text-center font-semibold" style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>
+              Continue with Email
+            </div>
+            <div className="rounded-md border px-2.5 py-1.5 text-center font-medium" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surface, color: theme.colors.textSecondary }}>
+              Continue with SSO
+            </div>
+          </div>
+        </div>
+      );
+
     default:
       return null;
   }

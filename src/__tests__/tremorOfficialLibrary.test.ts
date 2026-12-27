@@ -1,0 +1,74 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  getDefaultWidgetSize,
+  getOfficialTremorBlock,
+  getVisualBandRank,
+  OFFICIAL_TREMOR_BLOCKS,
+  OFFICIAL_TREMOR_CATEGORIES,
+  resolveTremorBlockId,
+  WidgetSpecSchema,
+} from '@shared/index.js';
+
+const PUBLIC_TREMOR_DIR = path.resolve(process.cwd(), 'public', 'tremor-blocks');
+
+describe('Official Tremor UI block library (323 templates across 28 categories)', () => {
+  it('exposes all 28 official categories and 323 unique templates', () => {
+    expect(OFFICIAL_TREMOR_CATEGORIES.length).toBe(28);
+    expect(OFFICIAL_TREMOR_BLOCKS.length).toBe(323);
+
+    const uniqueIds = new Set(OFFICIAL_TREMOR_BLOCKS.map((b) => b.id));
+    expect(uniqueIds.size).toBe(323);
+
+    const sumCounts = OFFICIAL_TREMOR_CATEGORIES.reduce((acc, c) => acc + c.count, 0);
+    expect(sumCounts).toBe(323);
+
+    // Explicitly verify newly included categories that were previously missing
+    const categoryIds = new Set(OFFICIAL_TREMOR_CATEGORIES.map((c) => c.id));
+    expect(categoryIds.has('feature-sections')).toBe(true);
+    expect(categoryIds.has('form-layouts')).toBe(true);
+    expect(categoryIds.has('logins')).toBe(true);
+  });
+
+  it('ships non-empty verbatim JSX source for every single template plus MIT license', () => {
+    const licensePath = path.join(PUBLIC_TREMOR_DIR, 'LICENSE.md');
+    expect(fs.existsSync(licensePath)).toBe(true);
+    expect(fs.readFileSync(licensePath, 'utf8')).toContain('MIT License');
+
+    for (const cat of OFFICIAL_TREMOR_CATEGORIES) {
+      const jsonPath = path.join(PUBLIC_TREMOR_DIR, `${cat.id}.json`);
+      expect(fs.existsSync(jsonPath), `Missing JSON chunk for ${cat.id}`).toBe(true);
+      const map = JSON.parse(fs.readFileSync(jsonPath, 'utf8')) as Record<string, string>;
+      const catBlocks = OFFICIAL_TREMOR_BLOCKS.filter((b) => b.categoryId === cat.id);
+      expect(Object.keys(map).length).toBe(cat.count);
+
+      for (const block of catBlocks) {
+        expect(typeof map[block.id]).toBe('string');
+        expect(map[block.id].trim().length, `Empty JSX for ${block.id}`).toBeGreaterThan(20);
+        const widget = {
+          id: `w_${block.id}`,
+          type: 'tremor_block' as const,
+          title: block.name,
+          subtitle: block.description,
+          blockId: block.id,
+          category: block.prismCategory,
+        };
+        expect(WidgetSpecSchema.safeParse(widget).success).toBe(true);
+      }
+    }
+  });
+
+  it('preserves exact official block IDs in resolveTremorBlockId and layoutOrganizer', () => {
+    for (const id of ['kpi-card-01', 'area-chart-04', 'login-01', 'form-layout-02', 'feature-section-01']) {
+      expect(resolveTremorBlockId(id, 'Custom Title')).toBe(id);
+      const meta = getOfficialTremorBlock(id);
+      expect(meta).toBeDefined();
+      const size = getDefaultWidgetSize({ type: 'tremor_block', blockId: id });
+      expect(size.w).toBe(meta?.defaultW);
+      expect(size.h).toBe(meta?.defaultH);
+    }
+    expect(getVisualBandRank({ type: 'tremor_block', blockId: 'kpi-card-01' })).toBe(1);
+    expect(getVisualBandRank({ type: 'tremor_block', blockId: 'table-01' })).toBe(5);
+  });
+});
