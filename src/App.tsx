@@ -2,12 +2,14 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Activity,
   BarChart3,
+  CheckCircle2,
   Code2,
   Download,
   FolderOpen,
   Globe,
   Layers,
   LayoutDashboard,
+  Loader2,
   Lock,
   Monitor,
   PanelLeftClose,
@@ -21,6 +23,7 @@ import {
   Tablet,
   Undo2,
   Unlock,
+  Upload,
 } from 'lucide-react';
 import {
   LAYOUT_ARCHETYPES,
@@ -32,6 +35,7 @@ import {
   type DashboardPlan,
   type DashboardSpec,
   type DatasetProfile,
+  type Density,
   type DomainWidgetPreset,
   type GridItem,
   type ThemeId,
@@ -43,7 +47,9 @@ import {
   requestDashboardPlan,
   requestGenerateDashboard,
   requestRefineDashboard,
+  uploadDataset,
 } from '@/lib/api.js';
+import { buildDashboardFromDataset } from '@/lib/datasetDashboard.js';
 import { dashboardStore, type SavedDashboardMeta } from '@/lib/store.js';
 import type { ActiveFilterValues } from '@/lib/filterEngine.js';
 import { BriefView } from '@/components/brief/BriefView.js';
@@ -88,7 +94,6 @@ export function App() {
   const [stage, setStage] = useState<AppStage>('brief');
   const [mode, setMode] = useState<'live' | 'demo'>('demo');
   const [brief, setBrief] = useState<DashboardBrief>(DEFAULT_BRIEF);
-  const [datasetProfile, setDatasetProfile] = useState<DatasetProfile | null>(null);
   const [plan, setPlan] = useState<DashboardPlan | null>(null);
   const [planSource, setPlanSource] = useState<'gemini' | 'demo'>('demo');
 
@@ -109,6 +114,14 @@ export function App() {
   const [showGallery, setShowGallery] = useState(false);
   const [savedItems, setSavedItems] = useState<SavedDashboardMeta[]>(() => dashboardStore.list());
   const [savedNotice, setSavedNotice] = useState(false);
+  const [instantUploadBanner, setInstantUploadBanner] = useState<{
+    filename: string;
+    rowCount: number;
+    columnCount: number;
+    saved: boolean;
+  } | null>(null);
+  const [headerUploading, setHeaderUploading] = useState(false);
+  const [headerUploadErr, setHeaderUploadErr] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(false);
   const [refining, setRefining] = useState(false);
@@ -122,6 +135,7 @@ export function App() {
   ]);
 
   const canvasRef = useRef<HTMLDivElement | null>(null);
+  const headerFileRef = useRef<HTMLInputElement | null>(null);
 
   const activeThemeId: ThemeId =
     spec?.themeId || plan?.recommendedTheme || (brief.preferredTheme !== 'auto' ? brief.preferredTheme : 'minimal_light');
@@ -154,6 +168,7 @@ export function App() {
       }
       setSpec(next);
       dashboardStore.save(next);
+      setInstantUploadBanner((prev) => (prev ? { ...prev, saved: true } : prev));
       refreshSaved();
     },
     [spec, refreshSaved]
@@ -177,12 +192,60 @@ export function App() {
     dashboardStore.save(next);
   }, [redoStack, spec]);
 
+  const handleInstantUploadDashboard = useCallback(
+    (profile: DatasetProfile, options?: { themeId?: ThemeId; density?: Density }) => {
+      const generated = buildDashboardFromDataset(profile, {
+        themeId: options?.themeId ?? (spec?.themeId || 'minimal_light'),
+        density: options?.density ?? (spec?.density || 'comfortable'),
+      });
+      setHeaderUploadErr(null);
+      setError(null);
+      setSpec(generated);
+      setBrief(generated.brief);
+      setUndoStack([]);
+      setRedoStack([]);
+      setActiveTabId(generated.tabs[0]?.id || '');
+      setFilterValues({});
+      setEditing(true);
+      setInstantUploadBanner({
+        filename: profile.filename,
+        rowCount: profile.rowCount,
+        columnCount: profile.columnCount,
+        saved: false,
+      });
+      setMessages([
+        {
+          id: `upload_${Date.now()}`,
+          role: 'assistant',
+          content: `Rendered "${generated.title}" straight from ${profile.filename} (${profile.rowCount.toLocaleString()} rows · ${profile.columnCount} columns) with ${generated.tabs.length} views. Edit any card directly, click Save to Library to keep it, or ask me to refine charts and KPIs!`,
+          timestamp: new Date().toISOString(),
+        },
+      ]);
+      setStage('studio');
+    },
+    [spec?.themeId, spec?.density]
+  );
+
+  const handleHeaderFileUpload = async (file: File) => {
+    setHeaderUploadErr(null);
+    setHeaderUploading(true);
+    try {
+      const profile = await uploadDataset(file);
+      handleInstantUploadDashboard(profile);
+    } catch (err) {
+      setHeaderUploadErr(err instanceof Error ? err.message : 'Failed to upload dataset.');
+    } finally {
+      setHeaderUploading(false);
+      if (headerFileRef.current) headerFileRef.current.value = '';
+    }
+  };
+
   const handleProposePlan = async (submittedBrief: DashboardBrief) => {
     setBrief(submittedBrief);
     setLoading(true);
     setError(null);
     try {
-      const res = await requestDashboardPlan(submittedBrief, datasetProfile);
+      const res = await requestDashboardPlan(submittedBrief);
       setPlan(res.plan);
       setPlanSource(res.source);
       setStage('plan');
@@ -198,8 +261,9 @@ export function App() {
     setLoading(true);
     setError(null);
     try {
-      const res = await requestGenerateDashboard(brief, plan, datasetProfile);
+      const res = await requestGenerateDashboard(brief, plan);
       setSpec(res.dashboard);
+      setInstantUploadBanner(null);
       setUndoStack([]);
       setRedoStack([]);
       setActiveTabId(res.dashboard.tabs[0]?.id || '');
@@ -306,6 +370,7 @@ export function App() {
     if (!loaded) return;
     setSpec(loaded);
     setBrief(loaded.brief);
+    setInstantUploadBanner(null);
     setActiveTabId(loaded.tabs[0]?.id || '');
     setFilterValues({});
     setUndoStack([]);
@@ -326,6 +391,7 @@ export function App() {
     refreshSaved();
     setSpec(imported);
     setBrief(imported.brief);
+    setInstantUploadBanner(null);
     setActiveTabId(imported.tabs[0]?.id || '');
     setFilterValues({});
     setStage('studio');
@@ -335,6 +401,7 @@ export function App() {
     if (!spec) return;
     dashboardStore.save(spec);
     refreshSaved();
+    setInstantUploadBanner((prev) => (prev ? { ...prev, saved: true } : prev));
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 1800);
   };
@@ -478,13 +545,31 @@ export function App() {
               onClick={handleManualSave}
               className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium cursor-pointer"
               style={{
-                borderColor: savedNotice ? theme.colors.positive : theme.colors.border,
-                backgroundColor: theme.colors.surface,
-                color: savedNotice ? theme.colors.positive : theme.colors.textSecondary,
+                borderColor: savedNotice
+                  ? theme.colors.positive
+                  : instantUploadBanner && !instantUploadBanner.saved
+                    ? theme.colors.primary
+                    : theme.colors.border,
+                backgroundColor:
+                  instantUploadBanner && !instantUploadBanner.saved && !savedNotice
+                    ? theme.colors.primarySoft
+                    : theme.colors.surface,
+                color: savedNotice
+                  ? theme.colors.positive
+                  : instantUploadBanner && !instantUploadBanner.saved
+                    ? theme.colors.primary
+                    : theme.colors.textSecondary,
               }}
+              title="Save dashboard to Library"
             >
               <Save className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">{savedNotice ? 'Saved' : 'Save'}</span>
+              <span className="hidden sm:inline">
+                {savedNotice
+                  ? 'Saved'
+                  : instantUploadBanner && !instantUploadBanner.saved
+                    ? 'Save to Library'
+                    : 'Save'}
+              </span>
             </button>
 
             <button
@@ -520,6 +605,32 @@ export function App() {
           </>
         )}
 
+        <input
+          ref={headerFileRef}
+          type="file"
+          accept=".csv,.tsv,.json"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) handleHeaderFileUpload(f);
+          }}
+        />
+        <button
+          type="button"
+          disabled={headerUploading}
+          onClick={() => headerFileRef.current?.click()}
+          className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium cursor-pointer disabled:opacity-60"
+          style={{
+            borderColor: theme.colors.border,
+            backgroundColor: theme.colors.surface,
+            color: theme.colors.textSecondary,
+          }}
+          title="Upload CSV, TSV, or JSON to render a dashboard immediately"
+        >
+          {headerUploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+          <span className="hidden sm:inline">{headerUploading ? 'Uploading…' : 'Upload Data'}</span>
+        </button>
+
         <button
           type="button"
           onClick={() => {
@@ -553,12 +664,32 @@ export function App() {
     <div className="flex min-h-screen flex-col theme-transition" style={{ backgroundColor: theme.colors.canvas, color: theme.colors.text }}>
       {renderGlobalHeader()}
 
+      {headerUploadErr && (
+        <div
+          role="alert"
+          className="no-print flex items-center justify-between gap-3 border-b px-4 py-2 text-xs font-medium"
+          style={{
+            borderColor: theme.colors.negative,
+            backgroundColor: theme.colors.negativeSoft,
+            color: theme.colors.negative,
+          }}
+        >
+          <span>Data upload failed: {headerUploadErr}</span>
+          <button
+            type="button"
+            onClick={() => setHeaderUploadErr(null)}
+            className="underline cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {stage === 'brief' && (
         <BriefView
           initialBrief={brief}
-          datasetProfile={datasetProfile}
-          onDatasetChange={setDatasetProfile}
           onSubmit={handleProposePlan}
+          onUploadInstantDashboard={handleInstantUploadDashboard}
           loading={loading}
           error={error}
           mode={mode}
@@ -694,11 +825,21 @@ export function App() {
                   <span
                     className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
                     style={{
-                      backgroundColor: spec.generatedBy === 'gemini' ? theme.colors.primarySoft : theme.colors.surfaceMuted,
-                      color: spec.generatedBy === 'gemini' ? theme.colors.primary : theme.colors.textMuted,
+                      backgroundColor:
+                        spec.generatedBy === 'gemini' || spec.model === 'instant-dataset-profiler'
+                          ? theme.colors.primarySoft
+                          : theme.colors.surfaceMuted,
+                      color:
+                        spec.generatedBy === 'gemini' || spec.model === 'instant-dataset-profiler'
+                          ? theme.colors.primary
+                          : theme.colors.textMuted,
                     }}
                   >
-                    {spec.generatedBy === 'gemini' ? 'Gemini Live' : 'Demo Mode'}
+                    {spec.generatedBy === 'gemini'
+                      ? 'Gemini Live'
+                      : spec.model === 'instant-dataset-profiler'
+                        ? 'Instant Data'
+                        : 'Demo Mode'}
                   </span>
                   {spec.layoutArchetype && (
                     <span
@@ -756,6 +897,89 @@ export function App() {
                 </select>
               </div>
             </div>
+
+            {instantUploadBanner && (
+              <div
+                className="no-print mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-2.5"
+                style={{
+                  borderColor: instantUploadBanner.saved ? theme.colors.positive : theme.colors.primary,
+                  backgroundColor: instantUploadBanner.saved ? theme.colors.positiveSoft : theme.colors.primarySoft,
+                }}
+              >
+                <div className="flex items-center gap-2.5 text-xs min-w-0">
+                  {instantUploadBanner.saved ? (
+                    <CheckCircle2 className="h-4 w-4 shrink-0" style={{ color: theme.colors.positive }} />
+                  ) : (
+                    <Upload className="h-4 w-4 shrink-0" style={{ color: theme.colors.primary }} />
+                  )}
+                  <span className="truncate" style={{ color: theme.colors.text }}>
+                    {instantUploadBanner.saved ? (
+                      <>
+                        Saved <strong>{spec.title}</strong> to your Library. Keep editing anytime.
+                      </>
+                    ) : (
+                      <>
+                        Instant dashboard rendered from <strong>{instantUploadBanner.filename}</strong> ({instantUploadBanner.rowCount.toLocaleString()} rows · {instantUploadBanner.columnCount} columns).
+                      </>
+                    )}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setEditing(true)}
+                    className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+                    style={{
+                      borderColor: theme.colors.border,
+                      backgroundColor: theme.colors.surface,
+                      color: theme.colors.text,
+                    }}
+                  >
+                    <Unlock className="h-3.5 w-3.5" />
+                    {editing ? 'Edit Mode On' : 'Edit Layout'}
+                  </button>
+                  {instantUploadBanner.saved ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        refreshSaved();
+                        setShowGallery(true);
+                      }}
+                      className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+                      style={{
+                        borderColor: theme.colors.positive,
+                        backgroundColor: theme.colors.surface,
+                        color: theme.colors.positive,
+                      }}
+                    >
+                      <FolderOpen className="h-3.5 w-3.5" />
+                      Open Library
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleManualSave}
+                      className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer"
+                      style={{
+                        backgroundColor: theme.colors.primary,
+                        color: theme.colors.primaryText,
+                      }}
+                    >
+                      <Save className="h-3.5 w-3.5" />
+                      Save to Library
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setInstantUploadBanner(null)}
+                    className="rounded-lg px-1.5 py-1 text-[11px] font-medium opacity-70 hover:opacity-100 cursor-pointer"
+                    style={{ color: theme.colors.textSecondary }}
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              </div>
+            )}
 
             <FilterBar
               filters={spec.globalFilters}

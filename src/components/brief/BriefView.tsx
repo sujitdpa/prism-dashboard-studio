@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
-  CheckCircle2,
+  ArrowRight,
   Database,
   FileSpreadsheet,
   Layers,
@@ -45,26 +45,36 @@ const FEATURED_DEMO_IDS = new Set([
   'personal_wealth',
 ]);
 
+type EntryMode = 'plan' | 'upload';
+
 interface BriefViewProps {
   initialBrief: DashboardBrief;
-  datasetProfile: DatasetProfile | null;
-  onDatasetChange: (profile: DatasetProfile | null) => void;
   onSubmit: (brief: DashboardBrief) => Promise<void>;
+  onUploadInstantDashboard: (
+    profile: DatasetProfile,
+    options?: { themeId?: ThemeId; density?: Density }
+  ) => void;
   loading: boolean;
   error: string | null;
   mode: 'live' | 'demo';
+  initialEntryMode?: EntryMode;
 }
 
 export const BriefView: React.FC<BriefViewProps> = ({
   initialBrief,
-  datasetProfile,
-  onDatasetChange,
   onSubmit,
+  onUploadInstantDashboard,
   loading,
   error,
   mode,
+  initialEntryMode = 'plan',
 }) => {
+  const [entryMode, setEntryMode] = useState<EntryMode>(initialEntryMode);
   const [brief, setBrief] = useState<DashboardBrief>(initialBrief);
+  const [uploadTheme, setUploadTheme] = useState<ThemeId>(
+    initialBrief.preferredTheme !== 'auto' ? initialBrief.preferredTheme : 'minimal_light'
+  );
+  const [uploadDensity, setUploadDensity] = useState<Density>(initialBrief.density);
   const [selectedCategory, setSelectedCategory] = useState<'Featured' | 'All' | StarterCategory>('Featured');
   const [demoQuery, setDemoQuery] = useState('');
   const [previewDemo, setPreviewDemo] = useState<StarterDemo | null>(null);
@@ -108,16 +118,15 @@ export const BriefView: React.FC<BriefViewProps> = ({
     setUploading(true);
     try {
       const profile = await uploadDataset(file);
-      onDatasetChange(profile);
-      setBrief((prev) => ({
-        ...prev,
-        datasetId: profile.id,
-        datasetName: profile.filename,
-      }));
+      onUploadInstantDashboard(profile, {
+        themeId: uploadTheme,
+        density: uploadDensity,
+      });
     } catch (err) {
       setUploadErr(err instanceof Error ? err.message : 'Upload failed');
     } finally {
       setUploading(false);
+      if (fileRef.current) fileRef.current.value = '';
     }
   };
 
@@ -144,10 +153,51 @@ export const BriefView: React.FC<BriefViewProps> = ({
           Design a sleek dashboard from your intent
         </h1>
         <p className="mx-auto mt-2.5 max-w-2xl text-sm sm:text-base" style={{ color: 'var(--d-text-secondary)' }}>
-          Start from a curated template or describe your own brief. Each industry template includes 10 reusable widgets ready to mix & match.
+          Choose how you want to start: describe your intent for a tailored AI plan, or upload your own CSV / JSON file to render a dashboard immediately.
         </p>
 
-        {/* Calm Progressive Demo Browser */}
+        {/* Separate Entry Path Switcher */}
+        <div
+          className="mx-auto mt-6 grid max-w-xl grid-cols-1 gap-2 rounded-2xl border p-1.5 sm:grid-cols-2"
+          style={{
+            borderColor: 'var(--d-border)',
+            backgroundColor: 'var(--d-surface)',
+          }}
+          role="tablist"
+          aria-label="Dashboard creation method"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={entryMode === 'plan'}
+            onClick={() => setEntryMode('plan')}
+            className="flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition cursor-pointer"
+            style={{
+              backgroundColor: entryMode === 'plan' ? 'var(--d-primary)' : 'transparent',
+              color: entryMode === 'plan' ? 'var(--d-primary-text)' : 'var(--d-text-secondary)',
+            }}
+          >
+            <Sparkles className="h-4 w-4" />
+            Propose Dashboard Plan
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={entryMode === 'upload'}
+            onClick={() => setEntryMode('upload')}
+            className="flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition cursor-pointer"
+            style={{
+              backgroundColor: entryMode === 'upload' ? 'var(--d-primary)' : 'transparent',
+              color: entryMode === 'upload' ? 'var(--d-primary-text)' : 'var(--d-text-secondary)',
+            }}
+          >
+            <Upload className="h-4 w-4" />
+            Upload Data (Instant)
+          </button>
+        </div>
+
+        {entryMode === 'plan' && (
+        /* Calm Progressive Demo Browser */
         <div
           className="mt-6 rounded-2xl border p-4 text-left"
           style={{
@@ -277,6 +327,7 @@ export const BriefView: React.FC<BriefViewProps> = ({
             )}
           </div>
         </div>
+        )}
       </div>
 
       {/* Quick-Peek Modal for a Demo's 10 Reusable Widgets */}
@@ -353,6 +404,7 @@ export const BriefView: React.FC<BriefViewProps> = ({
         </div>
       )}
 
+      {entryMode === 'plan' ? (
       <form
         onSubmit={handleFormSubmit}
         className="space-y-6 rounded-2xl border p-5 sm:p-8"
@@ -523,111 +575,6 @@ export const BriefView: React.FC<BriefViewProps> = ({
           )}
         </div>
 
-        {/* Data Upload */}
-        <div>
-          <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--d-text-secondary)' }}>
-            Dataset Upload (optional · CSV / JSON up to 10 MB)
-          </label>
-          {datasetProfile ? (
-            <div
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4"
-              style={{
-                borderColor: 'var(--d-positive)',
-                backgroundColor: 'var(--d-positive-soft)',
-              }}
-            >
-              <div className="flex items-start gap-3">
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" style={{ color: 'var(--d-positive)' }} />
-                <div>
-                  <div className="flex items-center gap-2 text-sm font-semibold" style={{ color: 'var(--d-text)' }}>
-                    <FileSpreadsheet className="h-4 w-4" />
-                    {datasetProfile.filename}
-                  </div>
-                  <div className="mt-0.5 text-xs" style={{ color: 'var(--d-text-secondary)' }}>
-                    {datasetProfile.rowCount.toLocaleString()} rows · {datasetProfile.columnCount} columns ·{' '}
-                    {datasetProfile.mode === 'raw' ? 'Full raw-row analysis' : 'Hybrid profiling + aggregations'}
-                  </div>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {datasetProfile.columns.slice(0, 8).map((c) => (
-                      <span
-                        key={c.name}
-                        className="rounded-md px-2 py-0.5 text-[10px] font-medium"
-                        style={{ backgroundColor: 'var(--d-surface)', color: 'var(--d-text-secondary)' }}
-                      >
-                        {c.name} <span className="opacity-60">({c.inferredType})</span>
-                      </span>
-                    ))}
-                    {datasetProfile.columns.length > 8 && (
-                      <span className="text-[10px] px-1 py-0.5" style={{ color: 'var(--d-text-muted)' }}>
-                        +{datasetProfile.columns.length - 8} more
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  onDatasetChange(null);
-                  setBrief((prev) => ({ ...prev, datasetId: undefined, datasetName: undefined }));
-                }}
-                className="rounded-lg border px-2.5 py-1 text-xs font-medium cursor-pointer"
-                style={{ borderColor: 'var(--d-border)', backgroundColor: 'var(--d-surface)', color: 'var(--d-text-secondary)' }}
-              >
-                Remove
-              </button>
-            </div>
-          ) : (
-            <div
-              onDragOver={(e) => {
-                e.preventDefault();
-                setDragActive(true);
-              }}
-              onDragLeave={() => setDragActive(false)}
-              onDrop={(e) => {
-                e.preventDefault();
-                setDragActive(false);
-                const f = e.dataTransfer.files?.[0];
-                if (f) handleFile(f);
-              }}
-              onClick={() => fileRef.current?.click()}
-              className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-6 text-center transition"
-              style={{
-                borderColor: dragActive ? 'var(--d-primary)' : 'var(--d-border-strong)',
-                backgroundColor: dragActive ? 'var(--d-primary-soft)' : 'var(--d-canvas)',
-              }}
-            >
-              <input
-                ref={fileRef}
-                type="file"
-                accept=".csv,.tsv,.json"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) handleFile(f);
-                }}
-              />
-              {uploading ? (
-                <Loader2 className="h-6 w-6 animate-spin" style={{ color: 'var(--d-primary)' }} />
-              ) : (
-                <Upload className="h-6 w-6" style={{ color: 'var(--d-primary)' }} />
-              )}
-              <div className="mt-2 text-xs font-semibold" style={{ color: 'var(--d-text)' }}>
-                {uploading ? 'Uploading & profiling dataset…' : 'Drop a CSV or JSON file, or click to browse'}
-              </div>
-              <div className="mt-0.5 flex items-center gap-1 text-[11px]" style={{ color: 'var(--d-text-muted)' }}>
-                <Database className="h-3 w-3" />
-                Processed server-side in an ephemeral TTL store (max 10 MB)
-              </div>
-            </div>
-          )}
-          {uploadErr && (
-            <div className="mt-2 text-xs font-medium" style={{ color: 'var(--d-negative)' }}>
-              {uploadErr}
-            </div>
-          )}
-        </div>
-
         {/* Theme & Density */}
         <div className="grid gap-5 md:grid-cols-3">
           <div className="md:col-span-2">
@@ -744,6 +691,194 @@ export const BriefView: React.FC<BriefViewProps> = ({
           </button>
         </div>
       </form>
+      ) : (
+        <section
+          className="space-y-6 rounded-2xl border p-5 sm:p-8"
+          style={{
+            borderColor: 'var(--d-border)',
+            backgroundColor: 'var(--d-surface)',
+            boxShadow: 'var(--d-shadow)',
+          }}
+          aria-label="Upload data for instant dashboard"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div
+                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider"
+                style={{ backgroundColor: 'var(--d-primary-soft)', color: 'var(--d-primary)' }}
+              >
+                <FileSpreadsheet className="h-3 w-3" />
+                Skip Planning · Straight to Studio
+              </div>
+              <h2 className="mt-2 text-lg font-bold tracking-tight" style={{ color: 'var(--d-text)' }}>
+                Upload your dataset to render a dashboard immediately
+              </h2>
+              <p className="mt-1 text-xs sm:text-sm" style={{ color: 'var(--d-text-secondary)' }}>
+                Drop a CSV, TSV, or JSON file below. We detect columns, compute KPIs and breakdowns, render your multi-tab dashboard right away, and let you edit or save it to your Library.
+              </p>
+            </div>
+          </div>
+
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragActive(true);
+            }}
+            onDragLeave={() => setDragActive(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragActive(false);
+              const f = e.dataTransfer.files?.[0];
+              if (f) handleFile(f);
+            }}
+            onClick={() => !uploading && fileRef.current?.click()}
+            className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-12 text-center transition"
+            style={{
+              borderColor: dragActive ? 'var(--d-primary)' : 'var(--d-border-strong)',
+              backgroundColor: dragActive ? 'var(--d-primary-soft)' : 'var(--d-canvas)',
+            }}
+          >
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".csv,.tsv,.json"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) handleFile(f);
+              }}
+            />
+            {uploading ? (
+              <Loader2 className="h-9 w-9 animate-spin" style={{ color: 'var(--d-primary)' }} />
+            ) : (
+              <div
+                className="flex h-12 w-12 items-center justify-center rounded-2xl"
+                style={{ backgroundColor: 'var(--d-primary-soft)', color: 'var(--d-primary)' }}
+              >
+                <Upload className="h-6 w-6" />
+              </div>
+            )}
+            <div className="mt-4 text-sm font-semibold" style={{ color: 'var(--d-text)' }}>
+              {uploading
+                ? 'Profiling dataset & rendering your dashboard…'
+                : 'Drop a CSV, TSV, or JSON file here, or click to browse'}
+            </div>
+            <div className="mt-1 flex items-center gap-1.5 text-xs" style={{ color: 'var(--d-text-muted)' }}>
+              <Database className="h-3.5 w-3.5" />
+              Instant client-ready views · Ephemeral server profiling (up to 4 MB on Vercel / 10 MB local)
+            </div>
+            {!uploading && (
+              <div
+                className="mt-4 inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
+                style={{ backgroundColor: 'var(--d-primary)', color: 'var(--d-primary-text)' }}
+              >
+                Choose File &amp; Render Dashboard
+                <ArrowRight className="h-3.5 w-3.5" />
+              </div>
+            )}
+          </div>
+
+          {uploadErr && (
+            <div
+              role="alert"
+              className="rounded-xl border px-4 py-3 text-xs font-medium"
+              style={{
+                borderColor: 'var(--d-negative)',
+                backgroundColor: 'var(--d-negative-soft)',
+                color: 'var(--d-negative)',
+              }}
+            >
+              {uploadErr}
+            </div>
+          )}
+
+          {/* Optional initial look before upload */}
+          <div className="grid gap-5 border-t pt-5 md:grid-cols-3" style={{ borderColor: 'var(--d-border)' }}>
+            <div className="md:col-span-2">
+              <label className="mb-2 block text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--d-text-secondary)' }}>
+                Starting Theme
+              </label>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {THEME_LIST.map((t) => {
+                  const active = uploadTheme === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setUploadTheme(t.id as ThemeId)}
+                      className="rounded-xl border p-2.5 text-left transition cursor-pointer"
+                      style={{
+                        borderColor: active ? 'var(--d-primary)' : 'var(--d-border)',
+                        backgroundColor: active ? 'var(--d-primary-soft)' : 'var(--d-canvas)',
+                      }}
+                    >
+                      <div className="flex items-center gap-1">
+                        {t.previewSwatches.map((hex, i) => (
+                          <span
+                            key={i}
+                            className="h-3 w-3 rounded-full border border-black/10"
+                            style={{ backgroundColor: hex }}
+                          />
+                        ))}
+                      </div>
+                      <div className="mt-1.5 text-xs font-semibold truncate" style={{ color: 'var(--d-text)' }}>
+                        {t.name}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-2 block text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--d-text-secondary)' }}>
+                Density
+              </label>
+              <div className="flex flex-col gap-2">
+                {(['compact', 'comfortable', 'spacious'] as Density[]).map((d) => {
+                  const active = uploadDensity === d;
+                  return (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => setUploadDensity(d)}
+                      className="rounded-xl border px-3 py-2 text-left text-xs font-semibold capitalize transition cursor-pointer"
+                      style={{
+                        borderColor: active ? 'var(--d-primary)' : 'var(--d-border)',
+                        backgroundColor: active ? 'var(--d-primary-soft)' : 'var(--d-canvas)',
+                        color: active ? 'var(--d-primary)' : 'var(--d-text-secondary)',
+                      }}
+                    >
+                      {d}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid gap-3 border-t pt-4 text-xs sm:grid-cols-3" style={{ borderColor: 'var(--d-border)', color: 'var(--d-text-secondary)' }}>
+            <div>
+              <div className="font-semibold" style={{ color: 'var(--d-text)' }}>1. Straight Render</div>
+              <div className="mt-0.5 text-[11px]" style={{ color: 'var(--d-text-muted)' }}>
+                Auto-builds Overview, Trends, Breakdowns, Correlations, and Data Explorer tabs.
+              </div>
+            </div>
+            <div>
+              <div className="font-semibold" style={{ color: 'var(--d-text)' }}>2. Full Editing</div>
+              <div className="mt-0.5 text-[11px]" style={{ color: 'var(--d-text-muted)' }}>
+                Drag, resize, swap chart types, add widgets, or refine with Prism Copilot.
+              </div>
+            </div>
+            <div>
+              <div className="font-semibold" style={{ color: 'var(--d-text)' }}>3. Save to Library</div>
+              <div className="mt-0.5 text-[11px]" style={{ color: 'var(--d-text-muted)' }}>
+                Save your customized dashboard to Library or export JSON, HTML, and React code.
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   );
 };
