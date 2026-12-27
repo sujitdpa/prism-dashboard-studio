@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { GridItem, WidgetSpec } from '@shared/index.js';
+import { organizeDashboardTab, type GridItem, type WidgetSpec } from '@shared/index.js';
 import { reflowLayoutAfterDelete } from '../lib/layoutReflow.js';
 
 function makeKpi(id: string): WidgetSpec {
@@ -133,5 +133,57 @@ describe('reflowLayoutAfterDelete', () => {
 
   it('returns empty array when no widgets remain', () => {
     expect(reflowLayoutAfterDelete([], [])).toEqual([]);
+  });
+});
+
+describe('organizeDashboardTab', () => {
+  it('orders scrambled widgets into KPIs -> Charts -> Insights -> Table with balanced 5-KPI rows', () => {
+    const scrambled: WidgetSpec[] = [
+      makeTable('t_bottom'),
+      {
+        id: 'i_mid',
+        type: 'insight_card',
+        title: 'Key Takeaways',
+        tone: 'info',
+        headline: 'Strong growth',
+        summary: 'Summary',
+        highlights: ['A'],
+        recommendedActions: ['B'],
+      },
+      makeKpi('k1'),
+      makeBar('c1'),
+      makeKpi('k2'),
+      makeKpi('k3'),
+      makeKpi('k4'),
+      makeKpi('k5'),
+      {
+        id: 'tb_donut',
+        type: 'tremor_block',
+        title: 'Channel Mix',
+        blockId: 'donut_chart_legend',
+        category: 'Breakdown',
+      },
+    ];
+
+    const { widgets, layout } = organizeDashboardTab(scrambled);
+    assertRowsFillFullWidth(layout);
+
+    // 5 KPIs appear first as 3 (4+4+4) + 2 (6+6)
+    expect(widgets.slice(0, 5).map((w) => w.type)).toEqual([
+      'kpi_card',
+      'kpi_card',
+      'kpi_card',
+      'kpi_card',
+      'kpi_card',
+    ]);
+    expect(layout.filter((l) => l.y === 0).map((l) => l.w)).toEqual([4, 4, 4]);
+    expect(layout.filter((l) => l.y === 3).map((l) => l.w)).toEqual([6, 6]);
+
+    // Primary chart precedes secondary breakdown, insight, and full-width table last
+    const ids = widgets.map((w) => w.id);
+    expect(ids.indexOf('c1')).toBeLessThan(ids.indexOf('tb_donut'));
+    expect(ids.indexOf('tb_donut')).toBeLessThan(ids.indexOf('i_mid'));
+    expect(ids[ids.length - 1]).toBe('t_bottom');
+    expect(layout.find((l) => l.i === 't_bottom')?.w).toBe(12);
   });
 });

@@ -1,5 +1,6 @@
 import {
   getTremorBlockMeta,
+  getVisualBandRank,
   getWidgetsForDemo,
   matchDemoIdForDashboard,
   resolveTremorBlockId,
@@ -222,6 +223,18 @@ export function collapsePlanToSingleView(plan: DashboardPlan): DashboardPlan {
     if (mergedWidgets.length >= 16) break;
   }
 
+  const orderedWidgets = mergedWidgets
+    .map((w, idx) => ({
+      w,
+      idx,
+      band: getVisualBandRank({
+        type: w.type,
+        blockId: w.type === 'tremor_block' ? w.blockId : undefined,
+      }),
+    }))
+    .sort((a, b) => a.band - b.band || a.idx - b.idx)
+    .map((entry) => entry.w);
+
   return {
     ...plan,
     tabs: [
@@ -230,7 +243,7 @@ export function collapsePlanToSingleView(plan: DashboardPlan): DashboardPlan {
         id: first.id || 'overview',
         label: first.label || plan.title || 'Dashboard',
         purpose: first.purpose || plan.subtitle || 'Unified single-page dashboard view.',
-        widgets: mergedWidgets.length > 0 ? mergedWidgets : first.widgets,
+        widgets: orderedWidgets.length > 0 ? orderedWidgets : first.widgets,
       },
     ],
   };

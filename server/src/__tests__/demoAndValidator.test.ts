@@ -248,12 +248,32 @@ line two",
 
       for (const tab of spec.tabs) {
         expect(tab.layout.length).toBe(tab.widgets.length);
+        const byY = new Map<number, typeof tab.layout>();
         for (const w of tab.widgets) {
           widgetTypes.add(w.type);
         }
         for (const item of tab.layout) {
           expect(item.x).toBeGreaterThanOrEqual(0);
           expect(item.x + item.w).toBeLessThanOrEqual(12);
+          const group = byY.get(item.y) ?? [];
+          group.push(item);
+          byY.set(item.y, group);
+        }
+        // Every row starts at x=0, is flush height, sums to exactly 12, and packs vertically with zero gaps
+        const ys = Array.from(byY.keys()).sort((a, b) => a - b);
+        let expectedY = 0;
+        for (const y of ys) {
+          expect(y, `Vertical gap in ${demo.id}`).toBe(expectedY);
+          const row = byY.get(y)!.sort((a, b) => a.x - b.x);
+          let cursorX = 0;
+          const rowH = row[0].h;
+          for (const item of row) {
+            expect(item.x, `Horizontal gap in ${demo.id}`).toBe(cursorX);
+            expect(item.h, `Jagged row height in ${demo.id}`).toBe(rowH);
+            cursorX += item.w;
+          }
+          expect(cursorX, `Incomplete row width in ${demo.id}`).toBe(12);
+          expectedY += rowH;
         }
       }
     }
@@ -474,9 +494,15 @@ line two",
     const parsedTremor = parseAndValidateTab(rawTremorSubs, tremorSubTab);
     expect(parsedTremor.ok, parsedTremor.ok ? '' : parsedTremor.error).toBe(true);
     if (parsedTremor.ok) {
-      expect(parsedTremor.data.widgets[0].subtitle).toBe('Net new ARR pacing toward the $5.0M board target.');
-      expect(parsedTremor.data.widgets[1].subtitle).toBe('Rolling 30-day availability across core payment gateways.');
-      expect(parsedTremor.data.widgets[2].subtitle).toContain('variance');
+      expect(parsedTremor.data.widgets.find((w) => w.id === 'tr_explicit')?.subtitle).toBe(
+        'Net new ARR pacing toward the $5.0M board target.'
+      );
+      expect(parsedTremor.data.widgets.find((w) => w.id === 'tr_backfill')?.subtitle).toBe(
+        'Rolling 30-day availability across core payment gateways.'
+      );
+      expect(parsedTremor.data.widgets.find((w) => w.id === 'tr_bestfor')?.subtitle).toContain(
+        'variance'
+      );
     }
   });
 });

@@ -3,6 +3,7 @@ import {
   ARCHETYPE_LIST,
   getTremorBlockMeta,
   LAYOUT_ARCHETYPES,
+  organizeDashboardTab,
   resolveTremorBlockId,
   THEME_LIST,
   THEMES,
@@ -20,7 +21,7 @@ import {
   type WidgetSpec,
   type WidgetType,
 } from '../../../shared/src/index.js';
-import { repairTabLayout, sanitizeDashboardSpec } from './validator.js';
+import { sanitizeDashboardSpec } from './validator.js';
 import { matchExtraDemoBlueprint } from './extraDemoBlueprints.js';
 import { attachIndustryGraphic } from './industryGraphics.js';
 import {
@@ -1626,37 +1627,22 @@ export function generateDemoDashboard(
       return { id, type: pw.type === 'horizontal_bar' || pw.type === 'line' || pw.type === 'area' ? pw.type : 'bar', title: pw.title, subtitle, xKey: 'name', series: [{ key: 'value', label: pw.suggestedMetric || 'Value' }], format: 'compact', inlineData: [{ name: 'North America', value: 420 }, { name: 'Europe', value: 295 }, { name: 'APAC', value: 210 }] };
     });
 
-    // Pack all widgets cleanly on a full-width 12-column grid (single-page dashboard)
-    const packedLayout: GridItem[] = [];
-    let cursorX = 0;
-    let cursorY = 0;
-    let rowH = 0;
-    for (const w of widgets) {
-      const hint = layoutByWidgetId.get(w.id);
-      const meta = WIDGET_REGISTRY[w.type];
-      const itemW = Math.min(12, Math.max(meta.minW, hint?.w ?? meta.defaultW));
-      const itemH = Math.max(meta.minH, hint?.h ?? meta.defaultH);
-      if (cursorX + itemW > 12) {
-        cursorX = 0;
-        cursorY += rowH;
-        rowH = 0;
-      }
-      packedLayout.push({ i: w.id, x: cursorX, y: cursorY, w: itemW, h: itemH, minW: meta.minW, minH: meta.minH });
-      cursorX += itemW;
-      rowH = Math.max(rowH, itemH);
-    }
+    const presetHints = widgets
+      .map((w) => layoutByWidgetId.get(w.id))
+      .filter((item): item is GridItem => Boolean(item));
+    const organized = organizeDashboardTab(widgets, presetHints);
 
     return {
       id: planTab.id,
       label: planTab.label,
       icon: planTab.icon,
       description: planTab.purpose,
-      widgets,
-      layout: repairTabLayout(widgets, packedLayout),
+      widgets: organized.widgets,
+      layout: organized.layout,
     };
   });
 
-  return attachIndustryGraphic(
+  const withGraphic = attachIndustryGraphic(
     sanitizeDashboardSpec({
       schemaVersion: '1.0',
       id: `dash_${crypto.randomBytes(5).toString('hex')}`,
@@ -1684,6 +1670,18 @@ export function generateDemoDashboard(
       model: 'demo-fallback',
     })
   );
+
+  return {
+    ...withGraphic,
+    tabs: withGraphic.tabs.map((tab) => {
+      const organized = organizeDashboardTab(tab.widgets, tab.layout);
+      return {
+        ...tab,
+        widgets: organized.widgets,
+        layout: organized.layout,
+      };
+    }),
+  };
 }
 
 export function refineDemoDashboard(

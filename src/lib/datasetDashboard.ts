@@ -1,5 +1,6 @@
 import {
   DashboardSpecSchema,
+  organizeDashboardTab,
   type ColumnProfile,
   type DashboardBrief,
   type DashboardSpec,
@@ -840,17 +841,24 @@ export function buildDashboardFromDataset(
     return 1;
   };
   allWidgets.sort((a, b) => rank(a) - rank(b));
-  const unifiedSizes = allWidgets.map((w) => {
+  const unifiedHints = allWidgets.map((w) => {
     const s = sizeByWidgetId.get(w.id);
-    return { id: w.id, w: s?.w ?? 6, h: s?.h ?? 5 };
+    return {
+      i: w.id,
+      x: 0,
+      y: 0,
+      w: s?.w ?? 6,
+      h: s?.h ?? 5,
+    };
   });
+  const organized = organizeDashboardTab(allWidgets, unifiedHints);
   const unifiedTab: DashboardTab = {
     id: 'overview',
     label: title,
     icon: 'layout-dashboard',
     description: `${subtitle} · All widgets organized on a single page`,
-    widgets: allWidgets,
-    layout: layoutGrid(unifiedSizes),
+    widgets: organized.widgets,
+    layout: organized.layout,
   };
 
   const spec: DashboardSpec = {

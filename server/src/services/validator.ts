@@ -3,6 +3,7 @@ import {
   DashboardSpecSchema,
   DashboardTabSchema,
   getTremorBlockMeta,
+  organizeDashboardTab,
   RefineResponseSchema,
   resolveTremorBlockId,
   WIDGET_REGISTRY,
@@ -653,11 +654,16 @@ export function parseAndValidateTab(
     if (!validated.success) {
       return { ok: false, error: validated.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') };
     }
+    const organized = organizeDashboardTab(
+      validated.data.widgets,
+      repairTabLayout(validated.data.widgets, validated.data.layout)
+    );
     return {
       ok: true,
       data: {
         ...validated.data,
-        layout: repairTabLayout(validated.data.widgets, validated.data.layout),
+        widgets: organized.widgets,
+        layout: organized.layout,
       },
     };
   } catch (err) {
