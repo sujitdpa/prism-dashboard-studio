@@ -100,8 +100,8 @@ export const KpiCardWidget: React.FC<KpiCardWidgetProps> = ({ widget, theme }) =
       )}
 
       {spark && (
-        <div className="w-full overflow-hidden">
-          <svg viewBox="0 0 160 42" className="h-10 w-full" preserveAspectRatio="none" aria-hidden="true">
+        <div className="flex flex-1 min-h-[36px] max-h-[120px] w-full items-end overflow-hidden">
+          <svg viewBox="0 0 160 42" className="h-full w-full" preserveAspectRatio="none" aria-hidden="true">
             <defs>
               <linearGradient id={`grad-${widget.id}`} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor={strokeColor} stopOpacity={0.28} />
@@ -109,7 +109,7 @@ export const KpiCardWidget: React.FC<KpiCardWidgetProps> = ({ widget, theme }) =
               </linearGradient>
             </defs>
             <path d={areaPath} fill={`url(#grad-${widget.id})`} />
-            <path d={linePath} fill="none" stroke={strokeColor} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={linePath} fill="none" stroke={strokeColor} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
           </svg>
         </div>
       )}

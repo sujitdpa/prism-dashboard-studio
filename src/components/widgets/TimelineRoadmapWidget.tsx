@@ -33,7 +33,7 @@ export const TimelineRoadmapWidget: React.FC<TimelineRoadmapWidgetProps> = ({ wi
         </div>
       )}
 
-      <div className="relative space-y-3 py-1">
+      <div className="relative flex flex-1 flex-col justify-evenly gap-2.5 py-1">
         {widget.todayPct !== undefined && (
           <div
             className="pointer-events-none absolute top-0 bottom-0 z-10 border-l border-dashed"

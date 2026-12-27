@@ -30,7 +30,7 @@ export const RouteMapWidget: React.FC<RouteMapWidgetProps> = ({ widget, theme })
   return (
     <div className="flex h-full flex-col gap-2.5">
       <div
-        className="relative flex-1 min-h-[165px] overflow-hidden rounded-xl border"
+        className="relative flex-1 min-h-0 overflow-hidden rounded-xl border"
         style={{
           borderColor: theme.colors.border,
           backgroundColor: theme.colors.canvas,

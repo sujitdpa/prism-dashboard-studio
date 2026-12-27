@@ -33,16 +33,8 @@ export const TremorBlockWidget: React.FC<TremorBlockWidgetProps> = ({ widget, th
   }
 
   return (
-    <div className="flex h-full flex-col justify-center overflow-auto pt-1">
-      <div
-        className="rounded-xl border p-4"
-        style={{
-          borderColor: theme.colors.border,
-          backgroundColor: theme.colors.canvas,
-        }}
-      >
-        <TremorBlockPreview block={block} theme={theme} />
-      </div>
+    <div className="flex h-full min-h-0 w-full flex-1 flex-col overflow-auto">
+      <TremorBlockPreview block={block} theme={theme} fill />
     </div>
   );
 };

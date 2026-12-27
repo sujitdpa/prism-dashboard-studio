@@ -26,11 +26,12 @@ const SPARK_SAMPLE = [28, 34, 31, 42, 39, 48, 54, 59];
 export const TremorBlockPreview: React.FC<{
   block: TremorBlockTemplate;
   theme: ThemeTokens;
-}> = ({ block, theme }) => {
+  fill?: boolean;
+}> = ({ block, theme, fill = false }) => {
   switch (block.id) {
     case 'kpi_goal_card':
       return (
-        <div className="space-y-2.5">
+        <div className={fill ? 'flex h-full w-full flex-col justify-between gap-3' : 'space-y-2.5'}>
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium" style={{ color: theme.colors.textMuted }}>
               Quarterly Revenue
@@ -46,7 +47,7 @@ export const TremorBlockPreview: React.FC<{
               +18.4%
             </span>
           </div>
-          <div className="text-2xl font-bold tracking-tight tabular-nums" style={{ color: theme.colors.text }}>
+          <div className={fill ? 'text-3xl font-bold tracking-tight tabular-nums' : 'text-2xl font-bold tracking-tight tabular-nums'} style={{ color: theme.colors.text }}>
             $4.86M
           </div>
           <TremorProgressBar value={97} label="Target $5.0M" valueLabel="97%" theme={theme} />
@@ -55,9 +56,9 @@ export const TremorBlockPreview: React.FC<{
 
     case 'kpi_delta_bar_card':
       return (
-        <div className="space-y-3">
+        <div className={fill ? 'flex h-full w-full flex-col justify-between gap-3' : 'space-y-3'}>
           <div className="flex items-baseline justify-between">
-            <span className="text-2xl font-bold tabular-nums" style={{ color: theme.colors.text }}>24.8%</span>
+            <span className={fill ? 'text-3xl font-bold tabular-nums' : 'text-2xl font-bold tabular-nums'} style={{ color: theme.colors.text }}>24.8%</span>
             <span className="text-[11px] font-semibold tabular-nums" style={{ color: theme.colors.positive }}>+2.8 pts vs plan</span>
           </div>
           <TremorDeltaBar value={44} isIncreasePositive label="Net Margin Variance" theme={theme} />
@@ -66,9 +67,9 @@ export const TremorBlockPreview: React.FC<{
 
     case 'kpi_marker_bar_card':
       return (
-        <div className="space-y-3">
+        <div className={fill ? 'flex h-full w-full flex-col justify-between gap-3' : 'space-y-3'}>
           <div className="flex items-baseline justify-between">
-            <span className="text-2xl font-bold tabular-nums" style={{ color: theme.colors.text }}>68 NPS</span>
+            <span className={fill ? 'text-3xl font-bold tabular-nums' : 'text-2xl font-bold tabular-nums'} style={{ color: theme.colors.text }}>68 NPS</span>
             <span
               className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
               style={{ backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}
@@ -82,7 +83,7 @@ export const TremorBlockPreview: React.FC<{
 
     case 'uptime_tracker':
       return (
-        <div className="space-y-2.5">
+        <div className={fill ? 'flex h-full w-full flex-col justify-between gap-3' : 'space-y-2.5'}>
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold" style={{ color: theme.colors.text }}>
               API Availability
@@ -97,13 +98,13 @@ export const TremorBlockPreview: React.FC<{
 
     case 'incident_sla_card':
       return (
-        <div className="divide-y rounded-lg border text-[11px]" style={{ borderColor: theme.colors.border }}>
+        <div className={`divide-y rounded-lg border text-xs ${fill ? 'flex h-full w-full flex-col justify-evenly' : 'text-[11px]'}`} style={{ borderColor: theme.colors.border }}>
           {[
             ['Payments API', '99.99%', 'Operational', true],
             ['Auth Gateway', '99.98%', 'Operational', true],
             ['Webhooks Queue', '99.71%', 'Degraded', false],
           ].map(([name, uptime, status, ok]) => (
-            <div key={String(name)} className="flex items-center justify-between px-3 py-2" style={{ borderColor: theme.colors.border }}>
+            <div key={String(name)} className="flex flex-1 items-center justify-between px-3 py-2" style={{ borderColor: theme.colors.border }}>
               <span className="font-medium" style={{ color: theme.colors.text }}>{name}</span>
               <div className="flex items-center gap-2.5">
                 <span className="tabular-nums" style={{ color: theme.colors.textMuted }}>{uptime}</span>
@@ -124,7 +125,7 @@ export const TremorBlockPreview: React.FC<{
 
     case 'progress_bar_quota':
       return (
-        <div className="space-y-3">
+        <div className={fill ? 'flex h-full w-full flex-col justify-evenly gap-3' : 'space-y-3'}>
           <TremorProgressBar value={64} label="CPU Usage" valueLabel="64%" tone="primary" theme={theme} />
           <TremorProgressBar value={82} label="Memory Pool" valueLabel="82%" tone="warning" theme={theme} />
           <TremorProgressBar value={41} label="NVMe Storage" valueLabel="41%" tone="positive" theme={theme} />
@@ -134,13 +135,13 @@ export const TremorBlockPreview: React.FC<{
     case 'chart_tooltip_showcase':
       return (
         <div
-          className="mx-auto max-w-[230px] rounded-xl border text-[11px] shadow-md overflow-hidden"
+          className={`rounded-xl border text-[11px] shadow-sm overflow-hidden ${fill ? 'flex h-full w-full flex-col justify-between' : 'mx-auto max-w-[230px] shadow-md'}`}
           style={{ borderColor: theme.colors.borderStrong, backgroundColor: theme.colors.surface }}
         >
           <div className="border-b px-3 py-2 font-semibold" style={{ borderColor: theme.colors.border, color: theme.colors.text }}>
             Dec 18, 2026
           </div>
-          <div className="space-y-1.5 px-3 py-2.5">
+          <div className="flex flex-1 flex-col justify-evenly space-y-1.5 px-3 py-2.5">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5" style={{ color: theme.colors.textSecondary }}>
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: theme.colors.primary }} />
@@ -161,45 +162,55 @@ export const TremorBlockPreview: React.FC<{
 
     case 'category_bar':
       return (
-        <TremorCategoryBar
-          segments={[
-            { label: 'Compute', value: 52 },
-            { label: 'Database', value: 25 },
-            { label: 'Storage', value: 13 },
-            { label: 'Network', value: 10 },
-          ]}
-          markerPct={75}
-          markerLabel="Target: 75%"
-          theme={theme}
-        />
+        <div className={fill ? 'flex h-full w-full flex-col justify-center' : ''}>
+          <TremorCategoryBar
+            segments={[
+              { label: 'Compute', value: 52 },
+              { label: 'Database', value: 25 },
+              { label: 'Storage', value: 13 },
+              { label: 'Network', value: 10 },
+            ]}
+            markerPct={75}
+            markerLabel="Target: 75%"
+            theme={theme}
+          />
+        </div>
       );
 
     case 'ranked_bar_list':
       return (
-        <TremorBarList
-          data={[
-            { name: 'Organic Search', value: 184000, displayValue: '$184K' },
-            { name: 'Direct / Brand', value: 142000, displayValue: '$142K' },
-            { name: 'Partner Referrals', value: 96000, displayValue: '$96K' },
-            { name: 'LinkedIn Ads', value: 68000, displayValue: '$68K' },
-          ]}
-          theme={theme}
-        />
+        <div className={fill ? 'flex h-full w-full flex-col justify-evenly' : ''}>
+          <TremorBarList
+            data={[
+              { name: 'Organic Search', value: 184000, displayValue: '$184K' },
+              { name: 'Direct / Brand', value: 142000, displayValue: '$142K' },
+              { name: 'Partner Referrals', value: 96000, displayValue: '$96K' },
+              { name: 'LinkedIn Ads', value: 68000, displayValue: '$68K' },
+            ]}
+            theme={theme}
+          />
+        </div>
       );
 
     case 'grid_list_workspaces':
       return (
-        <div className="grid grid-cols-3 gap-2 text-[11px]">
+        <div className={`grid grid-cols-3 gap-2.5 text-xs ${fill ? 'h-full w-full items-stretch' : 'text-[11px]'}`}>
           {[
             ['Northstar', 'us-east · 142', 'Active'],
             ['Helios', 'eu-west · 88', 'Active'],
             ['Kestrel', 'ap-south · 54', 'Trial'],
           ].map(([name, meta, status]) => (
-            <div key={name} className="rounded-lg border p-2.5" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>
-              <div className="font-semibold truncate" style={{ color: theme.colors.text }}>{name}</div>
-              <div className="mt-0.5 text-[10px] truncate" style={{ color: theme.colors.textMuted }}>{meta}</div>
+            <div
+              key={name}
+              className={`rounded-lg border p-3 ${fill ? 'flex flex-col justify-between' : 'p-2.5'}`}
+              style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}
+            >
+              <div>
+                <div className="font-semibold truncate" style={{ color: theme.colors.text }}>{name}</div>
+                <div className="mt-0.5 text-[10px] truncate" style={{ color: theme.colors.textMuted }}>{meta}</div>
+              </div>
               <span
-                className="mt-1.5 inline-block rounded-full px-1.5 py-0.5 text-[9px] font-semibold"
+                className="mt-1.5 inline-block self-start rounded-full px-1.5 py-0.5 text-[9px] font-semibold"
                 style={{
                   backgroundColor: status === 'Active' ? theme.colors.positiveSoft : theme.colors.infoSoft,
                   color: status === 'Active' ? theme.colors.positive : theme.colors.info,
@@ -214,18 +225,18 @@ export const TremorBlockPreview: React.FC<{
 
     case 'spark_chart_grid':
       return (
-        <div className="grid grid-cols-3 gap-2.5">
-          <div className="space-y-1">
+        <div className={`grid grid-cols-3 gap-3 ${fill ? 'h-full w-full items-stretch' : 'gap-2.5'}`}>
+          <div className={fill ? 'flex flex-col gap-1.5 min-h-0' : 'space-y-1'}>
             <div className="text-[10px] font-medium" style={{ color: theme.colors.textMuted }}>SparkArea</div>
-            <TremorSparkAreaChart data={SPARK_SAMPLE} height={38} theme={theme} />
+            <TremorSparkAreaChart data={SPARK_SAMPLE} height={38} fill={fill} theme={theme} />
           </div>
-          <div className="space-y-1">
+          <div className={fill ? 'flex flex-col gap-1.5 min-h-0' : 'space-y-1'}>
             <div className="text-[10px] font-medium" style={{ color: theme.colors.textMuted }}>SparkLine</div>
-            <TremorSparkLineChart data={SPARK_SAMPLE} height={38} theme={theme} />
+            <TremorSparkLineChart data={SPARK_SAMPLE} height={38} fill={fill} theme={theme} />
           </div>
-          <div className="space-y-1">
+          <div className={fill ? 'flex flex-col gap-1.5 min-h-0' : 'space-y-1'}>
             <div className="text-[10px] font-medium" style={{ color: theme.colors.textMuted }}>SparkBar</div>
-            <TremorSparkBarChart data={SPARK_SAMPLE} height={38} theme={theme} />
+            <TremorSparkBarChart data={SPARK_SAMPLE} height={38} fill={fill} theme={theme} />
           </div>
         </div>
       );
@@ -236,22 +247,30 @@ export const TremorBlockPreview: React.FC<{
           bars={[310, 342, 368, 394, 428, 462]}
           line={[64, 67, 66, 71, 73, 76]}
           labels={['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']}
+          fill={fill}
           theme={theme}
         />
       );
 
     case 'stacked_area_card':
       return (
-        <svg viewBox="0 0 320 96" className="h-24 w-full" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0,40 L64,34 L128,26 L192,18 L256,12 L320,6 L320,96 L0,96 Z" fill={theme.chartPalette[2]} fillOpacity={0.22} />
-          <path d="M0,58 L64,52 L128,45 L192,38 L256,30 L320,22 L320,96 L0,96 Z" fill={theme.chartPalette[0]} fillOpacity={0.3} />
-          <path d="M0,74 L64,69 L128,64 L192,58 L256,52 L320,46 L320,96 L0,96 Z" fill={theme.chartPalette[1]} fillOpacity={0.4} />
-        </svg>
+        <div className={fill ? 'flex h-full min-h-[110px] w-full flex-col' : ''}>
+          <svg
+            viewBox="0 0 320 96"
+            className={fill ? 'h-full w-full flex-1' : 'h-24 w-full'}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path d="M0,40 L64,34 L128,26 L192,18 L256,12 L320,6 L320,96 L0,96 Z" fill={theme.chartPalette[2]} fillOpacity={0.22} />
+            <path d="M0,58 L64,52 L128,45 L192,38 L256,30 L320,22 L320,96 L0,96 Z" fill={theme.chartPalette[0]} fillOpacity={0.3} />
+            <path d="M0,74 L64,69 L128,64 L192,58 L256,52 L320,46 L320,96 L0,96 Z" fill={theme.chartPalette[1]} fillOpacity={0.4} />
+          </svg>
+        </div>
       );
 
     case 'grouped_bar_chart':
       return (
-        <div className="flex h-24 items-end gap-4 px-2">
+        <div className={`flex items-end gap-4 px-2 ${fill ? 'h-full min-h-[110px] w-full' : 'h-24'}`}>
           {[
             ['Q1', 46, 58],
             ['Q2', 55, 74],
@@ -259,11 +278,11 @@ export const TremorBlockPreview: React.FC<{
             ['Q4', 76, 100],
           ].map(([label, prev, curr]) => (
             <div key={String(label)} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-              <div className="flex h-full items-end gap-1">
-                <div className="w-3 rounded-t-sm" style={{ height: `${prev}%`, backgroundColor: theme.colors.borderStrong }} />
-                <div className="w-3 rounded-t-sm" style={{ height: `${curr}%`, backgroundColor: theme.colors.primary }} />
+              <div className="flex h-full w-full items-end justify-center gap-1.5">
+                <div className={fill ? 'w-1/3 max-w-8 rounded-t-sm' : 'w-3 rounded-t-sm'} style={{ height: `${prev}%`, backgroundColor: theme.colors.borderStrong }} />
+                <div className={fill ? 'w-1/3 max-w-8 rounded-t-sm' : 'w-3 rounded-t-sm'} style={{ height: `${curr}%`, backgroundColor: theme.colors.primary }} />
               </div>
-              <span className="text-[10px]" style={{ color: theme.colors.textMuted }}>{label}</span>
+              <span className="shrink-0 text-[10px]" style={{ color: theme.colors.textMuted }}>{label}</span>
             </div>
           ))}
         </div>
@@ -271,10 +290,17 @@ export const TremorBlockPreview: React.FC<{
 
     case 'multi_line_chart':
       return (
-        <svg viewBox="0 0 320 82" className="h-20 w-full" aria-hidden="true">
-          <line x1="0" y1="20" x2="320" y2="20" stroke={theme.colors.warning} strokeDasharray="4 4" strokeWidth="1.5" />
-          <path d="M0,52 L64,40 L128,56 L192,34 L256,48 L320,62" fill="none" stroke={theme.colors.primary} strokeWidth="2.5" strokeLinecap="round" />
-        </svg>
+        <div className={fill ? 'flex h-full min-h-[110px] w-full flex-col' : ''}>
+          <svg
+            viewBox="0 0 320 82"
+            className={fill ? 'h-full w-full flex-1' : 'h-20 w-full'}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <line x1="0" y1="20" x2="320" y2="20" stroke={theme.colors.warning} strokeDasharray="4 4" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            <path d="M0,52 L64,40 L128,56 L192,34 L256,48 L320,62" fill="none" stroke={theme.colors.primary} strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          </svg>
+        </div>
       );
 
     case 'donut_chart_legend':
@@ -287,13 +313,14 @@ export const TremorBlockPreview: React.FC<{
             { label: 'Social', value: 8, display: '8%' },
           ]}
           totalLabel="300K"
+          fill={fill}
           theme={theme}
         />
       );
 
     case 'progress_circle_goal':
       return (
-        <div className="flex items-center gap-4">
+        <div className={`flex items-center gap-4 ${fill ? 'h-full w-full justify-center' : ''}`}>
           <TremorProgressCircle value={84} theme={theme} />
           <div>
             <div className="text-sm font-semibold" style={{ color: theme.colors.text }}>Annual Quota</div>
@@ -304,33 +331,37 @@ export const TremorBlockPreview: React.FC<{
 
     case 'callout_banner':
       return (
-        <TremorCallout
-          tone="warning"
-          title="Queue latency crossed 180ms in eu-central-1"
-          body="Autoscaling added 2 worker replicas. Raise minReplicas to 10 ahead of peak traffic."
-          theme={theme}
-        />
+        <div className={fill ? 'flex h-full w-full flex-col justify-center' : ''}>
+          <TremorCallout
+            tone="warning"
+            title="Queue latency crossed 180ms in eu-central-1"
+            body="Autoscaling added 2 worker replicas. Raise minReplicas to 10 ahead of peak traffic."
+            theme={theme}
+          />
+        </div>
       );
 
     case 'announcement_banner':
       return (
-        <div
-          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-[11px]"
-          style={{ borderColor: theme.colors.primary, backgroundColor: theme.colors.primarySoft, color: theme.colors.text }}
-        >
-          <span className="flex items-center gap-1.5 font-medium">
-            <Bell className="h-3.5 w-3.5 shrink-0" style={{ color: theme.colors.primary }} />
-            Postgres 17 cutover scheduled Sunday 02:00 UTC.
-          </span>
-          <span className="rounded-md px-2 py-1 text-[10px] font-semibold" style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>
-            Checklist
-          </span>
+        <div className={fill ? 'flex h-full w-full flex-col justify-center' : ''}>
+          <div
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-xs"
+            style={{ borderColor: theme.colors.primary, backgroundColor: theme.colors.primarySoft, color: theme.colors.text }}
+          >
+            <span className="flex items-center gap-1.5 font-medium">
+              <Bell className="h-3.5 w-3.5 shrink-0" style={{ color: theme.colors.primary }} />
+              Postgres 17 cutover scheduled Sunday 02:00 UTC.
+            </span>
+            <span className="rounded-md px-2 py-1 text-[10px] font-semibold" style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>
+              Checklist
+            </span>
+          </div>
         </div>
       );
 
     case 'onboarding_feed':
       return (
-        <ol className="space-y-2 text-[11px]">
+        <ol className={`text-xs ${fill ? 'flex h-full w-full flex-col justify-evenly gap-2' : 'space-y-2 text-[11px]'}`}>
           {[
             ['Connect data source', true],
             ['Configure team SSO', true],
@@ -361,7 +392,7 @@ export const TremorBlockPreview: React.FC<{
     case 'empty_state_card':
       return (
         <div
-          className="flex flex-col items-center justify-center rounded-lg border border-dashed py-6 text-center"
+          className={`flex flex-col items-center justify-center rounded-lg border border-dashed text-center ${fill ? 'h-full w-full flex-1' : 'py-6'}`}
           style={{ borderColor: theme.colors.borderStrong, backgroundColor: theme.colors.canvas }}
         >
           <Inbox className="h-6 w-6 opacity-50" style={{ color: theme.colors.textMuted }} />
@@ -372,9 +403,9 @@ export const TremorBlockPreview: React.FC<{
 
     case 'revenue_area_card':
       return (
-        <div className="space-y-2">
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold tabular-nums tracking-tight" style={{ color: theme.colors.text }}>$397K</span>
+        <div className={fill ? 'flex h-full min-h-0 w-full flex-col gap-2' : 'space-y-2'}>
+          <div className="flex shrink-0 items-baseline gap-2">
+            <span className={fill ? 'text-3xl font-bold tabular-nums tracking-tight' : 'text-2xl font-bold tabular-nums tracking-tight'} style={{ color: theme.colors.text }}>$397K</span>
             <span
               className="rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset tabular-nums"
               style={{ backgroundColor: theme.colors.positiveSoft, color: theme.colors.positive }}
@@ -382,19 +413,19 @@ export const TremorBlockPreview: React.FC<{
               +14.2%
             </span>
           </div>
-          <TremorSparkAreaChart data={[236, 266, 297, 332, 364, 397]} height={60} theme={theme} />
+          <TremorSparkAreaChart data={[236, 266, 297, 332, 364, 397]} height={60} fill={fill} theme={theme} />
         </div>
       );
 
     case 'compact_billing_table':
       return (
-        <div className="overflow-hidden rounded-lg border text-[11px]" style={{ borderColor: theme.colors.border }}>
-          <table className="w-full text-left">
+        <div className={`overflow-auto rounded-lg border ${fill ? 'flex h-full w-full flex-col text-xs' : 'text-[11px]'}`} style={{ borderColor: theme.colors.border }}>
+          <table className={`w-full text-left ${fill ? 'h-full' : ''}`}>
             <thead style={{ backgroundColor: theme.colors.surfaceMuted, color: theme.colors.textMuted }}>
               <tr>
-                <th className="px-3 py-1.5 font-semibold">Workspace</th>
-                <th className="px-3 py-1.5 text-right font-semibold">Amount</th>
-                <th className="px-3 py-1.5 font-semibold">Status</th>
+                <th className="px-3 py-2 font-semibold">Workspace</th>
+                <th className="px-3 py-2 text-right font-semibold">Amount</th>
+                <th className="px-3 py-2 font-semibold">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -404,9 +435,9 @@ export const TremorBlockPreview: React.FC<{
                 ['Kestrel Robotics', '$6,400', 'Pending'],
               ].map(([ws, amt, st]) => (
                 <tr key={ws} className="border-t" style={{ borderColor: theme.colors.border }}>
-                  <td className="px-3 py-1.5 font-medium" style={{ color: theme.colors.text }}>{ws}</td>
-                  <td className="px-3 py-1.5 text-right tabular-nums" style={{ color: theme.colors.textSecondary }}>{amt}</td>
-                  <td className="px-3 py-1.5">
+                  <td className="px-3 py-2 font-medium" style={{ color: theme.colors.text }}>{ws}</td>
+                  <td className="px-3 py-2 text-right tabular-nums" style={{ color: theme.colors.textSecondary }}>{amt}</td>
+                  <td className="px-3 py-2">
                     <span
                       className="rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
                       style={{
@@ -426,23 +457,25 @@ export const TremorBlockPreview: React.FC<{
 
     case 'table_actions_pagination':
       return (
-        <div
-          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-[11px]"
-          style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}
-        >
-          <span style={{ color: theme.colors.textMuted }}>
-            Showing <strong className="tabular-nums" style={{ color: theme.colors.text }}>1–10</strong> of 248 rows
-          </span>
-          <div className="flex items-center gap-1.5">
-            <span className="rounded-md border px-2 py-0.5 font-medium" style={{ borderColor: theme.colors.border }}>Prev</span>
-            <span className="rounded-md border px-2 py-0.5 font-medium" style={{ borderColor: theme.colors.border }}>Next</span>
+        <div className={fill ? 'flex h-full w-full flex-col justify-center' : ''}>
+          <div
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-xs"
+            style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}
+          >
+            <span style={{ color: theme.colors.textMuted }}>
+              Showing <strong className="tabular-nums" style={{ color: theme.colors.text }}>1–10</strong> of 248 rows
+            </span>
+            <div className="flex items-center gap-1.5">
+              <span className="rounded-md border px-2 py-0.5 font-medium" style={{ borderColor: theme.colors.border }}>Prev</span>
+              <span className="rounded-md border px-2 py-0.5 font-medium" style={{ borderColor: theme.colors.border }}>Next</span>
+            </div>
           </div>
         </div>
       );
 
     case 'billing_usage_meter':
       return (
-        <div className="space-y-2.5">
+        <div className={fill ? 'flex h-full w-full flex-col justify-center gap-3' : 'space-y-2.5'}>
           <div className="flex items-baseline justify-between">
             <span className="text-xs font-semibold" style={{ color: theme.colors.text }}>Growth Plan · API Quota</span>
             <span className="text-sm font-bold tabular-nums" style={{ color: theme.colors.text }}>$299/mo</span>
@@ -453,7 +486,7 @@ export const TremorBlockPreview: React.FC<{
 
     case 'filterbar_control':
       return (
-        <div className="flex flex-wrap items-center gap-2 text-[11px]">
+        <div className={`flex flex-wrap items-center gap-2 text-xs ${fill ? 'h-full w-full content-center' : 'text-[11px]'}`}>
           <div className="flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 flex-1 min-w-[120px]" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>
             <Search className="h-3 w-3 opacity-60" />
             <span style={{ color: theme.colors.textMuted }}>Search…</span>
@@ -468,7 +501,7 @@ export const TremorBlockPreview: React.FC<{
 
     case 'badges_showcase':
       return (
-        <div className="flex flex-wrap gap-1.5 text-[10px] font-semibold">
+        <div className={`flex flex-wrap gap-2 text-xs font-semibold ${fill ? 'h-full w-full content-center' : 'gap-1.5 text-[10px]'}`}>
           {[
             ['Healthy', theme.colors.positiveSoft, theme.colors.positive],
             ['Watch', theme.colors.warningSoft, theme.colors.warning],
@@ -486,7 +519,7 @@ export const TremorBlockPreview: React.FC<{
     case 'file_upload_dropzone':
       return (
         <div
-          className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed py-5 text-center"
+          className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed text-center ${fill ? 'h-full w-full flex-1' : 'py-5'}`}
           style={{ borderColor: theme.colors.borderStrong, backgroundColor: theme.colors.canvas }}
         >
           <Upload className="h-5 w-5" style={{ color: theme.colors.primary }} />
@@ -497,13 +530,13 @@ export const TremorBlockPreview: React.FC<{
 
     case 'account_access_card':
       return (
-        <div className="divide-y text-[11px]" style={{ borderColor: theme.colors.border }}>
+        <div className={`divide-y ${fill ? 'flex h-full w-full flex-col justify-evenly text-xs' : 'text-[11px]'}`} style={{ borderColor: theme.colors.border }}>
           {[
             ['MP', 'Maya Patel', 'Admin'],
             ['LC', 'Lucas Chen', 'Editor'],
             ['NR', 'Nadia Rossi', 'Viewer'],
           ].map(([init, name, role]) => (
-            <div key={name} className="flex items-center justify-between py-2" style={{ borderColor: theme.colors.border }}>
+            <div key={name} className="flex flex-1 items-center justify-between py-2" style={{ borderColor: theme.colors.border }}>
               <span className="flex items-center gap-2 font-medium" style={{ color: theme.colors.text }}>
                 <span className="flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold" style={{ backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}>
                   {init}
@@ -520,11 +553,11 @@ export const TremorBlockPreview: React.FC<{
 
     case 'page_shell_header':
       return (
-        <div className="space-y-3 border-b pb-0.5" style={{ borderColor: theme.colors.border }}>
+        <div className={`border-b pb-0.5 ${fill ? 'flex h-full w-full flex-col justify-between gap-3' : 'space-y-3'}`} style={{ borderColor: theme.colors.border }}>
           <div className="flex items-center justify-between gap-2">
             <div>
-              <div className="text-xs font-bold" style={{ color: theme.colors.text }}>Revenue Operations</div>
-              <div className="text-[10px]" style={{ color: theme.colors.textMuted }}>Q4 2026 Executive Summary</div>
+              <div className="text-sm font-bold" style={{ color: theme.colors.text }}>Revenue Operations</div>
+              <div className="text-[11px]" style={{ color: theme.colors.textMuted }}>Q4 2026 Executive Summary</div>
             </div>
             <span className="rounded-md px-2.5 py-1 text-[10px] font-semibold" style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>
               Export
@@ -540,7 +573,7 @@ export const TremorBlockPreview: React.FC<{
 
     case 'pricing_tiers_card':
       return (
-        <div className="grid grid-cols-3 gap-2 text-[11px]">
+        <div className={`grid grid-cols-3 gap-2.5 text-xs ${fill ? 'h-full w-full items-stretch' : 'text-[11px]'}`}>
           {[
             ['Starter', '$0', false],
             ['Growth', '$49', true],
@@ -548,14 +581,14 @@ export const TremorBlockPreview: React.FC<{
           ].map(([tier, price, feat]) => (
             <div
               key={String(tier)}
-              className="rounded-lg border p-2.5 text-center"
+              className={`rounded-lg border p-3 text-center ${fill ? 'flex flex-col justify-center' : 'p-2.5'}`}
               style={{
                 borderColor: feat ? theme.colors.primary : theme.colors.border,
                 backgroundColor: feat ? theme.colors.primarySoft : theme.colors.canvas,
               }}
             >
               <div className="font-semibold" style={{ color: theme.colors.text }}>{tier}</div>
-              <div className="mt-1 text-base font-bold tabular-nums" style={{ color: theme.colors.text }}>{price}</div>
+              <div className="mt-1 text-lg font-bold tabular-nums" style={{ color: theme.colors.text }}>{price}</div>
             </div>
           ))}
         </div>
@@ -563,11 +596,16 @@ export const TremorBlockPreview: React.FC<{
 
     case 'dialog_confirm_card':
       return (
-        <div className="rounded-xl border p-3.5 text-xs shadow-sm" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>
-          <div className="font-bold" style={{ color: theme.colors.text }}>Archive workspace?</div>
-          <p className="mt-1 text-[11px]" style={{ color: theme.colors.textMuted }}>
-            Exports pause immediately. Restorable within 30 days.
-          </p>
+        <div
+          className={`rounded-xl border p-3.5 text-xs shadow-sm ${fill ? 'flex h-full w-full flex-col justify-between' : ''}`}
+          style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}
+        >
+          <div>
+            <div className="font-bold" style={{ color: theme.colors.text }}>Archive workspace?</div>
+            <p className="mt-1 text-[11px]" style={{ color: theme.colors.textMuted }}>
+              Exports pause immediately. Restorable within 30 days.
+            </p>
+          </div>
           <div className="mt-3 flex justify-end gap-2 text-[10px] font-semibold">
             <span className="rounded-md border px-2.5 py-1" style={{ borderColor: theme.colors.border, color: theme.colors.textSecondary }}>Cancel</span>
             <span className="rounded-md px-2.5 py-1 text-white" style={{ backgroundColor: theme.colors.negative }}>Archive</span>

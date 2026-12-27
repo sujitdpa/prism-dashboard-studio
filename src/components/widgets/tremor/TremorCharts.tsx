@@ -5,8 +5,9 @@ export const TremorSparkAreaChart: React.FC<{
   data: number[];
   color?: string;
   height?: number;
+  fill?: boolean;
   theme: ThemeTokens;
-}> = ({ data, color, height = 44, theme }) => {
+}> = ({ data, color, height = 44, fill = false, theme }) => {
   const stroke = color || theme.colors.primary;
   const min = Math.min(...data);
   const max = Math.max(...data);
@@ -20,9 +21,15 @@ export const TremorSparkAreaChart: React.FC<{
   const area = `${line} L${width},${height} L0,${height} Z`;
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="w-full" style={{ height }} preserveAspectRatio="none" aria-hidden="true">
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      className={fill ? 'h-full min-h-[40px] w-full flex-1' : 'w-full'}
+      style={fill ? undefined : { height }}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
       <path d={area} fill={stroke} fillOpacity={0.16} />
-      <path d={line} fill="none" stroke={stroke} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={line} fill="none" stroke={stroke} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 };
@@ -31,8 +38,9 @@ export const TremorSparkLineChart: React.FC<{
   data: number[];
   color?: string;
   height?: number;
+  fill?: boolean;
   theme: ThemeTokens;
-}> = ({ data, color, height = 44, theme }) => {
+}> = ({ data, color, height = 44, fill = false, theme }) => {
   const stroke = color || theme.colors.positive;
   const min = Math.min(...data);
   const max = Math.max(...data);
@@ -45,8 +53,14 @@ export const TremorSparkLineChart: React.FC<{
   const line = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="w-full" style={{ height }} preserveAspectRatio="none" aria-hidden="true">
-      <path d={line} fill="none" stroke={stroke} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      className={fill ? 'h-full min-h-[40px] w-full flex-1' : 'w-full'}
+      style={fill ? undefined : { height }}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path d={line} fill="none" stroke={stroke} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 };
@@ -55,19 +69,24 @@ export const TremorSparkBarChart: React.FC<{
   data: number[];
   color?: string;
   height?: number;
+  fill?: boolean;
   theme: ThemeTokens;
-}> = ({ data, color, height = 44, theme }) => {
-  const fill = color || theme.colors.primary;
+}> = ({ data, color, height = 44, fill: stretch = false, theme }) => {
+  const barColor = color || theme.colors.primary;
   const max = Math.max(...data, 1);
   return (
-    <div className="flex w-full items-end gap-1" style={{ height }} aria-hidden="true">
+    <div
+      className={`flex w-full items-end gap-1 ${stretch ? 'h-full min-h-[40px] flex-1' : ''}`}
+      style={stretch ? undefined : { height }}
+      aria-hidden="true"
+    >
       {data.map((v, i) => (
         <div
           key={i}
           className="flex-1 rounded-t-[2px] transition-all"
           style={{
             height: `${Math.max(10, (v / max) * 100)}%`,
-            backgroundColor: fill,
+            backgroundColor: barColor,
             opacity: 0.45 + (i / Math.max(1, data.length - 1)) * 0.55,
           }}
         />
@@ -80,8 +99,9 @@ export const TremorComboPreview: React.FC<{
   bars: number[];
   line: number[];
   labels: string[];
+  fill?: boolean;
   theme: ThemeTokens;
-}> = ({ bars, line, labels, theme }) => {
+}> = ({ bars, line, labels, fill = false, theme }) => {
   const maxBar = Math.max(...bars, 1);
   const maxLine = Math.max(...line, 1);
   const minLine = Math.min(...line, 0);
@@ -94,13 +114,13 @@ export const TremorComboPreview: React.FC<{
   });
 
   return (
-    <div className="space-y-1.5">
-      <div className="relative h-28 w-full">
+    <div className={fill ? 'flex h-full min-h-0 w-full flex-col gap-1.5' : 'space-y-1.5'}>
+      <div className={fill ? 'relative w-full flex-1 min-h-[110px]' : 'relative h-28 w-full'}>
         <div className="flex h-full items-end gap-2 px-1">
           {bars.map((v, i) => (
             <div key={labels[i] ?? i} className="flex h-full flex-1 flex-col items-center justify-end">
               <div
-                className="w-full max-w-7 rounded-t-md"
+                className={fill ? 'w-full max-w-12 rounded-t-md' : 'w-full max-w-7 rounded-t-md'}
                 style={{
                   height: `${Math.max(8, (v / maxBar) * 84)}%`,
                   backgroundColor: theme.colors.primarySoft,
@@ -122,7 +142,7 @@ export const TremorComboPreview: React.FC<{
           />
         </svg>
       </div>
-      <div className="flex justify-between px-1 text-[10px] tabular-nums" style={{ color: theme.colors.textMuted }}>
+      <div className="flex shrink-0 justify-between px-1 text-[10px] tabular-nums" style={{ color: theme.colors.textMuted }}>
         {labels.map((l) => (
           <span key={l} className="flex-1 text-center truncate">{l}</span>
         ))}
@@ -134,16 +154,17 @@ export const TremorComboPreview: React.FC<{
 export const TremorDonutLegend: React.FC<{
   items: Array<{ label: string; value: number; display: string }>;
   totalLabel: string;
+  fill?: boolean;
   theme: ThemeTokens;
-}> = ({ items, totalLabel, theme }) => {
+}> = ({ items, totalLabel, fill = false, theme }) => {
   const total = items.reduce((acc, i) => acc + i.value, 0) || 1;
   const radius = 34;
   const c = 2 * Math.PI * radius;
   let offsetAcc = 0;
 
   return (
-    <div className="flex items-center gap-4">
-      <div className="relative h-24 w-24 shrink-0">
+    <div className={`flex w-full items-center ${fill ? 'h-full gap-6' : 'gap-4'}`}>
+      <div className={`relative shrink-0 ${fill ? 'h-32 w-32 sm:h-36 sm:w-36' : 'h-24 w-24'}`}>
         <svg viewBox="0 0 84 84" className="h-full w-full -rotate-90" aria-hidden="true">
           <circle cx="42" cy="42" r={radius} fill="none" stroke={theme.colors.surfaceMuted} strokeWidth="9" />
           {items.map((item, idx) => {
@@ -167,17 +188,17 @@ export const TremorDonutLegend: React.FC<{
           })}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-[11px] font-bold tabular-nums" style={{ color: theme.colors.text }}>
+          <span className={`${fill ? 'text-sm' : 'text-[11px]'} font-bold tabular-nums`} style={{ color: theme.colors.text }}>
             {totalLabel}
           </span>
         </div>
       </div>
-      <div className="flex-1 space-y-1.5 min-w-0 text-[11px]">
+      <div className="flex-1 space-y-2 min-w-0 text-xs">
         {items.map((item, idx) => (
           <div key={item.label} className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5 truncate" style={{ color: theme.colors.textSecondary }}>
+            <span className="flex items-center gap-2 truncate" style={{ color: theme.colors.textSecondary }}>
               <span
-                className="h-2 w-2 shrink-0 rounded-full"
+                className="h-2.5 w-2.5 shrink-0 rounded-full"
                 style={{ backgroundColor: theme.chartPalette[idx % theme.chartPalette.length] }}
               />
               <span className="truncate">{item.label}</span>

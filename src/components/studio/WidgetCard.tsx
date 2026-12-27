@@ -40,7 +40,7 @@ export const WidgetCard: React.FC<WidgetCardProps> = ({
 
   return (
     <div
-      className="widget-card-root group relative flex h-full flex-col overflow-hidden border p-4 theme-transition"
+      className="widget-card-root group relative flex h-full min-h-0 w-full flex-col overflow-hidden border p-3.5 theme-transition"
       style={{
         backgroundColor: theme.colors.surface,
         borderColor: theme.colors.border,
@@ -48,7 +48,7 @@ export const WidgetCard: React.FC<WidgetCardProps> = ({
         boxShadow: theme.colors.shadow,
       }}
     >
-      <div className="mb-2 flex items-start justify-between gap-2">
+      <div className="mb-2 flex shrink-0 items-start justify-between gap-2">
         <div className="flex items-start gap-1.5 min-w-0">
           {editing && (
             <span
@@ -135,7 +135,7 @@ export const WidgetCard: React.FC<WidgetCardProps> = ({
         </div>
       </div>
 
-      <div className="flex-1 min-h-0">
+      <div className="flex flex-1 min-h-0 w-full flex-col">
         {widget.type === 'kpi_card' ? (
           <KpiCardWidget widget={widget} theme={theme} />
         ) : widget.type === 'data_table' ? (

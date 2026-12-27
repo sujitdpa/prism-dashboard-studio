@@ -31,8 +31,8 @@ export const AllocationGridWidget: React.FC<AllocationGridWidgetProps> = ({ widg
   while (cells.length < 100) cells.push(normalized.length - 1);
 
   return (
-    <div className="flex h-full flex-col justify-between gap-3 sm:flex-row sm:items-center">
-      <div className="grid shrink-0 grid-cols-10 gap-1 w-full max-w-[196px] mx-auto sm:mx-0" role="img" aria-label={widget.title}>
+    <div className="flex h-full w-full flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="grid shrink-0 grid-cols-10 gap-1 w-full max-w-[248px] mx-auto sm:mx-0" role="img" aria-label={widget.title}>
         {cells.map((segIdx, cellIdx) => {
           const seg = normalized[segIdx];
           const dimmed = hoveredIdx !== null && hoveredIdx !== segIdx;

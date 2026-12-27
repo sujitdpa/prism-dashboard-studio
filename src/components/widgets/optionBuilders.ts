@@ -68,10 +68,10 @@ export function buildEChartOption(
             }
           : { show: false },
         grid: {
-          left: 12,
-          right: 16,
-          top: 20,
-          bottom: showLegend ? 36 : 16,
+          left: 6,
+          right: 10,
+          top: 12,
+          bottom: showLegend ? 28 : 8,
           containLabel: true,
         },
         xAxis: {
@@ -103,7 +103,7 @@ export function buildEChartOption(
             symbol: 'circle',
             symbolSize: 6,
             showSymbol: rows.length <= 12,
-            barMaxWidth: 34,
+            barMaxWidth: 48,
             itemStyle: {
               color: seriesColor,
               borderRadius: seriesType === 'bar' ? [6, 6, 0, 0] : 0,
@@ -158,7 +158,7 @@ export function buildEChartOption(
           axisPointer: { type: 'shadow' },
           valueFormatter: (v) => formatMetricValue(v, widget.format, widget.unit),
         },
-        grid: { left: 12, right: 48, top: 12, bottom: 12, containLabel: true },
+        grid: { left: 6, right: 42, top: 6, bottom: 6, containLabel: true },
         xAxis: {
           type: 'value',
           splitLine: { lineStyle: { color: theme.colors.gridLine, type: 'dashed' } },
@@ -257,8 +257,8 @@ export function buildEChartOption(
         series: [
           {
             type: 'pie',
-            radius: isDonut ? ['54%', '78%'] : '74%',
-            center: ['50%', showLegend ? '44%' : '50%'],
+            radius: isDonut ? ['58%', '86%'] : '84%',
+            center: ['50%', showLegend ? '45%' : '50%'],
             avoidLabelOverlap: true,
             itemStyle: {
               borderRadius: isDonut ? 6 : 3,
@@ -294,10 +294,10 @@ export function buildEChartOption(
         series: [
           {
             type: 'funnel',
-            left: '6%',
-            top: 16,
-            bottom: 16,
-            width: '88%',
+            left: '2%',
+            top: 8,
+            bottom: 8,
+            width: '96%',
             minSize: '18%',
             maxSize: '100%',
             sort: 'descending',
@@ -353,7 +353,7 @@ export function buildEChartOption(
                 textStyle: { color: theme.colors.textSecondary, fontSize: 11 },
               }
             : { show: false },
-        grid: { left: 16, right: 20, top: 20, bottom: groups.size > 1 ? 42 : 28, containLabel: true },
+        grid: { left: 8, right: 12, top: 14, bottom: groups.size > 1 ? 36 : 22, containLabel: true },
         xAxis: {
           type: 'value',
           name: widget.xLabel || widget.xKey,
@@ -402,7 +402,7 @@ export function buildEChartOption(
             return `<strong>${widget.yLabels[y] ?? y} · ${widget.xLabels[x] ?? x}</strong><br/>Value: ${formatMetricValue(v, widget.format, widget.unit)}`;
           },
         },
-        grid: { left: 10, right: 16, top: 10, bottom: 42, containLabel: true },
+        grid: { left: 4, right: 8, top: 6, bottom: 38, containLabel: true },
         xAxis: {
           type: 'category',
           data: widget.xLabels,
@@ -462,8 +462,8 @@ export function buildEChartOption(
           textStyle: { color: theme.colors.textSecondary, fontSize: 11 },
         },
         radar: {
-          radius: '64%',
-          center: ['50%', '45%'],
+          radius: '74%',
+          center: ['50%', '46%'],
           indicator: widget.indicators,
           axisName: { color: theme.colors.textSecondary, fontSize: 11 },
           splitLine: { lineStyle: { color: theme.colors.gridLine } },
@@ -503,8 +503,8 @@ export function buildEChartOption(
             max: widget.max,
             startAngle: 205,
             endAngle: -25,
-            radius: '90%',
-            center: ['50%', '58%'],
+            radius: '98%',
+            center: ['50%', '62%'],
             progress: {
               show: true,
               roundCap: true,
@@ -559,8 +559,8 @@ export function buildEChartOption(
         visualMap: {
           min,
           max: max === min ? min + 1 : max,
-          left: 12,
-          bottom: 8,
+          left: 8,
+          bottom: 4,
           calculable: false,
           itemWidth: 10,
           itemHeight: 80,
@@ -578,6 +578,8 @@ export function buildEChartOption(
             type: 'map',
             map: mapName,
             roam: true,
+            layoutCenter: ['52%', '50%'],
+            layoutSize: widget.mapScope === 'us' ? '115%' : '120%',
             scaleLimit: { min: 0.9, max: 6 },
             itemStyle: {
               areaColor: theme.colors.mapEmpty,

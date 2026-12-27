@@ -21,12 +21,17 @@ export const EChartWidget: React.FC<EChartWidgetProps> = ({ widget, rows, theme 
     const chart = echarts.init(el, undefined, { renderer: 'canvas' });
     instanceRef.current = chart;
 
+    let raf = 0;
     const observer = new ResizeObserver(() => {
-      chart.resize();
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        chart.resize();
+      });
     });
     observer.observe(el);
 
     return () => {
+      cancelAnimationFrame(raf);
       observer.disconnect();
       chart.dispose();
       instanceRef.current = null;
@@ -50,7 +55,7 @@ export const EChartWidget: React.FC<EChartWidgetProps> = ({ widget, rows, theme 
   return (
     <div
       ref={containerRef}
-      className="h-full w-full min-h-[160px]"
+      className="h-full w-full flex-1 min-h-0"
       aria-label={`${widget.title} chart`}
     />
   );

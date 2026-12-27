@@ -28,7 +28,7 @@ export const FloorPlanWidget: React.FC<FloorPlanWidgetProps> = ({ widget, theme 
   return (
     <div className="flex h-full flex-col gap-2.5">
       <div
-        className="relative flex-1 min-h-[170px] overflow-hidden rounded-xl border"
+        className="relative flex-1 min-h-0 overflow-hidden rounded-xl border"
         style={{
           borderColor: theme.colors.border,
           backgroundColor: theme.colors.canvas,
@@ -49,7 +49,7 @@ export const FloorPlanWidget: React.FC<FloorPlanWidgetProps> = ({ widget, theme 
           </div>
         )}
 
-        <svg viewBox="0 0 100 62" className="h-full w-full p-2" preserveAspectRatio="xMidYMid meet" role="img" aria-label={widget.title}>
+        <svg viewBox="0 0 100 62" className="h-full w-full" preserveAspectRatio="xMidYMid meet" role="img" aria-label={widget.title}>
           {/* Outer architectural wall frame */}
           <rect
             x="2"

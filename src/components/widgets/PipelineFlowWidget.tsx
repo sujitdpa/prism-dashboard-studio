@@ -24,8 +24,8 @@ function stageTone(status: string, theme: ThemeTokens) {
 
 export const PipelineFlowWidget: React.FC<PipelineFlowWidgetProps> = ({ widget, theme }) => {
   return (
-    <div className="flex h-full items-center overflow-x-auto pb-1">
-      <div className="flex min-w-max items-stretch gap-2 w-full">
+    <div className="flex h-full min-h-0 w-full items-stretch overflow-x-auto pb-0.5">
+      <div className="flex h-full min-w-max flex-1 items-stretch gap-2 w-full">
         {widget.stages.map((stage, idx) => {
           const tone = stageTone(stage.status, theme);
           return (

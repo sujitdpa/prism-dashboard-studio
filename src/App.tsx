@@ -50,6 +50,7 @@ import {
 import { tryParsePrismDashboardJson } from '@/lib/exporters/jsonCsv.js';
 import { dashboardStore, type SavedDashboardMeta } from '@/lib/store.js';
 import type { ActiveFilterValues } from '@/lib/filterEngine.js';
+import { reflowLayoutAfterDelete } from '@/lib/layoutReflow.js';
 import { BriefView } from '@/components/brief/BriefView.js';
 import { PlanReviewView } from '@/components/plan/PlanReviewView.js';
 import { DashboardCanvas } from '@/components/studio/DashboardCanvas.js';
@@ -1020,11 +1021,15 @@ export function App() {
               }}
               onDeleteWidget={(id) => {
                 if (activeTab.widgets.length <= 1) return;
-                updateActiveTab((tab) => ({
-                  ...tab,
-                  widgets: tab.widgets.filter((w) => w.id !== id),
-                  layout: tab.layout.filter((l) => l.i !== id),
-                }));
+                updateActiveTab((tab) => {
+                  const nextWidgets = tab.widgets.filter((w) => w.id !== id);
+                  const nextLayout = tab.layout.filter((l) => l.i !== id);
+                  return {
+                    ...tab,
+                    widgets: nextWidgets,
+                    layout: reflowLayoutAfterDelete(nextWidgets, nextLayout),
+                  };
+                });
               }}
               onSwapWidgetType={(id, nextType: WidgetType) => {
                 updateActiveTab((tab) => ({
