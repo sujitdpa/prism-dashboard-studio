@@ -246,7 +246,7 @@ export function buildTabUserPrompt(
     profile
       ? `DATASET:\n${formatDatasetContextForPrompt(profile)}`
       : 'No dataset uploaded — invent realistic, specific real-world entities matching the context (no generic Cohort A / Item 1 placeholders).',
-    `Keep id="${tab.id}", label="${tab.label}", icon="${tab.icon}". Include every widget from TAB TO BUILD.`,
+    `Keep id="${tab.id}", label="${tab.label}", icon="${tab.icon}", description="${tab.purpose}". Include ONLY the exact ${tab.widgets.length} widget(s) listed in TAB TO BUILD — match each widget's exact title, type, and use its rationale as the subtitle/content focus. Do NOT add, invent, or re-add any deleted or unlisted widgets.`,
   ].join('\n\n');
 }
 

@@ -31,7 +31,6 @@ import {
   parseAndValidateTab,
 } from './validator.js';
 import {
-  ensureTenDashboardTabs,
   ensureTenPlanTabs,
   materializeSupplementalTab,
 } from './tenViewsExpander.js';
@@ -404,7 +403,7 @@ export async function generateFullDashboard(
     ? { records: profile.sampleRows.slice(0, 200) }
     : {};
 
-  const dashboard: DashboardSpec = ensureTenDashboardTabs({
+  const dashboard: DashboardSpec = {
     schemaVersion: '1.0',
     id: `dash_${Date.now().toString(36)}`,
     createdAt: now,
@@ -429,7 +428,7 @@ export async function generateFullDashboard(
     tabs: tabResults.map((r) => r.data),
     generatedBy: anyLiveGemini ? 'gemini' : 'demo',
     model: usedModel,
-  });
+  };
 
   return {
     dashboard,

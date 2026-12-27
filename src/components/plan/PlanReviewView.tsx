@@ -76,12 +76,13 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
   };
 
   const addWidget = (tabId: string) => {
+    const newId = `w_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     updateTab(tabId, (t) => ({
       ...t,
       widgets: [
         ...t.widgets,
         {
-          id: `w_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          id: newId,
           title: 'New Insight Widget',
           type: 'bar',
           sizeHint: 'md',
@@ -89,6 +90,11 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
         },
       ],
     }));
+    window.setTimeout(() => {
+      const el = document.getElementById(`plan-widget-title-${newId}`) as HTMLInputElement | null;
+      el?.focus();
+      el?.select();
+    }, 0);
   };
 
   return (
@@ -229,26 +235,30 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
             }}
           >
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-1 items-center gap-3 min-w-[200px]">
+              <div className="flex flex-1 items-start gap-3 min-w-[220px]">
                 <span
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold"
+                  className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold"
                   style={{ backgroundColor: 'var(--d-primary-soft)', color: 'var(--d-primary)' }}
                 >
                   {tabIdx + 1}
                 </span>
-                <div className="flex-1 min-w-0">
+                <div className="flex-1 min-w-0 space-y-1">
                   <input
                     type="text"
                     value={tab.label}
+                    aria-label={`Section ${tabIdx + 1} heading`}
+                    placeholder="Section heading..."
                     onChange={(e) => updateTab(tab.id, (t) => ({ ...t, label: e.target.value }))}
-                    className="w-full max-w-xs bg-transparent text-base font-semibold outline-none"
+                    className="w-full max-w-sm rounded-lg border border-transparent bg-transparent px-2 py-0.5 -ml-2 text-base font-semibold outline-none transition hover:border-slate-300/60 focus:border-indigo-500/60 focus:bg-[var(--d-canvas)]"
                     style={{ color: 'var(--d-text)' }}
                   />
                   <input
                     type="text"
                     value={tab.purpose}
+                    aria-label={`Section ${tabIdx + 1} description`}
+                    placeholder="Describe what this section covers..."
                     onChange={(e) => updateTab(tab.id, (t) => ({ ...t, purpose: e.target.value }))}
-                    className="w-full bg-transparent text-xs outline-none"
+                    className="w-full rounded-lg border border-transparent bg-transparent px-2 py-0.5 -ml-2 text-xs outline-none transition hover:border-slate-300/60 focus:border-indigo-500/60 focus:bg-[var(--d-canvas)]"
                     style={{ color: 'var(--d-text-muted)' }}
                   />
                 </div>
@@ -274,7 +284,8 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
                     onClick={() => removeTab(tab.id)}
                     className="rounded-lg border p-1.5 hover:opacity-80 cursor-pointer"
                     style={{ borderColor: 'var(--d-border)', color: 'var(--d-negative)' }}
-                    title="Remove tab"
+                    title="Delete section"
+                    aria-label={`Delete section ${tab.label}`}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -282,17 +293,20 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
               </div>
             </div>
 
-            <div className="grid gap-2.5 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2">
               {tab.widgets.map((w) => (
                 <div
                   key={w.id}
-                  className="flex flex-col gap-2 rounded-xl border p-3"
+                  className="flex flex-col gap-2.5 rounded-xl border p-3.5"
                   style={{ borderColor: 'var(--d-border)', backgroundColor: 'var(--d-canvas)' }}
                 >
                   <div className="flex items-center gap-2">
                     <input
+                      id={`plan-widget-title-${w.id}`}
                       type="text"
                       value={w.title}
+                      aria-label="Widget heading"
+                      placeholder="Enter widget heading..."
                       onChange={(e) =>
                         updateTab(tab.id, (t) => ({
                           ...t,
@@ -301,8 +315,12 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
                           ),
                         }))
                       }
-                      className="flex-1 min-w-0 bg-transparent text-xs font-semibold outline-none"
-                      style={{ color: 'var(--d-text)' }}
+                      className="flex-1 min-w-0 rounded-lg border px-2.5 py-1.5 text-xs font-semibold outline-none focus:ring-2 focus:ring-indigo-500/30"
+                      style={{
+                        borderColor: 'var(--d-border)',
+                        backgroundColor: 'var(--d-surface)',
+                        color: 'var(--d-text)',
+                      }}
                     />
                     {tab.widgets.length > 1 && (
                       <button
@@ -313,17 +331,39 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
                             widgets: t.widgets.filter((item) => item.id !== w.id),
                           }))
                         }
-                        className="opacity-50 hover:opacity-100 cursor-pointer"
-                        style={{ color: 'var(--d-text-muted)' }}
-                        aria-label={`Remove ${w.title}`}
+                        className="rounded-md p-1 opacity-60 hover:opacity-100 cursor-pointer"
+                        style={{ color: 'var(--d-negative)' }}
+                        title="Delete widget"
+                        aria-label={`Delete ${w.title}`}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     )}
                   </div>
-                  <div className="flex items-center gap-2">
+                  <textarea
+                    rows={2}
+                    value={w.rationale}
+                    aria-label={`Description for ${w.title}`}
+                    placeholder="Describe what this widget should show..."
+                    onChange={(e) =>
+                      updateTab(tab.id, (t) => ({
+                        ...t,
+                        widgets: t.widgets.map((item) =>
+                          item.id === w.id ? { ...item, rationale: e.target.value } : item
+                        ),
+                      }))
+                    }
+                    className="w-full resize-none rounded-lg border px-2.5 py-1.5 text-[11px] leading-relaxed outline-none focus:ring-2 focus:ring-indigo-500/30"
+                    style={{
+                      borderColor: 'var(--d-border)',
+                      backgroundColor: 'var(--d-surface)',
+                      color: 'var(--d-text-secondary)',
+                    }}
+                  />
+                  <div className="flex items-center justify-between gap-2">
                     <select
                       value={w.type}
+                      aria-label={`Widget type for ${w.title}`}
                       onChange={(e) =>
                         updateTab(tab.id, (t) => ({
                           ...t,
@@ -332,7 +372,7 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
                           ),
                         }))
                       }
-                      className="rounded-lg border px-2 py-1 text-[11px] font-medium outline-none"
+                      className="rounded-lg border px-2 py-1 text-[11px] font-medium outline-none cursor-pointer"
                       style={{
                         borderColor: 'var(--d-border)',
                         backgroundColor: 'var(--d-surface)',
@@ -345,8 +385,8 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
                         </option>
                       ))}
                     </select>
-                    <span className="text-[11px] truncate" style={{ color: 'var(--d-text-muted)' }}>
-                      {w.rationale}
+                    <span className="text-[10px] font-medium uppercase tracking-wider" style={{ color: 'var(--d-text-muted)' }}>
+                      {WIDGET_REGISTRY[w.type].category}
                     </span>
                   </div>
                 </div>

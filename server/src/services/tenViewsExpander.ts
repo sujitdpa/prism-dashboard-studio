@@ -208,10 +208,13 @@ function buildWidgetsForSupplementalTab(
     const matchedKey = presetIds.find((pid) => pw.id.endsWith(`_${pid}`));
     const preset = (matchedKey ? byId.get(matchedKey) : undefined) || presets[idx % presets.length];
     const cloned = structuredClone(preset.widget);
+    const editedSubtitle =
+      'rationale' in pw && typeof pw.rationale === 'string' ? pw.rationale.trim() : '';
     return {
       ...cloned,
       id: pw.id,
       title: pw.title || cloned.title,
+      subtitle: editedSubtitle || cloned.subtitle,
     } as WidgetSpec;
   });
 

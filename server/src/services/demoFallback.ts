@@ -22,7 +22,6 @@ import { repairTabLayout, sanitizeDashboardSpec } from './validator.js';
 import { matchExtraDemoBlueprint } from './extraDemoBlueprints.js';
 import { attachIndustryGraphic } from './industryGraphics.js';
 import {
-  ensureTenDashboardTabs,
   ensureTenPlanTabs,
   materializeSupplementalTab,
 } from './tenViewsExpander.js';
@@ -1569,32 +1568,38 @@ export function generateDemoDashboard(
     const widgets: WidgetSpec[] = planTab.widgets.map((pw) => {
       const existing = blueprint.widgets[pw.id];
       if (existing) {
-        return { ...structuredClone(existing), title: pw.title, type: pw.type } as WidgetSpec;
+        return {
+          ...structuredClone(existing),
+          title: pw.title,
+          type: pw.type,
+          subtitle: pw.rationale?.trim() || existing.subtitle,
+        } as WidgetSpec;
       }
       // Fallback for custom widgets added during Plan Review
       const id = pw.id;
+      const subtitle = pw.rationale?.trim() || undefined;
       if (pw.type === 'kpi_card') {
-        return { id, type: 'kpi_card', title: pw.title, value: 84.2, format: 'percent', delta: 4.5, deltaDirection: 'up', goodDirection: 'up', comparisonLabel: 'vs prior period', sparkline: [72, 75, 78, 80, 82, 84.2], status: 'positive' };
+        return { id, type: 'kpi_card', title: pw.title, subtitle, value: 84.2, format: 'percent', delta: 4.5, deltaDirection: 'up', goodDirection: 'up', comparisonLabel: subtitle || 'vs prior period', sparkline: [72, 75, 78, 80, 82, 84.2], status: 'positive' };
       }
       if (pw.type === 'insight_card') {
-        return { id, type: 'insight_card', title: pw.title, tone: 'info', headline: `${pw.title} highlights key upside`, summary: `Tailored to "${brief.intent.slice(0, 120)}".`, highlights: ['Top performers outpace benchmark by 18%.'], recommendedActions: ['Review top segment drivers weekly.'] };
+        return { id, type: 'insight_card', title: pw.title, subtitle, tone: 'info', headline: `${pw.title} highlights key upside`, summary: subtitle || `Tailored to "${brief.intent.slice(0, 120)}".`, highlights: ['Top performers outpace benchmark by 18%.'], recommendedActions: ['Review top segment drivers weekly.'] };
       }
       if (pw.type === 'gauge') {
-        return { id, type: 'gauge', title: pw.title, value: 81.5, min: 0, max: 100, target: 85, label: 'Target', format: 'percent' };
+        return { id, type: 'gauge', title: pw.title, subtitle, value: 81.5, min: 0, max: 100, target: 85, label: 'Target', format: 'percent' };
       }
       if (pw.type === 'geo_map') {
-        return { id, type: 'geo_map', title: pw.title, mapScope: 'world', mode: 'choropleth', format: 'currency', regions: [{ name: 'United States of America', value: 1840000 }, { name: 'United Kingdom', value: 490000 }, { name: 'Germany', value: 380000 }, { name: 'Canada', value: 295000 }] };
+        return { id, type: 'geo_map', title: pw.title, subtitle, mapScope: 'world', mode: 'choropleth', format: 'currency', regions: [{ name: 'United States of America', value: 1840000 }, { name: 'United Kingdom', value: 490000 }, { name: 'Germany', value: 380000 }, { name: 'Canada', value: 295000 }] };
       }
       if (pw.type === 'funnel') {
-        return { id, type: 'funnel', title: pw.title, nameKey: 'stage', valueKey: 'count', format: 'integer', inlineData: [{ stage: 'Interest', count: 1800 }, { stage: 'Qualified', count: 820 }, { stage: 'Active', count: 410 }, { stage: 'Converted', count: 195 }] };
+        return { id, type: 'funnel', title: pw.title, subtitle, nameKey: 'stage', valueKey: 'count', format: 'integer', inlineData: [{ stage: 'Interest', count: 1800 }, { stage: 'Qualified', count: 820 }, { stage: 'Active', count: 410 }, { stage: 'Converted', count: 195 }] };
       }
       if (pw.type === 'donut' || pw.type === 'pie') {
-        return { id, type: pw.type, title: pw.title, nameKey: 'label', valueKey: 'value', format: 'compact', inlineData: [{ label: 'Primary', value: 520 }, { label: 'Secondary', value: 310 }, { label: 'Other', value: 170 }] };
+        return { id, type: pw.type, title: pw.title, subtitle, nameKey: 'label', valueKey: 'value', format: 'compact', inlineData: [{ label: 'Primary', value: 520 }, { label: 'Secondary', value: 310 }, { label: 'Other', value: 170 }] };
       }
       if (pw.type === 'data_table') {
-        return { id, type: 'data_table', title: pw.title, datasetKey: 'records', columns: Object.keys((blueprint.datasets.records || [{}])[0] || {}).slice(0, 6).map((k) => ({ key: k, label: k, sortable: true })), pageSize: 8, searchable: true };
+        return { id, type: 'data_table', title: pw.title, subtitle, datasetKey: 'records', columns: Object.keys((blueprint.datasets.records || [{}])[0] || {}).slice(0, 6).map((k) => ({ key: k, label: k, sortable: true })), pageSize: 8, searchable: true };
       }
-      return { id, type: pw.type === 'horizontal_bar' || pw.type === 'line' || pw.type === 'area' ? pw.type : 'bar', title: pw.title, xKey: 'name', series: [{ key: 'value', label: pw.suggestedMetric || 'Value' }], format: 'compact', inlineData: [{ name: 'North America', value: 420 }, { name: 'Europe', value: 295 }, { name: 'APAC', value: 210 }] };
+      return { id, type: pw.type === 'horizontal_bar' || pw.type === 'line' || pw.type === 'area' ? pw.type : 'bar', title: pw.title, subtitle, xKey: 'name', series: [{ key: 'value', label: pw.suggestedMetric || 'Value' }], format: 'compact', inlineData: [{ name: 'North America', value: 420 }, { name: 'Europe', value: 295 }, { name: 'APAC', value: 210 }] };
     });
 
     const preset = blueprint.layouts[planTab.id] || [];
@@ -1608,35 +1613,33 @@ export function generateDemoDashboard(
     };
   });
 
-  return ensureTenDashboardTabs(
-    attachIndustryGraphic(
-      sanitizeDashboardSpec({
-        schemaVersion: '1.0',
-        id: `dash_${crypto.randomBytes(5).toString('hex')}`,
-        createdAt: now,
-        updatedAt: now,
-        title: plan.title,
-        subtitle: plan.subtitle,
-        themeId: plan.recommendedTheme,
-        layoutArchetype: plan.layoutArchetype,
-        density: plan.density,
-        brief,
-        dataSource: profile
-          ? {
-              type: 'dataset',
-              datasetId: profile.id,
-              datasetName: profile.filename,
-              rowCount: profile.rowCount,
-              mode: profile.mode,
-            }
-          : { type: 'synthetic' },
-        datasets: blueprint.datasets,
-        globalFilters: plan.filters,
-        tabs,
-        generatedBy: 'demo',
-        model: 'demo-fallback',
-      })
-    )
+  return attachIndustryGraphic(
+    sanitizeDashboardSpec({
+      schemaVersion: '1.0',
+      id: `dash_${crypto.randomBytes(5).toString('hex')}`,
+      createdAt: now,
+      updatedAt: now,
+      title: plan.title,
+      subtitle: plan.subtitle,
+      themeId: plan.recommendedTheme,
+      layoutArchetype: plan.layoutArchetype,
+      density: plan.density,
+      brief,
+      dataSource: profile
+        ? {
+            type: 'dataset',
+            datasetId: profile.id,
+            datasetName: profile.filename,
+            rowCount: profile.rowCount,
+            mode: profile.mode,
+          }
+        : { type: 'synthetic' },
+      datasets: blueprint.datasets,
+      globalFilters: plan.filters,
+      tabs,
+      generatedBy: 'demo',
+      model: 'demo-fallback',
+    })
   );
 }
 

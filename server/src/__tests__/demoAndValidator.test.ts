@@ -192,6 +192,38 @@ line two",
     }
   });
 
+  it('respects deleted plan sections and preserves edited widget heading and description', () => {
+    const plan = generateDemoPlan(saasBrief);
+    expect(plan.tabs.length).toBe(10);
+
+    // Delete 3 sections and add a custom widget with updated heading + description
+    const trimmedTabs = plan.tabs.slice(0, 7).map((t, i) =>
+      i === 0
+        ? {
+            ...t,
+            widgets: [
+              ...t.widgets,
+              {
+                id: 'w_custom_user_1',
+                title: 'Executive Renewal Focus',
+                type: 'insight_card' as const,
+                sizeHint: 'md' as const,
+                rationale: 'Highlight QBR rescues for accounts above $100K ARR.',
+              },
+            ],
+          }
+        : t
+    );
+
+    const spec = generateDemoDashboard(saasBrief, { ...plan, tabs: trimmedTabs });
+    expect(spec.tabs.length).toBe(7);
+
+    const custom = spec.tabs[0].widgets.find((w) => w.id === 'w_custom_user_1');
+    expect(custom).toBeDefined();
+    expect(custom?.title).toBe('Executive Renewal Focus');
+    expect(custom?.subtitle).toBe('Highlight QBR rescues for accounts above $100K ARR.');
+  });
+
   it('validates all 26 real-world starter demos end-to-end with unique titles and valid layouts', () => {
     expect(STARTER_DEMOS.length).toBe(26);
     const titles = new Set<string>();
