@@ -11,6 +11,8 @@ import { PipelineFlowWidget } from '../widgets/PipelineFlowWidget.js';
 import { TimelineRoadmapWidget } from '../widgets/TimelineRoadmapWidget.js';
 import { StatusMatrixWidget } from '../widgets/StatusMatrixWidget.js';
 import { AllocationGridWidget } from '../widgets/AllocationGridWidget.js';
+import { generateTremorWidgetJsx } from '@/lib/exporters/tremorJsx.js';
+import { CopyButton } from './CopyButton.js';
 
 interface WidgetCardProps {
   widget: WidgetSpec;
@@ -74,7 +76,7 @@ export const WidgetCard: React.FC<WidgetCardProps> = ({
           </div>
         </div>
 
-        <div className="no-print flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+        <div className="no-print flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 has-[[data-copied]]:opacity-100 has-[[data-failed]]:opacity-100">
           {swappable.length > 0 && (
             <select
               aria-label="Swap chart type"
@@ -95,6 +97,13 @@ export const WidgetCard: React.FC<WidgetCardProps> = ({
               ))}
             </select>
           )}
+          <CopyButton
+            getText={() => generateTremorWidgetJsx(widget, rows)}
+            label={`Copy Tremor JSX for ${widget.title}`}
+            iconOnly
+            compact
+            theme={theme}
+          />
           <button
             type="button"
             onClick={onEdit}

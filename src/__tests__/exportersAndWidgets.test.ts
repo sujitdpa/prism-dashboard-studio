@@ -6,6 +6,7 @@ import { applyFiltersToRows } from '@/lib/filterEngine.js';
 import { escapeCsvCell, parseImportedDashboardJson, rowsToCsv } from '@/lib/exporters/jsonCsv.js';
 import { buildOfflineHtmlString } from '@/lib/exporters/offlineHtml.js';
 import { buildReactExportZip } from '@/lib/exporters/reactZip.js';
+import { generateTremorWidgetJsx, TREMOR_BLOCKS } from '@/lib/exporters/tremorJsx.js';
 
 const sampleBrief = {
   context: 'E-commerce hardware store selling online globally.',
@@ -137,5 +138,22 @@ describe('exporters, filterEngine & optionBuilders', () => {
     expect(files).toContain('src/components/widgets/ChartCard.tsx');
     expect(files).toContain('src/data.ts');
     expect(files).toContain('src/theme.css');
+  });
+
+  it('generates valid copy-paste Tremor JSX for widgets and exposes 8 Tremor dashboard blocks', () => {
+    const spec = generateDemoDashboard(sampleBrief, generateDemoPlan(sampleBrief));
+    const allWidgets = spec.tabs.flatMap((t) => t.widgets);
+    const kpi = allWidgets.find((w) => w.type === 'kpi_card');
+    const insight = allWidgets.find((w) => w.type === 'insight_card');
+    const table = allWidgets.find((w) => w.type === 'data_table');
+    expect(kpi && generateTremorWidgetJsx(kpi)).toContain('tabular-nums');
+    expect(insight && generateTremorWidgetJsx(insight)).toContain('border-l-4');
+    expect(table && generateTremorWidgetJsx(table, [{ a: 1 }])).toContain('<table');
+
+    expect(TREMOR_BLOCKS.length).toBe(8);
+    for (const block of TREMOR_BLOCKS) {
+      expect(block.code).toContain('export function');
+      expect(block.addableWidget?.widget.type).toBeDefined();
+    }
   });
 });

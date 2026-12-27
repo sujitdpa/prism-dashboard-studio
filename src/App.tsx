@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Activity,
   BarChart3,
+  Code2,
   Download,
   FolderOpen,
   Globe,
@@ -52,6 +53,7 @@ import { FilterBar } from '@/components/studio/FilterBar.js';
 import { ChatSidebar } from '@/components/studio/ChatSidebar.js';
 import { WidgetEditorModal } from '@/components/studio/WidgetEditorModal.js';
 import { WidgetLibraryDrawer } from '@/components/studio/WidgetLibraryDrawer.js';
+import { TremorBlocksModal } from '@/components/studio/TremorBlocksModal.js';
 import { ExportModal } from '@/components/studio/ExportModal.js';
 import { GalleryModal } from '@/components/layout/GalleryModal.js';
 
@@ -102,6 +104,7 @@ export function App() {
   const [previewMode, setPreviewMode] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [editingWidget, setEditingWidget] = useState<WidgetSpec | null>(null);
   const [showWidgetLibrary, setShowWidgetLibrary] = useState(false);
+  const [showTremorBlocks, setShowTremorBlocks] = useState(false);
   const [showExport, setShowExport] = useState(false);
   const [showGallery, setShowGallery] = useState(false);
   const [savedItems, setSavedItems] = useState<SavedDashboardMeta[]>(() => dashboardStore.list());
@@ -710,6 +713,19 @@ export function App() {
               <div className="no-print flex items-center gap-2 text-[11px]" style={{ color: theme.colors.textMuted }}>
                 <button
                   type="button"
+                  onClick={() => setShowTremorBlocks(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition hover:opacity-90 cursor-pointer"
+                  style={{
+                    borderColor: theme.colors.border,
+                    backgroundColor: theme.colors.surface,
+                    color: theme.colors.textSecondary,
+                  }}
+                >
+                  <Code2 className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Tremor Blocks</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => setShowWidgetLibrary(true)}
                   className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition hover:opacity-90 cursor-pointer"
                   style={{
@@ -825,6 +841,35 @@ export function App() {
                     y: maxY,
                     w: Math.min(12, Math.max(2, preset.recommendedSize.w)),
                     h: Math.max(2, preset.recommendedSize.h),
+                  },
+                ],
+              };
+            });
+          }}
+        />
+      )}
+
+      {showTremorBlocks && spec && activeTab && (
+        <TremorBlocksModal
+          theme={theme}
+          activeTabLabel={activeTab.label}
+          onClose={() => setShowTremorBlocks(false)}
+          onAddWidget={(widgetBody, w, h) => {
+            updateActiveTab((tab) => {
+              const newId = `w_tr_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+              const maxY = tab.layout.reduce((a, b) => Math.max(a, b.y + b.h), 0);
+              const created = { ...structuredClone(widgetBody), id: newId } as WidgetSpec;
+              return {
+                ...tab,
+                widgets: [...tab.widgets, created],
+                layout: [
+                  ...tab.layout,
+                  {
+                    i: newId,
+                    x: 0,
+                    y: maxY,
+                    w: Math.min(12, Math.max(2, w)),
+                    h: Math.max(2, h),
                   },
                 ],
               };

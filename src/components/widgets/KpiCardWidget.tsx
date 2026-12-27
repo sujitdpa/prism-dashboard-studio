@@ -66,8 +66,12 @@ export const KpiCardWidget: React.FC<KpiCardWidgetProps> = ({ widget, theme }) =
         </div>
         {widget.delta !== undefined && (
           <span
-            className="inline-flex shrink-0 items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums"
-            style={{ backgroundColor: badgeBg, color: badgeColor }}
+            className="inline-flex shrink-0 items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ring-1 ring-inset"
+            style={{
+              backgroundColor: badgeBg,
+              color: badgeColor,
+              ['--tw-ring-color' as string]: `color-mix(in srgb, ${badgeColor} 28%, transparent)`,
+            }}
           >
             {widget.deltaDirection === 'up' && <ArrowUpRight className="h-3.5 w-3.5" />}
             {widget.deltaDirection === 'down' && <ArrowDownRight className="h-3.5 w-3.5" />}
@@ -76,6 +80,24 @@ export const KpiCardWidget: React.FC<KpiCardWidgetProps> = ({ widget, theme }) =
           </span>
         )}
       </div>
+
+      {widget.target && typeof widget.value === 'number' && widget.target > 0 && (
+        <div className="space-y-1">
+          <div className="flex justify-between text-[10px] font-medium tabular-nums" style={{ color: theme.colors.textMuted }}>
+            <span>Target: {formatMetricValue(widget.target, widget.format, widget.unit)}</span>
+            <span>{Math.min(999, Math.round((widget.value / widget.target) * 100))}%</span>
+          </div>
+          <div className="h-1.5 w-full overflow-hidden rounded-full" style={{ backgroundColor: theme.colors.surfaceMuted }}>
+            <div
+              className="h-full rounded-full transition-all duration-300"
+              style={{
+                width: `${Math.min(100, Math.max(0, (widget.value / widget.target) * 100))}%`,
+                backgroundColor: strokeColor,
+              }}
+            />
+          </div>
+        </div>
+      )}
 
       {spark && (
         <div className="w-full overflow-hidden">

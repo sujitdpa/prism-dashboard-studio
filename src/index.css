@@ -107,6 +107,20 @@ body,
   border-radius: 1px;
 }
 
+@media (hover: none) {
+  .widget-card-root .no-print {
+    opacity: 1 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .widget-card-root button,
+  .widget-card-root [role="status"] {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
 /* Clean print / PDF export rules */
 @media print {
   @page {

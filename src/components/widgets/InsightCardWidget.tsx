@@ -23,10 +23,13 @@ export const InsightCardWidget: React.FC<InsightCardWidgetProps> = ({ widget, th
 
   return (
     <div className="flex h-full flex-col justify-between gap-3 overflow-auto pr-1">
-      <div className="space-y-2">
+      <div
+        className="space-y-1.5 rounded-lg border-l-4 px-3.5 py-2.5"
+        style={{ backgroundColor: toneMeta.bg, borderLeftColor: toneMeta.color }}
+      >
         <div
-          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
-          style={{ backgroundColor: toneMeta.bg, color: toneMeta.color }}
+          className="inline-flex items-center gap-1.5 text-[11px] font-semibold"
+          style={{ color: toneMeta.color }}
         >
           <Icon className="h-3.5 w-3.5" />
           {toneMeta.label}
