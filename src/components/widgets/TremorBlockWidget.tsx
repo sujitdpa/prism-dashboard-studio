@@ -60,6 +60,7 @@ export const TremorBlockWidget: React.FC<TremorBlockWidgetProps> = ({
         subtitle={widget.subtitle}
         widget={widget}
         rows={rows}
+        officialMeta={official}
       />
     </div>
   );

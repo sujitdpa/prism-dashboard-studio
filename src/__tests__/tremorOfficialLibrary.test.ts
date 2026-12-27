@@ -71,4 +71,38 @@ describe('Official Tremor UI block library (323 templates across 28 categories)'
     expect(getVisualBandRank({ type: 'tremor_block', blockId: 'kpi-card-01' })).toBe(1);
     expect(getVisualBandRank({ type: 'tremor_block', blockId: 'table-01' })).toBe(5);
   });
+
+  it('gives every block in multi-template categories a unique description and extracted variant metadata', () => {
+    const byCategory = new Map<string, typeof OFFICIAL_TREMOR_BLOCKS>();
+    for (const block of OFFICIAL_TREMOR_BLOCKS) {
+      expect(block.variant).toBeDefined();
+      const list = byCategory.get(block.categoryId) ?? [];
+      list.push(block);
+      byCategory.set(block.categoryId, list);
+    }
+
+    for (const [categoryId, blocks] of byCategory) {
+      const descriptions = new Set(blocks.map((b) => b.description));
+      expect(
+        descriptions.size,
+        `expected distinct descriptions in ${categoryId}`,
+      ).toBe(blocks.length);
+    }
+
+    for (const block of OFFICIAL_TREMOR_BLOCKS) {
+      expect(block.description).not.toMatch(/\{[^}]+\}/);
+      expect(block.variant?.heading ?? '').not.toMatch(/\{[^}]+\}/);
+      expect(block.variant?.subtext ?? '').not.toMatch(/\{[^}]+\}/);
+      if (block.categoryId === 'badges') {
+        expect(block.variant?.items?.length ?? 0).toBeGreaterThan(0);
+      }
+    }
+
+    expect(getOfficialTremorBlock('kpi-card-01')?.previewBlockId).toBe('kpi_goal_card');
+    expect(getOfficialTremorBlock('kpi-card-12')?.previewBlockId).toBe('progress_circle_goal');
+    expect(getOfficialTremorBlock('kpi-card-14')?.previewBlockId).toBe('revenue_area_card');
+    expect(getOfficialTremorBlock('kpi-card-15')?.previewBlockId).toBe('progress_bar_quota');
+    expect(getOfficialTremorBlock('donut-chart-01')?.previewBlockId).toBe('donut_chart_legend');
+    expect(getOfficialTremorBlock('donut-chart-02')?.previewBlockId).toBe('progress_circle_goal');
+  });
 });

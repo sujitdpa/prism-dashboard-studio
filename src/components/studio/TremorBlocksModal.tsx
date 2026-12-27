@@ -593,7 +593,7 @@ export const TremorBlocksModal: React.FC<TremorBlocksModalProps> = ({
                               </pre>
                             )
                           ) : (
-                            <TremorBlockPreview block={previewTemplate} theme={theme} />
+                            <TremorBlockPreview block={previewTemplate} officialMeta={block} theme={theme} />
                           )}
                         </div>
                       </div>

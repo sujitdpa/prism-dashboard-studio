@@ -3,10 +3,12 @@ import { Bell, Check, Inbox, Search, Upload } from 'lucide-react';
 import {
   formatMetricValue,
   resolveTremorBlockData,
+  type OfficialTremorBlockMeta,
   type ThemeTokens,
   type TremorBlockSpec,
 } from '@shared/index.js';
 import type { TremorBlockTemplate } from '@/lib/exporters/tremorJsx.js';
+import { TremorOfficialVariantPreview } from './TremorOfficialVariantPreview.js';
 import { TremorBarList } from '../widgets/tremor/TremorBarList.js';
 import { TremorTracker } from '../widgets/tremor/TremorTracker.js';
 import { TremorCategoryBar } from '../widgets/tremor/TremorCategoryBar.js';
@@ -39,7 +41,8 @@ export const TremorBlockPreview: React.FC<{
   subtitle?: string;
   widget?: Partial<TremorBlockSpec>;
   rows?: Record<string, unknown>[];
-}> = ({ block, theme, fill = false, title, subtitle, widget, rows = [] }) => {
+  officialMeta?: OfficialTremorBlockMeta;
+}> = ({ block, theme, fill = false, title, subtitle, widget, rows = [], officialMeta }) => {
   const resolved = resolveTremorBlockData(
     {
       ...widget,
@@ -49,6 +52,18 @@ export const TremorBlockPreview: React.FC<{
     },
     rows
   );
+
+  if (officialMeta?.variant && !resolved.hasLiveData) {
+    return (
+      <TremorOfficialVariantPreview
+        meta={officialMeta}
+        theme={theme}
+        fill={fill}
+        title={title}
+        subtitle={subtitle}
+      />
+    );
+  }
 
   switch (block.id) {
     case 'kpi_goal_card': {
