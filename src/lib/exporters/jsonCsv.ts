@@ -59,6 +59,28 @@ export function downloadAllDatasetsCsv(spec: DashboardSpec): void {
   downloadRowsAsCsv(rows, `${slug}-${name}.csv`);
 }
 
+/**
+ * Detects whether raw JSON text is an exported Prism Studio DashboardSpec.
+ * Returns the exact original DashboardSpec untouched if valid, or null for raw data JSON.
+ */
+export function tryParsePrismDashboardJson(rawText: string): DashboardSpec | null {
+  try {
+    const parsed: unknown = JSON.parse(rawText);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return null;
+    }
+    const candidate = parsed as Record<string, unknown>;
+    // Fast structural signature guard before full schema parse
+    if (!Array.isArray(candidate.tabs) || typeof candidate.title !== 'string' || !candidate.brief) {
+      return null;
+    }
+    const result = DashboardSpecSchema.safeParse(parsed);
+    return result.success ? result.data : null;
+  } catch {
+    return null;
+  }
+}
+
 export function parseImportedDashboardJson(rawText: string): DashboardSpec {
   const parsed = JSON.parse(rawText);
   const result = DashboardSpecSchema.safeParse(parsed);

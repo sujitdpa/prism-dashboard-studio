@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { DashboardSpecSchema, type DatasetProfile } from '@shared/index.js';
-import { buildDashboardFromDataset } from '../lib/datasetDashboard.js';
+import { DashboardBriefSchema, DashboardSpecSchema, type DatasetProfile } from '@shared/index.js';
+import { buildBriefFromDatasetProfile, buildDashboardFromDataset } from '../lib/datasetDashboard.js';
+import { tryParsePrismDashboardJson } from '../lib/exporters/jsonCsv.js';
 
 function makeMixedProfile(): DatasetProfile {
   return {
@@ -226,5 +227,45 @@ describe('buildDashboardFromDataset', () => {
     const overview = spec.tabs.find((t) => t.id === 'overview')!;
     const insight = overview.widgets.find((w) => w.type === 'insight_card');
     expect(insight && insight.type === 'insight_card' && insight.tone).toBe('warning');
+  });
+});
+
+describe('tryParsePrismDashboardJson', () => {
+  it('returns the exact original DashboardSpec for an exported Prism JSON', () => {
+    const original = buildDashboardFromDataset(makeMixedProfile(), {
+      themeId: 'modern_ocean',
+      density: 'spacious',
+    });
+    const raw = JSON.stringify(original, null, 2);
+
+    const restored = tryParsePrismDashboardJson(raw);
+    expect(restored).not.toBeNull();
+    expect(restored).toEqual(original);
+    expect(restored?.updatedAt).toBe(original.updatedAt);
+    expect(restored?.id).toBe(original.id);
+    expect(restored?.themeId).toBe('modern_ocean');
+    expect(restored?.tabs.length).toBe(original.tabs.length);
+  });
+
+  it('returns null for raw data JSON arrays, envelopes, and invalid JSON', () => {
+    expect(tryParsePrismDashboardJson(JSON.stringify([{ revenue: 100, region: 'US' }]))).toBeNull();
+    expect(tryParsePrismDashboardJson(JSON.stringify({ data: [{ a: 1 }] }))).toBeNull();
+    expect(tryParsePrismDashboardJson(JSON.stringify({ title: 'Not a dashboard' }))).toBeNull();
+    expect(tryParsePrismDashboardJson('{broken json')).toBeNull();
+  });
+});
+
+describe('buildBriefFromDatasetProfile', () => {
+  it('synthesizes a schema-valid brief anchored to real dataset columns', () => {
+    const brief = buildBriefFromDatasetProfile(makeMixedProfile(), {
+      themeId: 'executive_slate',
+      density: 'compact',
+    });
+    expect(DashboardBriefSchema.safeParse(brief).success).toBe(true);
+    expect(brief.context).toContain('regional_sales_2026.csv');
+    expect(brief.context).toContain('2026-01-10');
+    expect(brief.keyMetrics).toEqual(['revenue', 'units', 'margin_pct']);
+    expect(brief.preferredTheme).toBe('executive_slate');
+    expect(brief.density).toBe('compact');
   });
 });

@@ -1,4 +1,5 @@
 import Papa from 'papaparse';
+import * as XLSX from '@e965/xlsx';
 import crypto from 'node:crypto';
 import type {
   ColumnProfile,
@@ -266,29 +267,172 @@ function sampleRows(rows: Record<string, unknown>[], mode: 'raw' | 'hybrid'): Re
   return result;
 }
 
+const MAX_PARSED_ROWS = 50_000;
+
+function sanitizeRowObject(raw: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (!k || k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+    if (v instanceof Date && !Number.isNaN(v.getTime())) {
+      out[k] = v.toISOString().slice(0, 10);
+    } else if (v === undefined) {
+      out[k] = null;
+    } else {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
+function parseSpreadsheetBuffer(buffer: Buffer): Record<string, unknown>[] {
+  const wb = XLSX.read(buffer, {
+    type: 'buffer',
+    cellDates: true,
+    raw: false,
+    sheetRows: MAX_PARSED_ROWS + 1,
+  });
+  if (!wb.SheetNames.length) {
+    throw new Error('Spreadsheet contains no sheets.');
+  }
+
+  let bestRows: Record<string, unknown>[] = [];
+  for (const sheetName of wb.SheetNames) {
+    const sheet = wb.Sheets[sheetName];
+    if (!sheet) continue;
+    const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, {
+      defval: null,
+      raw: true,
+      blankrows: false,
+    });
+    if (rows.length > bestRows.length) {
+      bestRows = rows;
+    }
+  }
+
+  if (bestRows.length === 0) {
+    throw new Error('Spreadsheet appears to be empty (no data rows detected).');
+  }
+  return bestRows.slice(0, MAX_PARSED_ROWS).map(sanitizeRowObject);
+}
+
+function parseXmlRecords(text: string): Record<string, unknown>[] {
+  if (/<!DOCTYPE|<!ENTITY/i.test(text)) {
+    throw new Error('XML files with DOCTYPE or ENTITY declarations are not allowed for security reasons.');
+  }
+  const body = text.replace(/<\?xml[\s\S]*?\?>/gi, '').replace(/<!--[\s\S]*?-->/g, '');
+  // Find the most common repeated element that contains nested leaf elements
+  const tagCounts = new Map<string, string[]>();
+  const recordRe = /<([A-Za-z_][\w.-]*)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/g;
+  let match: RegExpExecArray | null;
+
+  // Step inside outer wrapper if there's a single root element
+  let searchSpace = body.trim();
+  const rootMatch = /^<([A-Za-z_][\w.-]*)(?:\s[^>]*)?>([\s\S]*)<\/\1>\s*$/.exec(searchSpace);
+  if (rootMatch) searchSpace = rootMatch[2];
+
+  while ((match = recordRe.exec(searchSpace)) !== null) {
+    const tag = match[1];
+    const inner = match[2];
+    const list = tagCounts.get(tag) ?? [];
+    list.push(inner);
+    tagCounts.set(tag, list);
+  }
+
+  const bestEntry = Array.from(tagCounts.entries()).sort((a, b) => b[1].length - a[1].length)[0];
+  if (!bestEntry || bestEntry[1].length === 0) {
+    throw new Error('No structured repeating record elements found in XML file.');
+  }
+
+  const leafRe = /<([A-Za-z_][\w.-]*)(?:\s[^>]*)?>([^<]*)<\/\1>/g;
+  const rows: Record<string, unknown>[] = [];
+  for (const snippet of bestEntry[1].slice(0, MAX_PARSED_ROWS)) {
+    const row: Record<string, unknown> = {};
+    let lm: RegExpExecArray | null;
+    leafRe.lastIndex = 0;
+    while ((lm = leafRe.exec(snippet)) !== null) {
+      const key = lm[1];
+      const val = lm[2].trim();
+      if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+      const num = val !== '' && /^-?\d+(\.\d+)?$/.test(val) ? Number(val) : NaN;
+      row[key] = Number.isFinite(num) ? num : val;
+    }
+    if (Object.keys(row).length > 0) rows.push(row);
+  }
+
+  if (rows.length === 0) {
+    throw new Error('XML record elements did not contain readable key/value fields.');
+  }
+  return rows;
+}
+
 function parseRawBuffer(buffer: Buffer, filename: string): Record<string, unknown>[] {
   const lower = filename.toLowerCase();
+
+  if (/\.(xls|xlsx|xlsm|xlsb|ods)$/.test(lower)) {
+    return parseSpreadsheetBuffer(buffer);
+  }
+
   const text = buffer.toString('utf8').replace(/^\uFEFF/, '');
+
+  if (lower.endsWith('.jsonl') || lower.endsWith('.ndjson')) {
+    const lines = text
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .slice(0, MAX_PARSED_ROWS);
+    if (lines.length === 0) {
+      throw new Error('JSONL/NDJSON file appears to be empty.');
+    }
+    return lines.map((line, i) => {
+      try {
+        const item = JSON.parse(line);
+        return typeof item === 'object' && item !== null && !Array.isArray(item)
+          ? sanitizeRowObject(item as Record<string, unknown>)
+          : { value: item };
+      } catch {
+        throw new Error(`Invalid JSON on line ${i + 1} of ${filename}.`);
+      }
+    });
+  }
 
   if (lower.endsWith('.json')) {
     const parsed = JSON.parse(text);
-    const list = Array.isArray(parsed)
-      ? parsed
-      : Array.isArray(parsed?.data)
-        ? parsed.data
-        : Array.isArray(parsed?.rows)
-          ? parsed.rows
-          : Array.isArray(parsed?.records)
-            ? parsed.records
-            : [parsed];
+    let list: unknown[];
+    if (Array.isArray(parsed)) {
+      list = parsed;
+    } else if (parsed && typeof parsed === 'object') {
+      const obj = parsed as Record<string, unknown>;
+      const known =
+        (Array.isArray(obj.data) && obj.data) ||
+        (Array.isArray(obj.rows) && obj.rows) ||
+        (Array.isArray(obj.records) && obj.records) ||
+        (Array.isArray(obj.items) && obj.items) ||
+        (Array.isArray(obj.results) && obj.results);
+      if (known) {
+        list = known;
+      } else {
+        const firstArray = Object.values(obj).find(
+          (v): v is unknown[] =>
+            Array.isArray(v) && v.length > 0 && typeof v[0] === 'object' && v[0] !== null
+        );
+        list = firstArray ?? [parsed];
+      }
+    } else {
+      list = [parsed];
+    }
+
     if (!Array.isArray(list) || list.length === 0) {
       throw new Error('JSON file must contain an array of objects or a { data: [...] } payload.');
     }
-    return list.map((item) =>
+    return list.slice(0, MAX_PARSED_ROWS).map((item) =>
       typeof item === 'object' && item !== null && !Array.isArray(item)
-        ? (item as Record<string, unknown>)
+        ? sanitizeRowObject(item as Record<string, unknown>)
         : { value: item }
     );
+  }
+
+  if (lower.endsWith('.xml')) {
+    return parseXmlRecords(text);
   }
 
   if (lower.endsWith('.csv') || lower.endsWith('.tsv')) {
@@ -303,10 +447,12 @@ function parseRawBuffer(buffer: Buffer, filename: string): Record<string, unknow
     if (result.data.length === 0) {
       throw new Error('CSV file appears to be empty.');
     }
-    return result.data;
+    return result.data.slice(0, MAX_PARSED_ROWS).map(sanitizeRowObject);
   }
 
-  throw new Error('Unsupported file format. Please upload a .csv or .json file.');
+  throw new Error(
+    'Unsupported file format. Please upload a .json (Prism export or data), .xls, .xlsx, .ods, .csv, .tsv, .jsonl, .ndjson, or .xml file.'
+  );
 }
 
 export function parseAndProfileDataset(buffer: Buffer, filename: string): ParsedDataset {

@@ -1,6 +1,7 @@
 import {
   DashboardSpecSchema,
   type ColumnProfile,
+  type DashboardBrief,
   type DashboardSpec,
   type DashboardTab,
   type DatasetProfile,
@@ -13,6 +14,9 @@ import {
   type ValueFormat,
   type WidgetSpec,
 } from '@shared/index.js';
+
+export const SUPPORTED_UPLOAD_ACCEPT =
+  '.json,.xls,.xlsx,.xlsm,.xlsb,.ods,.csv,.tsv,.jsonl,.ndjson,.xml';
 
 export interface InstantDashboardOptions {
   themeId?: ThemeId;
@@ -333,6 +337,67 @@ function buildInsightsWidget(
     tone: nullHeavy && nullHeavy.nullRate >= 0.25 ? 'warning' : 'positive',
     highlights,
     recommendedActions,
+  };
+}
+
+/**
+ * Synthesizes a rich DashboardBrief directly from a profiled raw dataset so Gemini
+ * can analyze the columns, distributions, and date range and recommend tailored
+ * dashboard sections and widgets without requiring manual brief entry.
+ */
+export function buildBriefFromDatasetProfile(
+  profile: DatasetProfile,
+  options: InstantDashboardOptions = {}
+): DashboardBrief {
+  const numericCols = profile.columns.filter(isNumericCol);
+  const categoryCols = profile.columns.filter(
+    (c) => (c.inferredType === 'category' || c.inferredType === 'geo') && c.uniqueCount >= 2
+  );
+  const dateCol = profile.columns.find((c) => c.inferredType === 'date');
+  const geoCol = profile.columns.find((c) => c.inferredType === 'geo');
+
+  const colList = profile.columns
+    .slice(0, 14)
+    .map((c) => `${c.name} (${c.inferredType})`)
+    .join(', ');
+
+  const parts = [
+    `Uploaded structured dataset "${profile.filename}" containing ${profile.rowCount.toLocaleString()} rows and ${profile.columnCount} columns.`,
+    `Detected fields: ${colList}${profile.columns.length > 14 ? `, and ${profile.columns.length - 14} more` : ''}.`,
+  ];
+  if (profile.dateRange) {
+    parts.push(
+      `Time coverage spans ${profile.dateRange.min} to ${profile.dateRange.max} on "${profile.dateRange.column}".`
+    );
+  }
+  if (geoCol) {
+    parts.push(`Contains geographic column "${geoCol.name}" (${geoCol.uniqueCount} unique locations).`);
+  }
+
+  const intentParts = [
+    `Analyze the dataset structure and recommend domain-native dashboard sections and widgets anchored strictly to the real columns in "${profile.filename}".`,
+  ];
+  if (numericCols.length > 0) {
+    intentParts.push(`Track key metrics (${numericCols.slice(0, 5).map((c) => c.name).join(', ')}).`);
+  }
+  if (dateCol) {
+    intentParts.push(`Surface trends and pacing over "${dateCol.name}".`);
+  }
+  if (categoryCols.length > 0) {
+    intentParts.push(`Compare segments across ${categoryCols.slice(0, 4).map((c) => c.name).join(', ')}.`);
+  }
+
+  return {
+    context: parts.join(' ').slice(0, 1950),
+    intent: intentParts.join(' ').slice(0, 1950),
+    outcome: `Highlight top drivers, anomalies, and actionable decisions directly from ${profile.filename}.`,
+    purpose: dateCol ? 'Operational Tracking' : 'Executive Monitoring',
+    audience: 'Data Owners & Decision Makers',
+    keyMetrics: numericCols.slice(0, 8).map((c) => c.name),
+    preferredTheme: options.themeId ?? 'auto',
+    density: options.density ?? 'comfortable',
+    datasetId: profile.id,
+    datasetName: profile.filename,
   };
 }
 

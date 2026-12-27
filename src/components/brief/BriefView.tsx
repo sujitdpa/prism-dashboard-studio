@@ -19,6 +19,7 @@ import {
   WIDGET_REGISTRY,
   type DashboardBrief,
   type DashboardPurpose,
+  type DashboardSpec,
   type DatasetProfile,
   type Density,
   type StarterCategory,
@@ -26,6 +27,8 @@ import {
   type ThemeId,
 } from '@shared/index.js';
 import { uploadDataset } from '@/lib/api.js';
+import { SUPPORTED_UPLOAD_ACCEPT } from '@/lib/datasetDashboard.js';
+import { tryParsePrismDashboardJson } from '@/lib/exporters/jsonCsv.js';
 
 const PURPOSES: DashboardPurpose[] = [
   'Executive Monitoring',
@@ -50,10 +53,11 @@ type EntryMode = 'plan' | 'upload';
 interface BriefViewProps {
   initialBrief: DashboardBrief;
   onSubmit: (brief: DashboardBrief) => Promise<void>;
-  onUploadInstantDashboard: (
+  onRestoreDashboard: (spec: DashboardSpec, filename: string) => void;
+  onAnalyzeDataset: (
     profile: DatasetProfile,
     options?: { themeId?: ThemeId; density?: Density }
-  ) => void;
+  ) => Promise<void>;
   loading: boolean;
   error: string | null;
   mode: 'live' | 'demo';
@@ -63,7 +67,8 @@ interface BriefViewProps {
 export const BriefView: React.FC<BriefViewProps> = ({
   initialBrief,
   onSubmit,
-  onUploadInstantDashboard,
+  onRestoreDashboard,
+  onAnalyzeDataset,
   loading,
   error,
   mode,
@@ -79,10 +84,11 @@ export const BriefView: React.FC<BriefViewProps> = ({
   const [demoQuery, setDemoQuery] = useState('');
   const [previewDemo, setPreviewDemo] = useState<StarterDemo | null>(null);
   const [metricInput, setMetricInput] = useState('');
-  const [uploading, setUploading] = useState(false);
+  const [uploadPhase, setUploadPhase] = useState<'idle' | 'parsing' | 'analyzing'>('idle');
   const [uploadErr, setUploadErr] = useState<string | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const uploading = uploadPhase !== 'idle';
 
   const visibleDemos = useMemo(() => {
     const q = demoQuery.trim().toLowerCase();
@@ -115,17 +121,28 @@ export const BriefView: React.FC<BriefViewProps> = ({
 
   const handleFile = async (file: File) => {
     setUploadErr(null);
-    setUploading(true);
+    setUploadPhase('parsing');
     try {
+      // If it's a JSON export of a Prism dashboard, restore the exact original dashboard immediately
+      if (/\.json$/i.test(file.name)) {
+        const text = await file.text();
+        const exported = tryParsePrismDashboardJson(text);
+        if (exported) {
+          onRestoreDashboard(exported, file.name);
+          return;
+        }
+      }
+
       const profile = await uploadDataset(file);
-      onUploadInstantDashboard(profile, {
+      setUploadPhase('analyzing');
+      await onAnalyzeDataset(profile, {
         themeId: uploadTheme,
         density: uploadDensity,
       });
     } catch (err) {
       setUploadErr(err instanceof Error ? err.message : 'Upload failed');
     } finally {
-      setUploading(false);
+      setUploadPhase('idle');
       if (fileRef.current) fileRef.current.value = '';
     }
   };
@@ -153,7 +170,7 @@ export const BriefView: React.FC<BriefViewProps> = ({
           Design a sleek dashboard from your intent
         </h1>
         <p className="mx-auto mt-2.5 max-w-2xl text-sm sm:text-base" style={{ color: 'var(--d-text-secondary)' }}>
-          Choose how you want to start: describe your intent for a tailored AI plan, or upload your own CSV / JSON file to render a dashboard immediately.
+          Describe your intent for an AI plan, restore a Prism dashboard JSON export, or upload XLS / XLSX / CSV / structured data for Gemini analysis &amp; widget recommendations.
         </p>
 
         {/* Separate Entry Path Switcher */}
@@ -192,7 +209,7 @@ export const BriefView: React.FC<BriefViewProps> = ({
             }}
           >
             <Upload className="h-4 w-4" />
-            Upload Data (Instant)
+            Upload Data / JSON
           </button>
         </div>
 
@@ -699,7 +716,7 @@ export const BriefView: React.FC<BriefViewProps> = ({
             backgroundColor: 'var(--d-surface)',
             boxShadow: 'var(--d-shadow)',
           }}
-          aria-label="Upload data for instant dashboard"
+          aria-label="Upload data or Prism dashboard JSON"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -708,13 +725,13 @@ export const BriefView: React.FC<BriefViewProps> = ({
                 style={{ backgroundColor: 'var(--d-primary-soft)', color: 'var(--d-primary)' }}
               >
                 <FileSpreadsheet className="h-3 w-3" />
-                Skip Planning · Straight to Studio
+                Smart Import · JSON Restore &amp; AI Analysis
               </div>
               <h2 className="mt-2 text-lg font-bold tracking-tight" style={{ color: 'var(--d-text)' }}>
-                Upload your dataset to render a dashboard immediately
+                Restore a Prism dashboard or analyze raw data
               </h2>
               <p className="mt-1 text-xs sm:text-sm" style={{ color: 'var(--d-text-secondary)' }}>
-                Drop a CSV, TSV, or JSON file below. We detect columns, compute KPIs and breakdowns, render your multi-tab dashboard right away, and let you edit or save it to your Library.
+                Upload an exported <strong>Prism dashboard JSON</strong> to render the exact original dashboard immediately, or upload raw structured data (<strong>XLS, XLSX, ODS, CSV, TSV, JSON, JSONL, XML</strong>) to analyze the dataset and get recommended sections &amp; widgets from Gemini.
               </p>
             </div>
           </div>
@@ -741,7 +758,7 @@ export const BriefView: React.FC<BriefViewProps> = ({
             <input
               ref={fileRef}
               type="file"
-              accept=".csv,.tsv,.json"
+              accept={SUPPORTED_UPLOAD_ACCEPT}
               className="hidden"
               onChange={(e) => {
                 const f = e.target.files?.[0];
@@ -759,20 +776,22 @@ export const BriefView: React.FC<BriefViewProps> = ({
               </div>
             )}
             <div className="mt-4 text-sm font-semibold" style={{ color: 'var(--d-text)' }}>
-              {uploading
-                ? 'Profiling dataset & rendering your dashboard…'
-                : 'Drop a CSV, TSV, or JSON file here, or click to browse'}
+              {uploadPhase === 'parsing'
+                ? 'Inspecting file & profiling dataset…'
+                : uploadPhase === 'analyzing'
+                  ? 'Analyzing dataset & recommending sections/widgets with Gemini…'
+                  : 'Drop a Prism JSON export or structured data file, or click to browse'}
             </div>
             <div className="mt-1 flex items-center gap-1.5 text-xs" style={{ color: 'var(--d-text-muted)' }}>
               <Database className="h-3.5 w-3.5" />
-              Instant client-ready views · Ephemeral server profiling (up to 4 MB on Vercel / 10 MB local)
+              JSON (Prism export or data) · XLS / XLSX / ODS · CSV / TSV · JSONL / XML (up to 4 MB on Vercel / 10 MB local)
             </div>
             {!uploading && (
               <div
                 className="mt-4 inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
                 style={{ backgroundColor: 'var(--d-primary)', color: 'var(--d-primary-text)' }}
               >
-                Choose File &amp; Render Dashboard
+                Choose File
                 <ArrowRight className="h-3.5 w-3.5" />
               </div>
             )}
@@ -792,11 +811,11 @@ export const BriefView: React.FC<BriefViewProps> = ({
             </div>
           )}
 
-          {/* Optional initial look before upload */}
+          {/* Optional initial look before upload (used for raw dataset recommendations) */}
           <div className="grid gap-5 border-t pt-5 md:grid-cols-3" style={{ borderColor: 'var(--d-border)' }}>
             <div className="md:col-span-2">
               <label className="mb-2 block text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--d-text-secondary)' }}>
-                Starting Theme
+                Preferred Theme (for raw data)
               </label>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {THEME_LIST.map((t) => {
@@ -832,7 +851,7 @@ export const BriefView: React.FC<BriefViewProps> = ({
 
             <div>
               <label className="mb-2 block text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--d-text-secondary)' }}>
-                Density
+                Density (for raw data)
               </label>
               <div className="flex flex-col gap-2">
                 {(['compact', 'comfortable', 'spacious'] as Density[]).map((d) => {
@@ -857,23 +876,17 @@ export const BriefView: React.FC<BriefViewProps> = ({
             </div>
           </div>
 
-          <div className="grid gap-3 border-t pt-4 text-xs sm:grid-cols-3" style={{ borderColor: 'var(--d-border)', color: 'var(--d-text-secondary)' }}>
-            <div>
-              <div className="font-semibold" style={{ color: 'var(--d-text)' }}>1. Straight Render</div>
+          <div className="grid gap-3 border-t pt-4 text-xs sm:grid-cols-2" style={{ borderColor: 'var(--d-border)', color: 'var(--d-text-secondary)' }}>
+            <div className="rounded-xl border p-3" style={{ borderColor: 'var(--d-border)', backgroundColor: 'var(--d-canvas)' }}>
+              <div className="font-semibold" style={{ color: 'var(--d-text)' }}>Prism Dashboard JSON Export</div>
               <div className="mt-0.5 text-[11px]" style={{ color: 'var(--d-text-muted)' }}>
-                Auto-builds Overview, Trends, Breakdowns, Correlations, and Data Explorer tabs.
+                Detected automatically and rendered verbatim in Studio with all original tabs, widgets, theme, layout, and data—ready to edit or save to Library.
               </div>
             </div>
-            <div>
-              <div className="font-semibold" style={{ color: 'var(--d-text)' }}>2. Full Editing</div>
+            <div className="rounded-xl border p-3" style={{ borderColor: 'var(--d-border)', backgroundColor: 'var(--d-canvas)' }}>
+              <div className="font-semibold" style={{ color: 'var(--d-text)' }}>Raw Data (XLS, XLSX, CSV, JSON, XML…)</div>
               <div className="mt-0.5 text-[11px]" style={{ color: 'var(--d-text-muted)' }}>
-                Drag, resize, swap chart types, add widgets, or refine with Prism Copilot.
-              </div>
-            </div>
-            <div>
-              <div className="font-semibold" style={{ color: 'var(--d-text)' }}>3. Save to Library</div>
-              <div className="mt-0.5 text-[11px]" style={{ color: 'var(--d-text-muted)' }}>
-                Save your customized dashboard to Library or export JSON, HTML, and React code.
+                Analyzed server-side (columns, types, ranges, nulls, aggregations), then Gemini recommends tailored sections &amp; widgets you can review and edit before generating.
               </div>
             </div>
           </div>

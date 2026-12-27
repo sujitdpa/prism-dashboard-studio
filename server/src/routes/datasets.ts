@@ -12,9 +12,13 @@ const upload = multer({
     files: 1,
   },
   fileFilter: (_req, file, cb) => {
-    const ok = /\.(csv|tsv|json)$/i.test(file.originalname);
+    const ok = /\.(csv|tsv|json|jsonl|ndjson|xls|xlsx|xlsm|xlsb|ods|xml)$/i.test(file.originalname);
     if (!ok) {
-      cb(new Error('Only .csv, .tsv, or .json files are supported.'));
+      cb(
+        new Error(
+          'Supported formats: .json, .xls, .xlsx, .xlsm, .xlsb, .ods, .csv, .tsv, .jsonl, .ndjson, or .xml.'
+        )
+      );
       return;
     }
     cb(null, true);
@@ -26,7 +30,7 @@ export const datasetsRouter = Router();
 datasetsRouter.post('/upload', upload.single('file'), (req, res, next) => {
   try {
     if (!req.file) {
-      res.status(400).json({ error: 'Please attach a CSV or JSON file under field name "file".' });
+      res.status(400).json({ error: 'Please attach a supported data or dashboard JSON file under field name "file".' });
       return;
     }
     const parsed = parseAndProfileDataset(req.file.buffer, req.file.originalname);

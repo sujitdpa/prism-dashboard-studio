@@ -49,7 +49,12 @@ import {
   requestRefineDashboard,
   uploadDataset,
 } from '@/lib/api.js';
-import { buildDashboardFromDataset } from '@/lib/datasetDashboard.js';
+import {
+  buildBriefFromDatasetProfile,
+  buildDashboardFromDataset,
+  SUPPORTED_UPLOAD_ACCEPT,
+} from '@/lib/datasetDashboard.js';
+import { tryParsePrismDashboardJson } from '@/lib/exporters/jsonCsv.js';
 import { dashboardStore, type SavedDashboardMeta } from '@/lib/store.js';
 import type { ActiveFilterValues } from '@/lib/filterEngine.js';
 import { BriefView } from '@/components/brief/BriefView.js';
@@ -115,11 +120,13 @@ export function App() {
   const [savedItems, setSavedItems] = useState<SavedDashboardMeta[]>(() => dashboardStore.list());
   const [savedNotice, setSavedNotice] = useState(false);
   const [instantUploadBanner, setInstantUploadBanner] = useState<{
+    kind: 'restored' | 'instant';
     filename: string;
-    rowCount: number;
-    columnCount: number;
+    rowCount?: number;
+    columnCount?: number;
     saved: boolean;
   } | null>(null);
+  const [uploadedDatasetProfile, setUploadedDatasetProfile] = useState<DatasetProfile | null>(null);
   const [headerUploading, setHeaderUploading] = useState(false);
   const [headerUploadErr, setHeaderUploadErr] = useState<string | null>(null);
 
@@ -192,6 +199,33 @@ export function App() {
     dashboardStore.save(next);
   }, [redoStack, spec]);
 
+  const handleRestoreDashboard = useCallback((restored: DashboardSpec, filename: string) => {
+    setHeaderUploadErr(null);
+    setError(null);
+    setUploadedDatasetProfile(null);
+    setSpec(restored);
+    setBrief(restored.brief);
+    setUndoStack([]);
+    setRedoStack([]);
+    setActiveTabId(restored.tabs[0]?.id || '');
+    setFilterValues({});
+    setEditing(true);
+    setInstantUploadBanner({
+      kind: 'restored',
+      filename,
+      saved: false,
+    });
+    setMessages([
+      {
+        id: `restore_${Date.now()}`,
+        role: 'assistant',
+        content: `Restored the exact original Prism dashboard "${restored.title}" from ${filename} (${restored.tabs.length} views, theme: ${restored.themeId}). Edit any card or click Save to Library to keep a copy!`,
+        timestamp: new Date().toISOString(),
+      },
+    ]);
+    setStage('studio');
+  }, []);
+
   const handleInstantUploadDashboard = useCallback(
     (profile: DatasetProfile, options?: { themeId?: ThemeId; density?: Density }) => {
       const generated = buildDashboardFromDataset(profile, {
@@ -208,6 +242,7 @@ export function App() {
       setFilterValues({});
       setEditing(true);
       setInstantUploadBanner({
+        kind: 'instant',
         filename: profile.filename,
         rowCount: profile.rowCount,
         columnCount: profile.columnCount,
@@ -217,7 +252,7 @@ export function App() {
         {
           id: `upload_${Date.now()}`,
           role: 'assistant',
-          content: `Rendered "${generated.title}" straight from ${profile.filename} (${profile.rowCount.toLocaleString()} rows · ${profile.columnCount} columns) with ${generated.tabs.length} views. Edit any card directly, click Save to Library to keep it, or ask me to refine charts and KPIs!`,
+          content: `Rendered "${generated.title}" directly from ${profile.filename} (${profile.rowCount.toLocaleString()} rows · ${profile.columnCount} columns) with ${generated.tabs.length} views. Edit any card directly, click Save to Library to keep it, or ask me to refine charts and KPIs!`,
           timestamp: new Date().toISOString(),
         },
       ]);
@@ -226,14 +261,46 @@ export function App() {
     [spec?.themeId, spec?.density]
   );
 
+  const handleAnalyzeDataset = useCallback(
+    async (profile: DatasetProfile, options?: { themeId?: ThemeId; density?: Density }) => {
+      setHeaderUploadErr(null);
+      setError(null);
+      setUploadedDatasetProfile(profile);
+      const autoBrief = buildBriefFromDatasetProfile(profile, options);
+      setBrief(autoBrief);
+      setLoading(true);
+      try {
+        const res = await requestDashboardPlan(autoBrief, profile);
+        setPlan(res.plan);
+        setPlanSource(res.source);
+        setStage('plan');
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Failed to analyze dataset with Gemini.';
+        setError(msg);
+        throw err instanceof Error ? err : new Error(msg);
+      } finally {
+        setLoading(false);
+      }
+    },
+    []
+  );
+
   const handleHeaderFileUpload = async (file: File) => {
     setHeaderUploadErr(null);
     setHeaderUploading(true);
     try {
+      if (/\.json$/i.test(file.name)) {
+        const text = await file.text();
+        const exported = tryParsePrismDashboardJson(text);
+        if (exported) {
+          handleRestoreDashboard(exported, file.name);
+          return;
+        }
+      }
       const profile = await uploadDataset(file);
-      handleInstantUploadDashboard(profile);
+      await handleAnalyzeDataset(profile);
     } catch (err) {
-      setHeaderUploadErr(err instanceof Error ? err.message : 'Failed to upload dataset.');
+      setHeaderUploadErr(err instanceof Error ? err.message : 'Failed to upload file.');
     } finally {
       setHeaderUploading(false);
       if (headerFileRef.current) headerFileRef.current.value = '';
@@ -242,6 +309,7 @@ export function App() {
 
   const handleProposePlan = async (submittedBrief: DashboardBrief) => {
     setBrief(submittedBrief);
+    setUploadedDatasetProfile(null);
     setLoading(true);
     setError(null);
     try {
@@ -261,14 +329,35 @@ export function App() {
     setLoading(true);
     setError(null);
     try {
-      const res = await requestGenerateDashboard(brief, plan);
-      setSpec(res.dashboard);
+      const res = await requestGenerateDashboard(brief, plan, uploadedDatasetProfile);
+      let finalDashboard = res.dashboard;
+      if (
+        uploadedDatasetProfile &&
+        uploadedDatasetProfile.sampleRows.length > 0 &&
+        (!finalDashboard.datasets.records || finalDashboard.datasets.records.length === 0)
+      ) {
+        finalDashboard = {
+          ...finalDashboard,
+          dataSource: {
+            type: 'dataset',
+            datasetId: uploadedDatasetProfile.id,
+            datasetName: uploadedDatasetProfile.filename,
+            rowCount: uploadedDatasetProfile.rowCount,
+            mode: uploadedDatasetProfile.mode,
+          },
+          datasets: {
+            ...finalDashboard.datasets,
+            records: uploadedDatasetProfile.sampleRows.slice(0, 200),
+          },
+        };
+      }
+      setSpec(finalDashboard);
       setInstantUploadBanner(null);
       setUndoStack([]);
       setRedoStack([]);
-      setActiveTabId(res.dashboard.tabs[0]?.id || '');
+      setActiveTabId(finalDashboard.tabs[0]?.id || '');
       setFilterValues({});
-      dashboardStore.save(res.dashboard);
+      dashboardStore.save(finalDashboard);
       refreshSaved();
       const engineLabel =
         res.model === 'demo-quota-fallback'
@@ -280,7 +369,7 @@ export function App() {
         {
           id: 'welcome',
           role: 'assistant',
-          content: `Generated "${res.dashboard.title}" with ${res.dashboard.tabs.length} views using ${engineLabel}. Drag/resize any card or ask me to refine anything!`,
+          content: `Generated "${finalDashboard.title}" with ${finalDashboard.tabs.length} views using ${engineLabel}. Drag/resize any card or ask me to refine anything!`,
           timestamp: new Date().toISOString(),
         },
       ]);
@@ -608,7 +697,7 @@ export function App() {
         <input
           ref={headerFileRef}
           type="file"
-          accept=".csv,.tsv,.json"
+          accept={SUPPORTED_UPLOAD_ACCEPT}
           className="hidden"
           onChange={(e) => {
             const f = e.target.files?.[0];
@@ -625,10 +714,10 @@ export function App() {
             backgroundColor: theme.colors.surface,
             color: theme.colors.textSecondary,
           }}
-          title="Upload CSV, TSV, or JSON to render a dashboard immediately"
+          title="Restore a Prism dashboard JSON export, or upload XLS / XLSX / CSV / structured data for Gemini recommendations"
         >
           {headerUploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-          <span className="hidden sm:inline">{headerUploading ? 'Uploading…' : 'Upload Data'}</span>
+          <span className="hidden sm:inline">{headerUploading ? 'Analyzing…' : 'Upload Data'}</span>
         </button>
 
         <button
@@ -689,7 +778,8 @@ export function App() {
         <BriefView
           initialBrief={brief}
           onSubmit={handleProposePlan}
-          onUploadInstantDashboard={handleInstantUploadDashboard}
+          onRestoreDashboard={handleRestoreDashboard}
+          onAnalyzeDataset={handleAnalyzeDataset}
           loading={loading}
           error={error}
           mode={mode}
@@ -705,6 +795,16 @@ export function App() {
           loading={loading}
           error={error}
           source={planSource}
+          datasetProfile={uploadedDatasetProfile}
+          onRenderInstant={
+            uploadedDatasetProfile
+              ? () =>
+                  handleInstantUploadDashboard(uploadedDatasetProfile, {
+                    themeId: plan.recommendedTheme,
+                    density: plan.density,
+                  })
+              : undefined
+          }
         />
       )}
 
@@ -917,9 +1017,14 @@ export function App() {
                       <>
                         Saved <strong>{spec.title}</strong> to your Library. Keep editing anytime.
                       </>
+                    ) : instantUploadBanner.kind === 'restored' ? (
+                      <>
+                        Restored exact original Prism dashboard from <strong>{instantUploadBanner.filename}</strong>.
+                      </>
                     ) : (
                       <>
-                        Instant dashboard rendered from <strong>{instantUploadBanner.filename}</strong> ({instantUploadBanner.rowCount.toLocaleString()} rows · {instantUploadBanner.columnCount} columns).
+                        Instant dashboard rendered from <strong>{instantUploadBanner.filename}</strong> (
+                        {(instantUploadBanner.rowCount ?? 0).toLocaleString()} rows · {instantUploadBanner.columnCount ?? 0} columns).
                       </>
                     )}
                   </span>

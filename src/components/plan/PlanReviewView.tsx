@@ -1,10 +1,13 @@
 import React from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
+  Database,
   Loader2,
   Plus,
   Sparkles,
   Trash2,
+  Zap,
 } from 'lucide-react';
 import {
   ARCHETYPE_LIST,
@@ -13,6 +16,7 @@ import {
   WIDGET_REGISTRY,
   WIDGET_TYPES,
   type DashboardPlan,
+  type DatasetProfile,
   type LayoutArchetype,
   type ThemeId,
   type WidgetType,
@@ -26,6 +30,8 @@ interface PlanReviewViewProps {
   loading: boolean;
   error: string | null;
   source: 'gemini' | 'demo';
+  datasetProfile?: DatasetProfile | null;
+  onRenderInstant?: () => void;
 }
 
 export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
@@ -36,6 +42,8 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
   loading,
   error,
   source,
+  datasetProfile,
+  onRenderInstant,
 }) => {
   const updateTab = (tabId: string, updater: (t: DashboardPlan['tabs'][number]) => DashboardPlan['tabs'][number]) => {
     onChange({
@@ -115,9 +123,108 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
         </button>
         <div className="inline-flex items-center gap-2 text-xs font-medium" style={{ color: 'var(--d-text-muted)' }}>
           <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--d-primary)' }} />
-          {source === 'gemini' ? 'Plan proposed by Gemini' : 'Plan proposed by Demo Architect'}
+          {source === 'gemini'
+            ? datasetProfile
+              ? 'Dataset analyzed & plan recommended by Gemini'
+              : 'Plan proposed by Gemini'
+            : datasetProfile
+              ? 'Dataset analyzed & plan recommended by Demo Architect'
+              : 'Plan proposed by Demo Architect'}
         </div>
       </div>
+
+      {datasetProfile && (() => {
+        const numericCols = datasetProfile.columns.filter((c) => ['number', 'currency', 'percent'].includes(c.inferredType));
+        const categoryCols = datasetProfile.columns.filter((c) => c.inferredType === 'category' || c.inferredType === 'geo');
+        const dateCols = datasetProfile.columns.filter((c) => c.inferredType === 'date');
+        const nullCols = datasetProfile.columns.filter((c) => c.nullRate >= 0.1).sort((a, b) => b.nullRate - a.nullRate);
+        return (
+          <section
+            className="mb-6 rounded-2xl border p-5"
+            style={{
+              borderColor: 'var(--d-primary)',
+              backgroundColor: 'var(--d-surface)',
+              boxShadow: 'var(--d-shadow)',
+            }}
+            aria-label="Analyzed dataset summary"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--d-primary)' }}>
+                  <Database className="h-3.5 w-3.5" />
+                  Dataset Analyzed
+                </div>
+                <h2 className="mt-1 text-base font-bold" style={{ color: 'var(--d-text)' }}>
+                  {datasetProfile.filename}
+                </h2>
+                <p className="mt-0.5 text-xs" style={{ color: 'var(--d-text-secondary)' }}>
+                  {datasetProfile.rowCount.toLocaleString()} rows · {datasetProfile.columnCount} columns ·{' '}
+                  {numericCols.length} numeric, {categoryCols.length} categorical
+                  {dateCols.length > 0 ? `, ${dateCols.length} date` : ''}
+                  {datasetProfile.dateRange ? ` (${datasetProfile.dateRange.min} – ${datasetProfile.dateRange.max})` : ''}
+                </p>
+              </div>
+              {onRenderInstant && (
+                <button
+                  type="button"
+                  onClick={onRenderInstant}
+                  className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition hover:opacity-85 cursor-pointer"
+                  style={{
+                    borderColor: 'var(--d-border)',
+                    backgroundColor: 'var(--d-canvas)',
+                    color: 'var(--d-text)',
+                  }}
+                >
+                  <Zap className="h-3.5 w-3.5" style={{ color: 'var(--d-primary)' }} />
+                  Render Instantly (Skip Plan)
+                </button>
+              )}
+            </div>
+
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {datasetProfile.columns.slice(0, 14).map((col) => (
+                <span
+                  key={col.name}
+                  className="inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] font-medium"
+                  style={{
+                    borderColor: 'var(--d-border)',
+                    backgroundColor: 'var(--d-canvas)',
+                    color: 'var(--d-text)',
+                  }}
+                >
+                  <span>{col.name}</span>
+                  <span className="text-[10px] opacity-65">({col.inferredType})</span>
+                </span>
+              ))}
+              {datasetProfile.columns.length > 14 && (
+                <span className="self-center px-1 text-[11px]" style={{ color: 'var(--d-text-muted)' }}>
+                  +{datasetProfile.columns.length - 14} more
+                </span>
+              )}
+            </div>
+
+            {nullCols.length > 0 && (
+              <div
+                className="mt-3 flex items-center gap-2 rounded-xl px-3 py-2 text-[11px]"
+                style={{
+                  backgroundColor: 'var(--d-warning-soft)',
+                  color: 'var(--d-warning)',
+                }}
+              >
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                <span>
+                  Missing data detected in{' '}
+                  {nullCols
+                    .slice(0, 3)
+                    .map((c) => `${c.name} (${Math.round(c.nullRate * 100)}%)`)
+                    .join(', ')}
+                  {nullCols.length > 3 ? ` +${nullCols.length - 3} more` : ''}.
+                </span>
+              </div>
+            )}
+          </section>
+        );
+      })()}
 
       {/* Header metadata editor */}
       <div
