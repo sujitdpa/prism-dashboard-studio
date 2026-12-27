@@ -181,6 +181,8 @@ export const PlanWidgetSchema = z.object({
   id: z.string(),
   title: z.string(),
   type: WidgetTypeSchema,
+  blockId: z.string().optional(),
+  selectionMode: z.enum(['tremor_default', 'prism_fallback']).optional(),
   sizeHint: z.enum(['sm', 'md', 'lg', 'full']).default('md'),
   rationale: z.string(),
   suggestedMetric: z.string().optional(),

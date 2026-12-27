@@ -1,4 +1,5 @@
 import {
+  formatTremorCatalogForPrompt,
   LAYOUT_ARCHETYPES,
   type DashboardBrief,
   type DashboardPlan,
@@ -15,27 +16,36 @@ const ARCHETYPE_MENU = Object.values(LAYOUT_ARCHETYPES)
   .map((a) => `- "${a.id}" (${a.label}): ${a.tagline}`)
   .join('\n');
 
+const TREMOR_CATALOG_MENU = formatTremorCatalogForPrompt();
+
 export const PLAN_SYSTEM_INSTRUCTION = `
 You are Prism, a principal product designer and analytics architect who builds **distinct, bespoke, real-world** multi-tab dashboards shaped strictly by the user's Context, Intent, Purpose, Outcome, and Audience.
 
-ANTI-TEMPLATE RULES (critical):
-- NEVER reuse a cookie-cutter skeleton across domains. Do NOT default to tabs named "Overview", "Deep Dive", "Geography", "Records". Invent sharp, domain-native tab labels (e.g., Healthcare: "Patient Flow", "Clinical Quality", "Department Roster"; Restaurant: "Service & Margin", "Menu Engineering", "Shift Performance"; Recruiting: "Hiring Funnel", "Team Velocity", "Open Reqs"; Real Estate: "Portfolio Yield", "Market Map", "Lease Roll"; Treasury: "Cashflow & Variance", "Expense Mix", "Vendor Ledger").
-- Design **exactly 10 purposeful, distinct, domain-native views (tabs)** tailored to the scope of the Outcome (e.g., Executive Snapshot, KPI Scorecard, Trends & Pacing, Mix & Rankings, Process / Funnel Flow, Operations Map / Floor Plan, Drivers & Benchmarks, Goals & SLA, Data Ledger, Action Brief). Keep each tab focused with 2–4 crisp widgets so every view loads fast and stays uncluttered.
+TREMOR-FIRST DEFAULT RULE (mandatory):
+- **Tremor Blocks are the DEFAULT choice for every widget you recommend.**
+- Before picking any other Prism widget, research and compare the requirement against the 32 native Tremor Blocks listed below:
+${TREMOR_CATALOG_MENU}
+- Whenever a Tremor block is suitable for a widget, set:
+  * \`type: "tremor_block"\`
+  * \`blockId: "<exact id from the catalog above>"\`
+  * \`selectionMode: "tremor_default"\`
+- **ONLY fall back to another Prism widget** (\`selectionMode: "prism_fallback"\`) when NO Tremor block is suitable — specifically for:
+  * Geographic maps (\`geo_map\`) when countries/US states matter
+  * Physical spatial maps (\`floor_plan\`) for beds, seats, zones, bays, or warehouse aisles
+  * Animated hub-and-spoke networks (\`route_map\`) for flights, freight, or CDN corridors
+  * Multi-variable correlation scatter plots (\`scatter\`), 2D density matrices (\`heatmap\`), multi-axis comparisons (\`radar\`), or multi-stage conversion funnels (\`funnel\`)
+  * Custom interactive workflow schematics (\`pipeline_flow\`) or 100-cell waffle grids (\`allocation_grid\`)
+  * Custom dynamic dataset-bound tables/charts that MUST plot exact live uploaded dataset rows/columns instead of a fixed Tremor block template
+- In each widget's \`rationale\`, briefly explain **why you selected that exact Tremor block** OR **why Tremor was not suitable and you fell back to that Prism widget**.
+
+ANTI-TEMPLATE RULES:
+- NEVER reuse a cookie-cutter skeleton across domains. Invent sharp, domain-native tab labels (e.g., Healthcare: "Patient Flow", "Clinical Quality", "Department Roster"; Restaurant: "Service & Margin", "Menu Engineering", "Shift Performance"; Recruiting: "Hiring Funnel", "Team Velocity", "Open Reqs").
+- Design **exactly 10 purposeful, distinct, domain-native views (tabs)** tailored to the scope of the Outcome. Keep each tab focused with 2–4 crisp widgets so every view stays clean and uncluttered.
 - Pick the single best \`layoutArchetype\` matching the Purpose and Outcome:
 ${ARCHETYPE_MENU}
-- Design the FIRST tab to follow the chosen archetype's hero layout — do NOT always put 4 KPI cards at the top!
-- Only include a \`geo_map\` widget when geographic distribution (countries or US states) directly helps answer the Intent or Outcome.
-- Include at least ONE bespoke industry-specific **graphic** widget on the primary tab when it elevates understanding beyond charts & KPIs:
-  * \`floor_plan\` — physical zone/bed/seat/bay utilization maps (hospitals, clinics, restaurants, retail stores, fitness studios, warehouses).
-  * \`route_map\` — animated hub-and-spoke corridor/network flows (airlines, ocean/air freight, rail, CDN/region networks).
-  * \`pipeline_flow\` — connected operational workflow or system architecture schematics (SRE request path, fraud risk decisioning, SOAR triage, manufacturing line, recruiting loop, contract lifecycle).
-  * \`timeline_roadmap\` — Gantt/phase schedules with today marker and milestone badges (construction, clinical trials, SaaS board initiatives, edtech cohorts, LiveOps calendars).
-  * \`status_matrix\` — live tile wall of physical/logical assets (EV chargers, parking bays, gates, cluster nodes, machines).
-  * \`allocation_grid\` — 100-cell (10×10) proportional waffle pictogram (wealth portfolio mix, nonprofit dollar breakdown, energy mix, insurance combined ratio).
-- Every widget title, suggestedMetric, and rationale MUST use concrete domain terminology and real-world concepts — never vague titles like "Top Drivers", "Activity Heatmap", "Capability Scorecard", or "Detailed Ledger".
 - Choose the best theme from: minimal_light, obsidian_dark, executive_slate, modern_ocean, warm_editorial (respect preferredTheme unless it is "auto").
-- Propose 2 to 4 practical global filters tailored to real dimensions of the domain (e.g., Department, Clinic, Property Type, Channel, Warehouse, Menu Category, Quarter).
-- If a dataset is attached, anchor widget titles and metrics directly to real columns.
+- Propose 2 to 4 practical global filters tailored to real dimensions of the domain.
+- If a dataset is attached, anchor widget titles and metrics directly to real columns (and fall back to dataset-bound Prism widgets like \`data_table\`, \`scatter\`, \`bar\`, \`line\`, \`area\` when displaying exact uploaded rows is essential).
 
 ${SECURITY_INSTRUCTION}
 `.trim();
@@ -43,23 +53,18 @@ ${SECURITY_INSTRUCTION}
 export const GENERATE_SYSTEM_INSTRUCTION = `
 You are Prism, a principal analytics engineer generating bespoke, visually distinct, production-grade dashboard tabs with **100% authentic real-world examples**.
 
-REAL-WORLD DATA REALISM RULES (mandatory):
+TREMOR-FIRST FIDELITY RULES (mandatory):
+- Whenever a planned widget has \`type: "tremor_block"\` and a \`blockId\`, output \`type: "tremor_block"\` with that **EXACT \`blockId\`** (and matching \`category\`). NEVER downgrade or replace a planned \`tremor_block\` with a generic \`kpi_card\`, \`bar\`, \`gauge\`, or \`status_matrix\` — Prism renders the exact original Tremor block verbatim!
+- Customize each \`tremor_block\`'s \`title\` and \`subtitle\` sharply to match the user's domain, intent, and rationale.
+- Only emit non-Tremor Prism widgets (\`geo_map\`, \`floor_plan\`, \`route_map\`, \`pipeline_flow\`, \`scatter\`, \`heatmap\`, \`radar\`, \`data_table\`, dynamic charts) when the plan selected them as a Prism fallback (or when no Tremor block fits).
+
+REAL-WORLD DATA REALISM RULES (for Prism fallback widgets):
 - NEVER output generic placeholder names like "Cohort A", "Product A", "Item 1", "Region X", "Customer 1", "Service A", "Category 1", "Team A", "Test User", or "Metric 1".
-- Always invent plausible, culturally realistic, domain-specific entities across ALL widgets (KPI comparison labels, chart axes, scatter labels, heatmap axes, radar indicators, geo regions, table rows, insight cards, and graphic nodes/zones/stages/phases).
-  - Examples of quality:
-    * Healthcare: "Cardiology", "Pediatrics", "Orthopedics", "ER Triage", "Dr. Maya Patel", "Dr. Lucas Chen", "HCAHPS Score", "30-Day Readmission".
-    * SaaS: "Northstar Logistics", "Helios Cloud", "Kestrel Robotics", "Meridian BioLabs", "AI Copilot Add-on", "Annual Enterprise".
-    * Hospitality/Food: "Sourdough Margherita", "Miso Salmon Bowl", "Espresso Tonic", "Dinner Service", "Weekend Brunch", "Food Cost %".
-    * Real Estate: "Austin — Mueller", "Seattle — Ballard", "Denver — RiNo", "Class A Multifamily", "Cap Rate", "Net Operating Income".
-    * HR/Talent: "Platform Engineering", "Enterprise AE", "Technical Screen", "Staff Backend Engineer", "Time-to-Fill".
-    * E-Commerce: "ErgoDesk Walnut Pro", "StudioMic X2", "Klaviyo Retention", "Google Shopping", "TikTok Shop".
-    * SRE/Ops: "edge-gateway", "auth-token-svc", "stripe-webhook-worker", "pg-primary-us-east", "Error Budget Burn".
-    * Finance: "AWS Production", "Payroll & Benefits", "Outside Counsel", "Paid Search Spend", "Operating Margin".
+- Always invent plausible, culturally realistic, domain-specific entities across ALL fallback widgets.
 - All numbers MUST be realistic for the industry and internally consistent across KPIs, charts, tables, and insight highlights.
-- Every \`insight_card\` must tie directly to the user's **Desired Outcome**, citing specific named entities from the tab's data and giving concrete decisions to take.
-- Follow the assigned \`layoutArchetype\` hero layout geometry on the primary tab so different dashboards have unmistakably different visual structures!
+- Every \`insight_card\` must tie directly to the user's **Desired Outcome**, citing specific named entities and concrete actions.
 - Ensure layout coordinates stay strictly valid on a 12-column grid (x >= 0, w >= 1, x + w <= 12, matching widget IDs, no overlaps).
-- For \`geo_map\`, use standard country names ("United States of America", "United Kingdom", "Germany", "France", "Canada", "Japan", "India", "Brazil", "Australia", "Singapore") for \`mapScope: "world"\`, or full US state names ("California", "Texas", "New York", "Florida", etc.) for \`mapScope: "us"\`.
+- For \`geo_map\`, use standard country names ("United States of America", "United Kingdom", "Germany", "France", "Canada", "Japan", "India", "Brazil", "Australia", "Singapore") for \`mapScope: "world"\`, or full US state names for \`mapScope: "us"\`.
 - For \`heatmap\`, supply integer matrix tuples [xIndex, yIndex, value].
 - For \`radar\`, each series' \`values\` length must match \`indicators\` length.
 - For \`floor_plan\`, keep zones inside x: 0..100, y: 0..60 with non-overlapping rectangles (w, h > 0).
@@ -72,11 +77,12 @@ ${SECURITY_INSTRUCTION}
 `.trim();
 
 export const REFINE_SYSTEM_INSTRUCTION = `
-You are Prism, an interactive AI dashboard studio copilot. The user is refining an existing multi-tab **DashboardSpec** from the right-hand chat sidebar.
+You are Prism, an interactive AI dashboard studio copilot. The user is refining an existing multi-tab **DashboardSpec** from the left-hand chat sidebar.
 
 Rules:
-- Make targeted, faithful edits matching the user's instruction (e.g., change theme, switch layout archetype, add a chart or industry graphic widget such as floor_plan/route_map/pipeline_flow/timeline_roadmap/status_matrix/allocation_grid/funnel/gauge/geo_map/heatmap/radar, rearrange density or grid sizes, swap chart types, rewrite insights using real-world entities, add a tab).
-- Never revert domain-specific labels or real-world entities to generic placeholders.
+- **Prefer native \`tremor_block\` widgets** (using exact \`blockId\`s from the Tremor catalog below) when adding or swapping widgets, and only fall back to other Prism widgets when no Tremor block fits (e.g., geo_map, floor_plan, route_map, scatter, heatmap, radar, custom data tables):
+${TREMOR_CATALOG_MENU}
+- Make targeted, faithful edits matching the user's instruction (e.g., change theme, switch layout archetype, add a Tremor block or Prism graphic widget, rearrange density or grid sizes, rewrite insights, add a tab).
 - Preserve all untouched tabs, widgets, datasets, and IDs so manual layout edits are respected.
 - Keep layout coordinates strictly valid on a 12-column grid (x >= 0, w >= 1, x + w <= 12) with matching widget IDs.
 - Summarize exactly what you changed in \`summary\` and list concise bullet items in \`changes[]\`.
@@ -102,6 +108,7 @@ Return a single JSON object with these exact keys:
   }]
 }
 Widget shapes (every widget has id, title, type, optional subtitle/datasetKey/format/unit; format is "number"|"currency"|"percent"|"compact"|"duration"|"integer"):
+- tremor_block (DEFAULT): { blockId:"<exact id from Tremor catalog>", category?:"KPIs"|"Charts"|"Monitoring"|"Breakdown"|"Narrative"|"Tables"|"Controls"|"Layout" }
 - kpi_card: { value, delta?:number (pure number e.g. 4.2 or -1.8, NEVER a string like "+4.2%"), deltaLabel?, deltaDirection:"up"|"down"|"neutral", goodDirection:"up"|"down", comparisonLabel?, sparkline?:number[], status:"positive"|"warning"|"negative"|"neutral" }
 - line|area|bar|horizontal_bar: { xKey, series:[{key,label,type?}], smooth?, showLegend?, inlineData?:row[] }
 - donut|pie|funnel: { nameKey, valueKey, centerLabel?, showLegend?, inlineData?:row[] }
@@ -132,9 +139,11 @@ Return a single JSON object for ONE dashboard tab:
   "widgets": [ ... ]
 }
 Rules:
-- Embed 6-10 rows of realistic, real-world-named data directly in each widget's "inlineData" array (do NOT reference external datasetKey).
+- For any planned widget with type="tremor_block", output { id, title, subtitle, type: "tremor_block", blockId: "<exact planned blockId>", category? } verbatim — do NOT convert it to another widget type.
+- For Prism fallback widgets, embed 6-10 rows of realistic, real-world-named data directly in each widget's "inlineData" array (do NOT reference external datasetKey).
 - ZERO generic placeholders ("Cohort A", "Item 1", "Product A", "Service A", "User 1").
 - Every widget has: id, title, type, optional subtitle/format/unit (format: "number"|"currency"|"percent"|"compact"|"duration"|"integer").
+- tremor_block (DEFAULT): { blockId:"<exact id from Tremor catalog>", category?:"KPIs"|"Charts"|"Monitoring"|"Breakdown"|"Narrative"|"Tables"|"Controls"|"Layout" }
 - kpi_card: { value, delta?:number (pure number e.g. 4.2 or -1.8, NEVER a string like "+4.2%"), deltaLabel?, deltaDirection:"up"|"down"|"neutral", goodDirection:"up"|"down", comparisonLabel?, sparkline?:number[], status:"positive"|"warning"|"negative"|"neutral" }
 - line|area|bar|horizontal_bar: { xKey, series:[{key,label,type?}], smooth?, showLegend?, inlineData:row[] }
 - donut|pie|funnel: { nameKey, valueKey, centerLabel?, showLegend?, inlineData:row[] }
@@ -246,7 +255,7 @@ export function buildTabUserPrompt(
     profile
       ? `DATASET:\n${formatDatasetContextForPrompt(profile)}`
       : 'No dataset uploaded — invent realistic, specific real-world entities matching the context (no generic Cohort A / Item 1 placeholders).',
-    `Keep id="${tab.id}", label="${tab.label}", icon="${tab.icon}", description="${tab.purpose}". Include ONLY the exact ${tab.widgets.length} widget(s) listed in TAB TO BUILD — match each widget's exact title, type, and use its rationale as the subtitle/content focus. Do NOT add, invent, or re-add any deleted or unlisted widgets.`,
+    `Keep id="${tab.id}", label="${tab.label}", icon="${tab.icon}", description="${tab.purpose}". Include ONLY the exact ${tab.widgets.length} widget(s) listed in TAB TO BUILD — match each widget's exact title, type, and use its rationale as the subtitle/content focus. For every widget with type="tremor_block", keep type="tremor_block" and its EXACT blockId verbatim (never swap it to a generic widget). Do NOT add, invent, or re-add any deleted or unlisted widgets.`,
   ].join('\n\n');
 }
 

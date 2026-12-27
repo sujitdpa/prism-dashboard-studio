@@ -2,7 +2,9 @@ import {
   DashboardPlanSchema,
   DashboardSpecSchema,
   DashboardTabSchema,
+  getTremorBlockMeta,
   RefineResponseSchema,
+  resolveTremorBlockId,
   WIDGET_REGISTRY,
   type DashboardPlan,
   type DashboardSpec,
@@ -246,7 +248,27 @@ export function parseAndValidatePlan(raw: string): { ok: true; data: DashboardPl
     if (!validated.success) {
       return { ok: false, error: validated.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') };
     }
-    return { ok: true, data: validated.data };
+    const normalizedPlan: DashboardPlan = {
+      ...validated.data,
+      tabs: validated.data.tabs.map((tab) => ({
+        ...tab,
+        widgets: tab.widgets.map((pw) => {
+          if (pw.type === 'tremor_block') {
+            const resolvedId = resolveTremorBlockId(pw.blockId, pw.title) ?? 'kpi_goal_card';
+            return {
+              ...pw,
+              blockId: resolvedId,
+              selectionMode: 'tremor_default' as const,
+            };
+          }
+          return {
+            ...pw,
+            selectionMode: pw.selectionMode ?? 'prism_fallback',
+          };
+        }),
+      })),
+    };
+    return { ok: true, data: normalizedPlan };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : 'Invalid JSON output' };
   }
@@ -475,6 +497,20 @@ function normalizeRawWidget(raw: unknown, idx: number): Record<string, unknown> 
       }
       break;
     }
+
+    case 'tremor_block': {
+      const resolvedId =
+        resolveTremorBlockId(
+          typeof w.blockId === 'string' ? w.blockId : undefined,
+          typeof w.title === 'string' ? w.title : undefined
+        ) ?? 'kpi_goal_card';
+      const meta = getTremorBlockMeta(resolvedId);
+      w.blockId = resolvedId;
+      if (!w.category && meta) {
+        w.category = meta.category;
+      }
+      break;
+    }
   }
 
   return w;
@@ -573,13 +609,35 @@ export function parseAndValidateTab(
 ): { ok: true; data: DashboardTab } | { ok: false; error: string } {
   try {
     const parsed = parseJsonLenient(raw) as Record<string, unknown>;
+    const plannedById = new Map(planTab.widgets.map((pw) => [pw.id, pw]));
+    const rawWidgets = Array.isArray(parsed.widgets) ? parsed.widgets : [];
+    const reconciledWidgets = rawWidgets.map((rw) => {
+      if (!rw || typeof rw !== 'object') return rw;
+      const obj = rw as Record<string, unknown>;
+      const planned = typeof obj.id === 'string' ? plannedById.get(obj.id) : undefined;
+      if (planned && planned.type === 'tremor_block' && planned.blockId) {
+        const meta = getTremorBlockMeta(planned.blockId);
+        return {
+          id: planned.id,
+          type: 'tremor_block',
+          title: typeof obj.title === 'string' && obj.title.trim() ? obj.title : planned.title,
+          subtitle:
+            typeof obj.subtitle === 'string' && obj.subtitle.trim()
+              ? obj.subtitle
+              : planned.rationale,
+          blockId: meta ? meta.id : resolveTremorBlockId(planned.blockId, planned.title) ?? 'kpi_goal_card',
+          category: meta?.category,
+        };
+      }
+      return rw;
+    });
     const hydrated: Record<string, unknown> = normalizeRawTab({
       id: typeof parsed.id === 'string' && parsed.id ? parsed.id : planTab.id,
       label: typeof parsed.label === 'string' && parsed.label ? parsed.label : planTab.label,
       icon: typeof parsed.icon === 'string' && parsed.icon ? parsed.icon : planTab.icon,
       description: typeof parsed.description === 'string' ? parsed.description : planTab.purpose,
       layout: Array.isArray(parsed.layout) ? parsed.layout : [],
-      widgets: Array.isArray(parsed.widgets) ? parsed.widgets : [],
+      widgets: reconciledWidgets,
     });
     const validated = DashboardTabSchema.safeParse(hydrated);
     if (!validated.success) {

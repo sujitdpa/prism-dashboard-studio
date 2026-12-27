@@ -271,4 +271,72 @@ line two",
       expect(widgetTypes.has(gfx), `Missing graphic widget type: ${gfx}`).toBe(true);
     }
   });
+
+  it('enforces Tremor-first defaults in Gemini prompts, validator, and demo materialization', async () => {
+    const { PLAN_SYSTEM_INSTRUCTION } = await import('../services/prompts.js');
+    const { parseAndValidatePlan } = await import('../services/validator.js');
+    const { TREMOR_BLOCK_CATALOG } = await import('../../../shared/src/index.js');
+
+    expect(PLAN_SYSTEM_INSTRUCTION).toContain('TREMOR-FIRST DEFAULT RULE');
+    for (const block of TREMOR_BLOCK_CATALOG) {
+      expect(PLAN_SYSTEM_INSTRUCTION).toContain(`"${block.id}"`);
+    }
+
+    const plan = generateDemoPlan(saasBrief);
+    const tremorPlanRaw = JSON.stringify({
+      ...plan,
+      tabs: [
+        {
+          id: 'tab_tremor_1',
+          label: 'Revenue Pulse',
+          icon: 'layout-dashboard',
+          purpose: 'Executive snapshot using Tremor blocks by default.',
+          widgets: [
+            {
+              id: 'w_tr_1',
+              title: 'ARR Attainment Goal',
+              type: 'tremor_block',
+              blockId: 'kpi_goal_card',
+              sizeHint: 'sm',
+              rationale: 'Selected Tremor Goal KPI card for ARR tracking.',
+            },
+            {
+              id: 'w_fb_1',
+              title: 'Regional Market Coverage',
+              type: 'geo_map',
+              sizeHint: 'lg',
+              rationale: 'No Tremor block provides interactive choropleth maps; falling back to Prism Geo Map.',
+            },
+          ],
+        },
+      ],
+    });
+
+    const validatedPlan = parseAndValidatePlan(tremorPlanRaw);
+    expect(validatedPlan.ok, validatedPlan.ok ? '' : validatedPlan.error).toBe(true);
+    if (!validatedPlan.ok) return;
+    expect(validatedPlan.data.tabs[0].widgets[0].selectionMode).toBe('tremor_default');
+    expect(validatedPlan.data.tabs[0].widgets[0].blockId).toBe('kpi_goal_card');
+    expect(validatedPlan.data.tabs[0].widgets[1].selectionMode).toBe('prism_fallback');
+
+    // Even if Gemini attempts to downgrade w_tr_1 to kpi_card, parseAndValidateTab keeps tremor_block verbatim
+    const downgradedRaw = JSON.stringify({
+      widgets: [
+        { id: 'w_tr_1', type: 'kpi_card', title: 'ARR Attainment Goal', value: 4860000 },
+        { id: 'w_fb_1', type: 'geo_map', title: 'Regional Market Coverage', mapScope: 'world', mode: 'choropleth', regions: [{ name: 'United States of America', value: 1200 }] },
+      ],
+    });
+    const validatedTab = parseAndValidateTab(downgradedRaw, validatedPlan.data.tabs[0]);
+    expect(validatedTab.ok, validatedTab.ok ? '' : validatedTab.error).toBe(true);
+    if (validatedTab.ok) {
+      const first = validatedTab.data.widgets[0];
+      expect(first.type).toBe('tremor_block');
+      expect(first.type === 'tremor_block' && first.blockId).toBe('kpi_goal_card');
+    }
+
+    // Demo generator materializes tremor_block verbatim as well
+    const demoSpec = generateDemoDashboard(saasBrief, validatedPlan.data);
+    expect(demoSpec.tabs[0].widgets[0].type).toBe('tremor_block');
+    expect(demoSpec.tabs[0].widgets[0].type === 'tremor_block' && demoSpec.tabs[0].widgets[0].blockId).toBe('kpi_goal_card');
+  });
 });

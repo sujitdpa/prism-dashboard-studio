@@ -1,7 +1,9 @@
 import crypto from 'node:crypto';
 import {
   ARCHETYPE_LIST,
+  getTremorBlockMeta,
   LAYOUT_ARCHETYPES,
+  resolveTremorBlockId,
   THEME_LIST,
   THEMES,
   WIDGET_REGISTRY,
@@ -1566,18 +1568,30 @@ export function generateDemoDashboard(
     }
 
     const widgets: WidgetSpec[] = planTab.widgets.map((pw) => {
+      const id = pw.id;
+      const subtitle = pw.rationale?.trim() || undefined;
+      if (pw.type === 'tremor_block') {
+        const resolvedId = resolveTremorBlockId(pw.blockId, pw.title) ?? 'kpi_goal_card';
+        const meta = getTremorBlockMeta(resolvedId);
+        return {
+          id,
+          type: 'tremor_block',
+          title: pw.title || meta?.name || 'Tremor Block',
+          subtitle: subtitle || meta?.description,
+          blockId: resolvedId,
+          category: meta?.category,
+        };
+      }
       const existing = blueprint.widgets[pw.id];
       if (existing) {
         return {
           ...structuredClone(existing),
           title: pw.title,
           type: pw.type,
-          subtitle: pw.rationale?.trim() || existing.subtitle,
+          subtitle: subtitle || existing.subtitle,
         } as WidgetSpec;
       }
       // Fallback for custom widgets added during Plan Review
-      const id = pw.id;
-      const subtitle = pw.rationale?.trim() || undefined;
       if (pw.type === 'kpi_card') {
         return { id, type: 'kpi_card', title: pw.title, subtitle, value: 84.2, format: 'percent', delta: 4.5, deltaDirection: 'up', goodDirection: 'up', comparisonLabel: subtitle || 'vs prior period', sparkline: [72, 75, 78, 80, 82, 84.2], status: 'positive' };
       }

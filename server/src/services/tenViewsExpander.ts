@@ -1,6 +1,8 @@
 import {
+  getTremorBlockMeta,
   getWidgetsForDemo,
   matchDemoIdForDashboard,
+  resolveTremorBlockId,
   WIDGET_REGISTRY,
   type DashboardBrief,
   type DashboardPlan,
@@ -204,12 +206,25 @@ function buildWidgetsForSupplementalTab(
   const presetIds = presets.map((p) => p.id);
 
   const widgets: WidgetSpec[] = tab.widgets.map((pw, idx) => {
+    const editedSubtitle =
+      'rationale' in pw && typeof pw.rationale === 'string' ? pw.rationale.trim() : '';
+    if (pw.type === 'tremor_block') {
+      const rawBlockId = 'blockId' in pw && typeof pw.blockId === 'string' ? pw.blockId : undefined;
+      const resolvedId = resolveTremorBlockId(rawBlockId, pw.title) ?? 'kpi_goal_card';
+      const meta = getTremorBlockMeta(resolvedId);
+      return {
+        id: pw.id,
+        type: 'tremor_block',
+        title: pw.title || meta?.name || 'Tremor Block',
+        subtitle: editedSubtitle || meta?.description,
+        blockId: resolvedId,
+        category: meta?.category,
+      };
+    }
     // Match preset id embedded in `vx_<slug>_<idx>_<presetId>`
     const matchedKey = presetIds.find((pid) => pw.id.endsWith(`_${pid}`));
     const preset = (matchedKey ? byId.get(matchedKey) : undefined) || presets[idx % presets.length];
     const cloned = structuredClone(preset.widget);
-    const editedSubtitle =
-      'rationale' in pw && typeof pw.rationale === 'string' ? pw.rationale.trim() : '';
     return {
       ...cloned,
       id: pw.id,

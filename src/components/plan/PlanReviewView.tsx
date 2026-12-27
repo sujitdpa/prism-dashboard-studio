@@ -12,7 +12,9 @@ import {
 import {
   ARCHETYPE_LIST,
   LAYOUT_ARCHETYPES,
+  resolveTremorBlockId,
   THEME_LIST,
+  TREMOR_BLOCK_CATALOG,
   WIDGET_REGISTRY,
   WIDGET_TYPES,
   type DashboardPlan,
@@ -91,10 +93,12 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
         ...t.widgets,
         {
           id: newId,
-          title: 'New Insight Widget',
-          type: 'bar',
+          title: 'New Tremor Block Widget',
+          type: 'tremor_block',
+          blockId: 'kpi_goal_card',
+          selectionMode: 'tremor_default',
           sizeHint: 'md',
-          rationale: 'Custom widget added in plan review.',
+          rationale: 'Default Tremor KPI Goal Card — switch block or fall back to another Prism widget if needed.',
         },
       ],
     }));
@@ -467,33 +471,103 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
                       color: 'var(--d-text-secondary)',
                     }}
                   />
-                  <div className="flex items-center justify-between gap-2">
-                    <select
-                      value={w.type}
-                      aria-label={`Widget type for ${w.title}`}
-                      onChange={(e) =>
-                        updateTab(tab.id, (t) => ({
-                          ...t,
-                          widgets: t.widgets.map((item) =>
-                            item.id === w.id ? { ...item, type: e.target.value as WidgetType } : item
-                          ),
-                        }))
-                      }
-                      className="rounded-lg border px-2 py-1 text-[11px] font-medium outline-none cursor-pointer"
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <select
+                        value={w.type}
+                        aria-label={`Widget type for ${w.title}`}
+                        onChange={(e) => {
+                          const nextType = e.target.value as WidgetType;
+                          updateTab(tab.id, (t) => ({
+                            ...t,
+                            widgets: t.widgets.map((item) => {
+                              if (item.id !== w.id) return item;
+                              if (nextType === 'tremor_block') {
+                                return {
+                                  ...item,
+                                  type: nextType,
+                                  blockId:
+                                    item.blockId ||
+                                    resolveTremorBlockId(undefined, item.title) ||
+                                    'kpi_goal_card',
+                                  selectionMode: 'tremor_default' as const,
+                                };
+                              }
+                              return {
+                                ...item,
+                                type: nextType,
+                                blockId: undefined,
+                                selectionMode: 'prism_fallback' as const,
+                              };
+                            }),
+                          }));
+                        }}
+                        className="rounded-lg border px-2 py-1 text-[11px] font-medium outline-none cursor-pointer"
+                        style={{
+                          borderColor: 'var(--d-border)',
+                          backgroundColor: 'var(--d-surface)',
+                          color: 'var(--d-text)',
+                        }}
+                      >
+                        {WIDGET_TYPES.map((wt) => (
+                          <option key={wt} value={wt}>
+                            {WIDGET_REGISTRY[wt].label}
+                          </option>
+                        ))}
+                      </select>
+
+                      {w.type === 'tremor_block' && (
+                        <select
+                          value={w.blockId || 'kpi_goal_card'}
+                          aria-label={`Tremor block for ${w.title}`}
+                          onChange={(e) =>
+                            updateTab(tab.id, (t) => ({
+                              ...t,
+                              widgets: t.widgets.map((item) =>
+                                item.id === w.id
+                                  ? {
+                                      ...item,
+                                      blockId: e.target.value,
+                                      selectionMode: 'tremor_default' as const,
+                                    }
+                                  : item
+                              ),
+                            }))
+                          }
+                          className="max-w-[190px] rounded-lg border px-2 py-1 text-[11px] font-medium outline-none cursor-pointer"
+                          style={{
+                            borderColor: 'var(--d-primary)',
+                            backgroundColor: 'var(--d-surface)',
+                            color: 'var(--d-text)',
+                          }}
+                        >
+                          {TREMOR_BLOCK_CATALOG.map((b) => (
+                            <option key={b.id} value={b.id}>
+                              [{b.category}] {b.name}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                    </div>
+
+                    <span
+                      className="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider"
                       style={{
-                        borderColor: 'var(--d-border)',
-                        backgroundColor: 'var(--d-surface)',
-                        color: 'var(--d-text)',
+                        backgroundColor:
+                          w.type === 'tremor_block'
+                            ? 'var(--d-primary-soft)'
+                            : 'var(--d-surface-muted)',
+                        color:
+                          w.type === 'tremor_block'
+                            ? 'var(--d-primary)'
+                            : 'var(--d-text-muted)',
                       }}
                     >
-                      {WIDGET_TYPES.map((wt) => (
-                        <option key={wt} value={wt}>
-                          {WIDGET_REGISTRY[wt].label}
-                        </option>
-                      ))}
-                    </select>
-                    <span className="text-[10px] font-medium uppercase tracking-wider" style={{ color: 'var(--d-text-muted)' }}>
-                      {WIDGET_REGISTRY[w.type].category}
+                      {w.type === 'tremor_block'
+                        ? 'Tremor Default'
+                        : w.selectionMode === 'prism_fallback'
+                          ? 'Prism Fallback'
+                          : WIDGET_REGISTRY[w.type].category}
                     </span>
                   </div>
                 </div>
