@@ -35,14 +35,19 @@ interface ShowcaseLibraryModalProps {
   onClose: () => void;
 }
 
+const PAGE_SIZE = 24;
+
 export const ShowcaseLibraryModal: React.FC<ShowcaseLibraryModalProps> = ({
   theme,
   onOpenDashboard,
   onClose,
 }) => {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const bodyScrollRef = useRef<HTMLDivElement | null>(null);
   const [selectedSector, setSelectedSector] = useState<'All' | ShowcaseSector>('All');
+  const [flagshipOnly, setFlagshipOnly] = useState(false);
   const [query, setQuery] = useState('');
+  const [page, setPage] = useState(0);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [inspectEntry, setInspectEntry] = useState<ShowcaseDashboardEntry | null>(null);
@@ -82,16 +87,38 @@ export const ShowcaseLibraryModal: React.FC<ShowcaseLibraryModalProps> = ({
     return counts;
   }, []);
 
+  const searchIndex = useMemo(() => {
+    return SHOWCASE_DASHBOARDS.map((d) => ({
+      entry: d,
+      hay: `${d.rank} ${d.title} ${d.sector} ${d.useCase} ${d.persona} ${d.summary} ${d.decisionImpact} ${d.unitTags.join(' ')} ${getShowcaseTemplateIds(d).join(' ')}`.toLowerCase(),
+    }));
+  }, []);
+
   const visibleDashboards = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return SHOWCASE_DASHBOARDS.filter((d) => {
-      if (selectedSector !== 'All' && d.sector !== selectedSector) return false;
-      if (!q) return true;
-      const templateIds = getShowcaseTemplateIds(d).join(' ');
-      const hay = `${d.rank} ${d.title} ${d.sector} ${d.useCase} ${d.persona} ${d.summary} ${d.decisionImpact} ${d.unitTags.join(' ')} ${templateIds}`.toLowerCase();
-      return hay.includes(q);
-    });
-  }, [selectedSector, query]);
+    const out: ShowcaseDashboardEntry[] = [];
+    for (let i = 0; i < searchIndex.length; i++) {
+      const { entry, hay } = searchIndex[i];
+      if (flagshipOnly && entry.rank > 100) continue;
+      if (selectedSector !== 'All' && entry.sector !== selectedSector) continue;
+      if (q && !hay.includes(q)) continue;
+      out.push(entry);
+    }
+    return out;
+  }, [searchIndex, flagshipOnly, selectedSector, query]);
+
+  const totalPages = Math.max(1, Math.ceil(visibleDashboards.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages - 1);
+  const pagedDashboards = useMemo(
+    () => visibleDashboards.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE),
+    [visibleDashboards, safePage]
+  );
+
+  const changePage = (nextPage: number) => {
+    const clamped = Math.max(0, Math.min(totalPages - 1, nextPage));
+    setPage(clamped);
+    bodyScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const handleDownloadVercelZip = async (entry: ShowcaseDashboardEntry) => {
     const key = `zip_${entry.id}`;
@@ -130,7 +157,7 @@ export const ShowcaseLibraryModal: React.FC<ShowcaseLibraryModalProps> = ({
       ref={dialogRef}
       {...({ closedby: 'any' } as Record<string, string>)}
       aria-labelledby="showcase-library-title"
-      className="no-print m-auto w-[min(96vw,82rem)] max-h-[92vh] overflow-hidden rounded-2xl border p-0 shadow-2xl backdrop:bg-black/45 backdrop:backdrop-blur-[2px]"
+      className="no-print m-auto w-[min(96vw,84rem)] max-h-[92vh] overflow-hidden rounded-2xl border p-0 shadow-2xl backdrop:bg-black/45 backdrop:backdrop-blur-[2px]"
       style={{
         backgroundColor: theme.colors.surface,
         borderColor: theme.colors.border,
@@ -147,13 +174,13 @@ export const ShowcaseLibraryModal: React.FC<ShowcaseLibraryModalProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               <Sparkles className="h-4 w-4" style={{ color: theme.colors.primary }} />
               <h2 id="showcase-library-title" className="text-base font-bold tracking-tight">
-                100 Best Industry Dashboards Showcase
+                {SHOWCASE_DASHBOARDS.length.toLocaleString()} Industry Dashboards Showcase
               </h2>
               <span
                 className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
                 style={{ backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}
               >
-                {SHOWCASE_DASHBOARDS.length} Researched Blueprints · 10 Sectors
+                {SHOWCASE_DASHBOARDS.length.toLocaleString()} Blueprints · {SHOWCASE_SECTORS.length} Industries
               </span>
               <span
                 className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
@@ -163,7 +190,7 @@ export const ShowcaseLibraryModal: React.FC<ShowcaseLibraryModalProps> = ({
               </span>
             </div>
             <p className="mt-1 text-xs" style={{ color: theme.colors.textMuted }}>
-              Deeply researched industry combinations of official Tremor UI blocks. Open in Studio to customize or download ready-to-deploy{' '}
+              Comprehensive multi-industry catalog combining official Tremor UI templates. Open in Studio to customize or download ready-to-deploy{' '}
               <strong style={{ color: theme.colors.textSecondary }}>Vercel + React ZIP</strong> and{' '}
               <strong style={{ color: theme.colors.textSecondary }}>&apos;use client&apos; Drop-In TSX</strong> bundles.
             </p>
@@ -181,10 +208,10 @@ export const ShowcaseLibraryModal: React.FC<ShowcaseLibraryModalProps> = ({
 
         {/* Search + Sector Tabs */}
         <div
-          className="space-y-3 border-b px-6 py-3"
+          className="space-y-2.5 border-b px-6 py-3"
           style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}
         >
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <div
               className="flex flex-1 min-w-[240px] items-center gap-2 rounded-xl border px-3 py-1.5 text-xs"
               style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surface }}
@@ -193,25 +220,50 @@ export const ShowcaseLibraryModal: React.FC<ShowcaseLibraryModalProps> = ({
               <input
                 type="search"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search 100 dashboards by industry, persona, KPI, use case, or Tremor block ID (e.g. tracker-07, table-11, ARR, HIPAA)..."
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setPage(0);
+                }}
+                placeholder={`Search ${SHOWCASE_DASHBOARDS.length.toLocaleString()} dashboards across ${SHOWCASE_SECTORS.length} industries, personas, KPIs, or Tremor IDs...`}
                 className="w-full bg-transparent outline-none"
                 style={{ color: theme.colors.text }}
               />
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setFlagshipOnly((v) => !v);
+                setPage(0);
+              }}
+              className="inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-[11px] font-semibold transition cursor-pointer"
+              style={{
+                borderColor: flagshipOnly ? theme.colors.primary : theme.colors.border,
+                backgroundColor: flagshipOnly ? theme.colors.primarySoft : theme.colors.surface,
+                color: flagshipOnly ? theme.colors.primary : theme.colors.textSecondary,
+              }}
+              title="Toggle curated Top 100 flagship blueprints"
+            >
+              <Sparkles className="h-3 w-3" />
+              Top 100 Flagships
+            </button>
+
             <span className="text-xs font-medium tabular-nums" style={{ color: theme.colors.textMuted }}>
-              Showing <strong style={{ color: theme.colors.text }}>{visibleDashboards.length}</strong> of {SHOWCASE_DASHBOARDS.length}
+              <strong style={{ color: theme.colors.text }}>{visibleDashboards.length.toLocaleString()}</strong> matches · Page {safePage + 1} / {totalPages}
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex max-h-24 flex-wrap items-center gap-1.5 overflow-y-auto pr-1">
             {(['All', ...SHOWCASE_SECTORS] as const).map((sector) => {
               const active = selectedSector === sector;
               return (
                 <button
                   key={sector}
                   type="button"
-                  onClick={() => setSelectedSector(sector)}
+                  onClick={() => {
+                    setSelectedSector(sector);
+                    setPage(0);
+                  }}
                   className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer"
                   style={{
                     borderColor: active ? theme.colors.primary : theme.colors.border,
@@ -227,7 +279,7 @@ export const ShowcaseLibraryModal: React.FC<ShowcaseLibraryModalProps> = ({
                       color: active ? theme.colors.primaryText : theme.colors.textMuted,
                     }}
                   >
-                    {sectorCounts[sector] || 0}
+                    {(sectorCounts[sector] || 0).toLocaleString()}
                   </span>
                 </button>
               );
@@ -236,7 +288,7 @@ export const ShowcaseLibraryModal: React.FC<ShowcaseLibraryModalProps> = ({
         </div>
 
         {/* Body Grid / Inspector */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div ref={bodyScrollRef} className="flex-1 overflow-y-auto p-6">
           {inspectEntry ? (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -358,8 +410,9 @@ export const ShowcaseLibraryModal: React.FC<ShowcaseLibraryModalProps> = ({
               <div className="mt-0.5 text-xs">Try clearing your search or switching industry sectors above.</div>
             </div>
           ) : (
+            <>
             <div className="grid gap-4 md:grid-cols-2">
-              {visibleDashboards.map((entry) => {
+              {pagedDashboards.map((entry) => {
                 const entryTheme = THEMES[entry.themeId];
                 const templateIds = getShowcaseTemplateIds(entry);
                 const zipBusy = busyKey === `zip_${entry.id}`;
@@ -560,6 +613,65 @@ export const ShowcaseLibraryModal: React.FC<ShowcaseLibraryModalProps> = ({
                 );
               })}
             </div>
+            {totalPages > 1 && (
+              <div
+                className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t pt-4 text-xs"
+                style={{ borderColor: theme.colors.border, color: theme.colors.textMuted }}
+              >
+                <span className="tabular-nums">
+                  Showing{' '}
+                  <strong style={{ color: theme.colors.text }}>
+                    {(safePage * PAGE_SIZE + 1).toLocaleString()}–{Math.min((safePage + 1) * PAGE_SIZE, visibleDashboards.length).toLocaleString()}
+                  </strong>{' '}
+                  of <strong style={{ color: theme.colors.text }}>{visibleDashboards.length.toLocaleString()}</strong> dashboards
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={safePage === 0}
+                    onClick={() => changePage(0)}
+                    className="rounded-lg border px-2.5 py-1 font-medium disabled:opacity-40 cursor-pointer"
+                    style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas, color: theme.colors.text }}
+                  >
+                    « First
+                  </button>
+                  <button
+                    type="button"
+                    disabled={safePage === 0}
+                    onClick={() => changePage(safePage - 1)}
+                    className="rounded-lg border px-2.5 py-1 font-medium disabled:opacity-40 cursor-pointer"
+                    style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas, color: theme.colors.text }}
+                  >
+                    ‹ Prev
+                  </button>
+                  <span
+                    className="rounded-lg px-2.5 py-1 font-semibold tabular-nums"
+                    style={{ backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}
+                  >
+                    Page {safePage + 1} of {totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={safePage >= totalPages - 1}
+                    onClick={() => changePage(safePage + 1)}
+                    className="rounded-lg border px-2.5 py-1 font-medium disabled:opacity-40 cursor-pointer"
+                    style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas, color: theme.colors.text }}
+                  >
+                    Next ›
+                  </button>
+                  <button
+                    type="button"
+                    disabled={safePage >= totalPages - 1}
+                    onClick={() => changePage(totalPages - 1)}
+                    className="rounded-lg border px-2.5 py-1 font-medium disabled:opacity-40 cursor-pointer"
+                    style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas, color: theme.colors.text }}
+                  >
+                    Last »
+                  </button>
+                </div>
+              </div>
+            )}
+            </>
           )}
         </div>
       </div>

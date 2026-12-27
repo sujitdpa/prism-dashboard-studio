@@ -8,6 +8,7 @@ import type {
 import { getOfficialTremorBlock } from './tremorOfficialCatalog.js';
 import { SHOWCASE_SECTORS_A } from './showcase/sectorsA.js';
 import { SHOWCASE_SECTORS_B } from './showcase/sectorsB.js';
+import { buildGeneratedShowcaseDashboards } from './showcase/generated5000.js';
 import {
   SHOWCASE_SECTORS,
   type ShowcaseDashboardEntry,
@@ -20,6 +21,7 @@ export { SHOWCASE_SECTORS };
 export const SHOWCASE_DASHBOARDS: ShowcaseDashboardEntry[] = [
   ...SHOWCASE_SECTORS_A,
   ...SHOWCASE_SECTORS_B,
+  ...buildGeneratedShowcaseDashboards(101),
 ].sort((a, b) => a.rank - b.rank);
 
 const SHOWCASE_MAP = new Map<string, ShowcaseDashboardEntry>(
