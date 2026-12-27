@@ -94,6 +94,13 @@ function isModelNotFoundError(err: unknown): boolean {
   return /\b404\b|not found|is not supported for/i.test(msg);
 }
 
+export function isQuotaOrRateLimitError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  return /\b429\b|RESOURCE_EXHAUSTED|quota|rate[_\s-]?limit|too many requests|PerDay|PerMinute|tokens per min/i.test(
+    msg
+  );
+}
+
 function isAbortError(err: unknown): boolean {
   return err instanceof Error && (err.name === 'AbortError' || /abort|timed out/i.test(err.message));
 }
@@ -101,6 +108,39 @@ function isAbortError(err: unknown): boolean {
 function isSchemaTooComplexError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
   return /\b400\b|INVALID_ARGUMENT|schema/i.test(msg) && !/legacy Interactions API/i.test(msg);
+}
+
+const modelCooldownUntil = new Map<string, number>();
+
+export function parseRetryDelayMs(err: unknown): number {
+  const msg = err instanceof Error ? err.message : String(err);
+  const match = msg.match(/retry(?:\s+in|Delay["']?\s*[:=]\s*["']?)\s*(\d+(?:\.\d+)?)\s*s/i);
+  if (match?.[1]) {
+    const ms = Math.ceil(Number(match[1]) * 1000);
+    if (Number.isFinite(ms) && ms > 0) return Math.min(ms, 5 * 60_000);
+  }
+  return 60_000;
+}
+
+export function recordModelCooldown(model: string, durationMs: number): void {
+  modelCooldownUntil.set(model, Date.now() + Math.max(1_000, durationMs));
+}
+
+export function resetModelCooldowns(): void {
+  modelCooldownUntil.clear();
+}
+
+export function buildModelCandidates(
+  primary: string,
+  secondary?: string,
+  freePool: string[] = config.geminiFreeFallbackModels
+): string[] {
+  const ordered = Array.from(
+    new Set([primary, secondary, ...freePool].filter((m): m is string => Boolean(m && m.trim())))
+  );
+  const now = Date.now();
+  const available = ordered.filter((m) => (modelCooldownUntil.get(m) ?? 0) <= now);
+  return available.length > 0 ? available : ordered;
 }
 
 // Keep total serverless runtime safely inside Vercel's 60s maxDuration.
@@ -174,11 +214,7 @@ async function runStructuredInteraction<T>(params: {
   const ai = getClient();
   const startedAt = Date.now();
   const budgetMs = params.budgetMs ?? TOTAL_BUDGET_MS;
-  const candidates = Array.from(
-    new Set(
-      [params.model, params.fallbackModel, 'gemini-3.5-flash-lite', 'gemini-3.6-flash'].filter(Boolean)
-    )
-  ) as string[];
+  const candidates = buildModelCandidates(params.model, params.fallbackModel);
 
   let lastError: unknown;
 
@@ -186,11 +222,11 @@ async function runStructuredInteraction<T>(params: {
     const candidate = candidates[i];
     const hasNext = i < candidates.length - 1;
     const remaining = budgetMs - (Date.now() - startedAt);
-    if (remaining < 6_000) break;
+    if (remaining < 4_000) break;
 
-    // Reserve time for a fast fallback model if the primary model is slower than flash-lite
+    // Reserve time for a fast free fallback model if the primary model is slower than flash-lite
     const callTimeout =
-      hasNext && candidate !== 'gemini-3.5-flash-lite'
+      hasNext && !candidate.includes('flash-lite')
         ? Math.min(remaining, 22_000)
         : remaining;
 
@@ -232,7 +268,22 @@ async function runStructuredInteraction<T>(params: {
     } catch (err) {
       lastError = err;
       if (isModelNotFoundError(err)) {
+        recordModelCooldown(candidate, 10 * 60_000);
+        if (hasNext) {
+          console.warn(`[gemini] ${candidate} unavailable; falling back to ${candidates[i + 1]}`);
+        }
         continue;
+      }
+      if (isQuotaOrRateLimitError(err)) {
+        const cooldownMs = parseRetryDelayMs(err);
+        recordModelCooldown(candidate, cooldownMs);
+        if (hasNext) {
+          console.warn(
+            `[gemini] ${candidate} hit quota/rate limit (cooling ${Math.round(cooldownMs / 1000)}s); switching to free Gemini fallback ${candidates[i + 1]}`
+          );
+          continue;
+        }
+        throw err;
       }
       if (isAbortError(err) && hasNext && budgetMs - (Date.now() - startedAt) >= 10_000) {
         console.warn(`[gemini] ${candidate} timed out; falling back to ${candidates[i + 1]}`);
@@ -265,23 +316,35 @@ export async function createDashboardPlan(
   }
 
   const schema = buildCleanJsonSchema(DashboardPlanSchema);
-  const { data: rawPlan, usedModel } = await runStructuredInteraction({
-    model: config.geminiFastModel,
-    fallbackModel: config.geminiPrimaryModel,
-    systemInstruction: PLAN_SYSTEM_INSTRUCTION,
-    input: buildPlanUserPrompt(brief, profile),
-    jsonSchema: schema,
-    thinkingLevel: 'minimal',
-    maxOutputTokens: 8192,
-    validate: parseAndValidatePlan,
-  });
+  try {
+    const { data: rawPlan, usedModel } = await runStructuredInteraction({
+      model: config.geminiFastModel,
+      fallbackModel: config.geminiPrimaryModel,
+      systemInstruction: PLAN_SYSTEM_INSTRUCTION,
+      input: buildPlanUserPrompt(brief, profile),
+      jsonSchema: schema,
+      thinkingLevel: 'minimal',
+      maxOutputTokens: 8192,
+      validate: parseAndValidatePlan,
+    });
 
-  if (brief.preferredTheme !== 'auto') {
-    rawPlan.recommendedTheme = brief.preferredTheme;
+    if (brief.preferredTheme !== 'auto') {
+      rawPlan.recommendedTheme = brief.preferredTheme;
+    }
+
+    const plan = ensureTenPlanTabs(rawPlan, brief);
+    return { plan, source: 'gemini', model: usedModel };
+  } catch (err) {
+    if (isQuotaOrRateLimitError(err)) {
+      console.warn('[gemini] All free Gemini models quota-limited during plan; falling back to Demo Architect');
+      return {
+        plan: generateDemoPlan(brief, profile),
+        source: 'demo',
+        model: 'demo-quota-fallback',
+      };
+    }
+    throw err;
   }
-
-  const plan = ensureTenPlanTabs(rawPlan, brief);
-  return { plan, source: 'gemini', model: usedModel };
 }
 
 export async function generateFullDashboard(
@@ -298,7 +361,7 @@ export async function generateFullDashboard(
   }
 
   // Generate tabs in two parallel batches of 5 to avoid burst 429 limits on 10-view generations.
-  const tabResults: Array<{ data: DashboardTab; usedModel: string }> = [];
+  const tabResults: Array<{ data: DashboardTab; usedModel: string; fallback?: boolean }> = [];
   const batchSize = 5;
   for (let start = 0; start < plan.tabs.length; start += batchSize) {
     const slice = plan.tabs.slice(start, start + batchSize);
@@ -321,7 +384,8 @@ export async function generateFullDashboard(
           );
           return {
             data: materializeSupplementalTab(planTab, plan.title, brief.context),
-            usedModel: config.geminiPrimaryModel,
+            usedModel: isQuotaOrRateLimitError(err) ? 'demo-quota-fallback' : config.geminiPrimaryModel,
+            fallback: true,
           };
         }
       })
@@ -330,7 +394,12 @@ export async function generateFullDashboard(
   }
 
   const now = new Date().toISOString();
-  const usedModel = tabResults[0]?.usedModel || config.geminiPrimaryModel;
+  const anyLiveGemini = tabResults.some((r) => !r.fallback);
+  const usedModel =
+    tabResults.find((r) => !r.fallback)?.usedModel ||
+    (tabResults.every((r) => r.usedModel === 'demo-quota-fallback')
+      ? 'demo-quota-fallback'
+      : config.geminiPrimaryModel);
   const datasets: Record<string, Record<string, unknown>[]> = profile?.sampleRows?.length
     ? { records: profile.sampleRows.slice(0, 200) }
     : {};
@@ -358,13 +427,13 @@ export async function generateFullDashboard(
     datasets,
     globalFilters: plan.filters,
     tabs: tabResults.map((r) => r.data),
-    generatedBy: 'gemini',
+    generatedBy: anyLiveGemini ? 'gemini' : 'demo',
     model: usedModel,
   });
 
   return {
     dashboard,
-    source: 'gemini',
+    source: anyLiveGemini ? 'gemini' : 'demo',
     model: usedModel,
   };
 }
@@ -384,24 +453,37 @@ export async function refineExistingDashboard(
       ? config.geminiFastModel
       : config.geminiPrimaryModel;
 
-  const { data: result, usedModel } = await runStructuredInteraction({
-    model: preferredModel,
-    fallbackModel: config.geminiFastModel,
-    systemInstruction: `${REFINE_SYSTEM_INSTRUCTION}\n\n${REFINE_CONTRACT}`,
-    input: buildRefineUserPrompt(dashboard, instruction, activeTabId, profile),
-    thinkingLevel: 'minimal',
-    maxOutputTokens: 12288,
-    validate: (raw) => parseAndValidateRefine(raw, dashboard),
-  });
+  try {
+    const { data: result, usedModel } = await runStructuredInteraction({
+      model: preferredModel,
+      fallbackModel: config.geminiFastModel,
+      systemInstruction: `${REFINE_SYSTEM_INSTRUCTION}\n\n${REFINE_CONTRACT}`,
+      input: buildRefineUserPrompt(dashboard, instruction, activeTabId, profile),
+      thinkingLevel: 'minimal',
+      maxOutputTokens: 12288,
+      validate: (raw) => parseAndValidateRefine(raw, dashboard),
+    });
 
-  return {
-    ...result,
-    dashboard: {
-      ...result.dashboard,
-      generatedBy: 'gemini',
+    return {
+      ...result,
+      dashboard: {
+        ...result.dashboard,
+        generatedBy: 'gemini',
+        model: usedModel,
+      },
+      source: 'gemini',
       model: usedModel,
-    },
-    source: 'gemini',
-    model: usedModel,
-  };
+    };
+  } catch (err) {
+    if (isQuotaOrRateLimitError(err)) {
+      console.warn('[gemini] All free Gemini models quota-limited during refine; falling back to Demo Architect');
+      const demo = refineDemoDashboard(dashboard, instruction, activeTabId);
+      return {
+        ...demo,
+        summary: `${demo.summary} (Gemini quota limit reached — applied via Demo Architect fallback.)`,
+        model: 'demo-quota-fallback',
+      };
+    }
+    throw err;
+  }
 }

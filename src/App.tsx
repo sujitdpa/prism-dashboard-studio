@@ -206,11 +206,17 @@ export function App() {
       setFilterValues({});
       dashboardStore.save(res.dashboard);
       refreshSaved();
+      const engineLabel =
+        res.model === 'demo-quota-fallback'
+          ? 'Demo Architect (Gemini quota limit reached — auto fallback active)'
+          : res.source === 'gemini'
+            ? `Gemini (${res.model || 'free fallback'})`
+            : 'Demo Architect';
       setMessages([
         {
           id: 'welcome',
           role: 'assistant',
-          content: `Generated "${res.dashboard.title}" with ${res.dashboard.tabs.length} tabs using ${res.source === 'gemini' ? 'Gemini' : 'Demo Architect'}. Drag/resize any card or ask me to refine anything!`,
+          content: `Generated "${res.dashboard.title}" with ${res.dashboard.tabs.length} views using ${engineLabel}. Drag/resize any card or ask me to refine anything!`,
           timestamp: new Date().toISOString(),
         },
       ]);
