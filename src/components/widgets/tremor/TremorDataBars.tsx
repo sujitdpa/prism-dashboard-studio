@@ -40,8 +40,11 @@ export const TremorProgressBar: React.FC<{
         </div>
       )}
       <div
-        className="h-2 w-full overflow-hidden rounded-full"
-        style={{ backgroundColor: theme.colors.surfaceMuted }}
+        className="h-2.5 w-full overflow-hidden rounded-full ring-1 ring-inset"
+        style={{
+          backgroundColor: theme.colors.surfaceMuted,
+          ['--tw-ring-color' as string]: `color-mix(in srgb, ${theme.colors.border} 65%, transparent)`,
+        }}
         role="progressbar"
         aria-valuenow={Math.round(pct)}
         aria-valuemin={0}
@@ -50,7 +53,10 @@ export const TremorProgressBar: React.FC<{
       >
         <div
           className="h-full rounded-full transition-all duration-300"
-          style={{ width: `${pct}%`, backgroundColor: fill }}
+          style={{
+            width: `${pct}%`,
+            background: `linear-gradient(90deg, color-mix(in srgb, ${fill} 82%, ${theme.colors.surface}) 0%, ${fill} 100%)`,
+          }}
         />
       </div>
     </div>
@@ -78,13 +84,16 @@ export const TremorMarkerBar: React.FC<{
             {label}
           </span>
           <span className="font-semibold tabular-nums" style={{ color: theme.colors.text }}>
-            {clampedVal}% (band {clampedMin}–{clampedMax}%)
+            {clampedVal}% <span style={{ color: theme.colors.textMuted }}>(band {clampedMin}–{clampedMax}%)</span>
           </span>
         </div>
       )}
       <div
-        className="relative h-2.5 w-full rounded-full"
-        style={{ backgroundColor: theme.colors.surfaceMuted }}
+        className="relative h-2.5 w-full rounded-full ring-1 ring-inset"
+        style={{
+          backgroundColor: theme.colors.surfaceMuted,
+          ['--tw-ring-color' as string]: `color-mix(in srgb, ${theme.colors.border} 65%, transparent)`,
+        }}
         role="meter"
         aria-valuenow={clampedVal}
         aria-valuemin={0}
@@ -100,7 +109,7 @@ export const TremorMarkerBar: React.FC<{
           }}
         />
         <div
-          className="absolute top-1/2 h-4 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2"
+          className="absolute top-1/2 h-4 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 shadow-sm"
           style={{
             left: `${clampedVal}%`,
             backgroundColor: fill,
@@ -135,8 +144,11 @@ export const TremorDeltaBar: React.FC<{
         </span>
       </div>
       <div
-        className="relative flex h-2.5 w-full items-center overflow-hidden rounded-full"
-        style={{ backgroundColor: theme.colors.surfaceMuted }}
+        className="relative flex h-2.5 w-full items-center overflow-hidden rounded-full ring-1 ring-inset"
+        style={{
+          backgroundColor: theme.colors.surfaceMuted,
+          ['--tw-ring-color' as string]: `color-mix(in srgb, ${theme.colors.border} 65%, transparent)`,
+        }}
         aria-label={`${label ?? 'Delta'}: ${clamped}%`}
       >
         <div
@@ -144,7 +156,7 @@ export const TremorDeltaBar: React.FC<{
           style={{
             left: isPositive ? '50%' : `${50 - halfWidth}%`,
             width: `${halfWidth}%`,
-            backgroundColor: color,
+            background: `linear-gradient(${isPositive ? '90deg' : '270deg'}, color-mix(in srgb, ${color} 78%, ${theme.colors.surface}) 0%, ${color} 100%)`,
             borderRadius: isPositive ? '0 999px 999px 0' : '999px 0 0 999px',
           }}
         />

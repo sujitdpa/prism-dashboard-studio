@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useId } from 'react';
 import {
   ArrowDown,
+  ArrowDownRight,
   ArrowRight,
   ArrowUp,
+  ArrowUpRight,
   Bell,
   Calendar,
   Check,
@@ -45,17 +47,29 @@ function seededSeries(seed: number, count = 8, base = 30): number[] {
   return pts;
 }
 
-function buildSvgPolyline(values: number[], width: number, height: number): string {
+function buildSmoothChartPath(
+  values: number[],
+  width: number,
+  height: number
+): { linePath: string; areaPath: string; lastPt: { x: number; y: number } } {
   const minVal = Math.min(...values, 0);
   const maxVal = Math.max(...values, 1);
   const span = maxVal - minVal || 1;
-  return values
-    .map((v, i) => {
-      const x = values.length > 1 ? (i / (values.length - 1)) * width : width / 2;
-      const y = height - ((v - minVal) / span) * (height - 10) - 5;
-      return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(' ');
+  const pts = values.map((v, i) => ({
+    x: values.length > 1 ? (i / (values.length - 1)) * width : width / 2,
+    y: height - ((v - minVal) / span) * (height - 12) - 6,
+  }));
+  if (pts.length === 0) return { linePath: '', areaPath: '', lastPt: { x: 0, y: height / 2 } };
+  let linePath = `M${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i];
+    const p1 = pts[i + 1];
+    const cx = ((p0.x + p1.x) / 2).toFixed(1);
+    linePath += ` C${cx},${p0.y.toFixed(1)} ${cx},${p1.y.toFixed(1)} ${p1.x.toFixed(1)},${p1.y.toFixed(1)}`;
+  }
+  const lastPt = pts[pts.length - 1];
+  const areaPath = `${linePath} L${width},${height} L0,${height} Z`;
+  return { linePath, areaPath, lastPt };
 }
 
 function parseNumericHint(raw?: string, fallback = 50): number {
@@ -71,6 +85,7 @@ export const TremorOfficialVariantPreview: React.FC<{
   title?: string;
   subtitle?: string;
 }> = ({ meta, theme, fill = false, title, subtitle }) => {
+  const uid = useId().replace(/:/g, '');
   const v = meta.variant!;
   const traits = new Set(v.traits || []);
   const seed = blockSeed(meta.id);
@@ -94,19 +109,23 @@ export const TremorOfficialVariantPreview: React.FC<{
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           {v.heading && !fill && (
-            <div className="text-xs font-semibold truncate" style={{ color: theme.colors.text }}>
+            <div className="text-xs font-semibold tracking-tight truncate" style={{ color: theme.colors.text }}>
               {v.heading}
             </div>
           )}
           {tabs.length > 0 && (
-            <div className="mt-1 flex flex-wrap items-center gap-1">
+            <div
+              className="mt-1 inline-flex flex-wrap items-center gap-0.5 rounded-lg border p-0.5"
+              style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}
+            >
               {tabs.slice(0, 3).map((t, idx) => (
                 <span
                   key={`${t}_${idx}`}
-                  className="rounded-md px-2 py-0.5 text-[10px] font-semibold"
+                  className="rounded-md px-2 py-0.5 text-[10px] font-semibold transition-colors"
                   style={{
-                    backgroundColor: idx === 0 ? theme.colors.primarySoft : theme.colors.surfaceMuted,
+                    backgroundColor: idx === 0 ? theme.colors.surface : 'transparent',
                     color: idx === 0 ? theme.colors.primary : theme.colors.textMuted,
+                    boxShadow: idx === 0 ? theme.colors.shadow : undefined,
                   }}
                 >
                   {t}
@@ -120,32 +139,32 @@ export const TremorOfficialVariantPreview: React.FC<{
           <div className="flex items-center gap-1.5 text-[10px]">
             {traits.has('date_picker') && (
               <span
-                className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5"
-                style={{ borderColor: theme.colors.border, color: theme.colors.textSecondary }}
+                className="inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 font-medium"
+                style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas, color: theme.colors.textSecondary }}
               >
-                <Calendar className="h-2.5 w-2.5" />
+                <Calendar className="h-2.5 w-2.5 opacity-70" />
                 Last 30d
               </span>
             )}
             {traits.has('select') && (
               <span
-                className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5"
-                style={{ borderColor: theme.colors.border, color: theme.colors.textSecondary }}
+                className="inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 font-medium"
+                style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas, color: theme.colors.textSecondary }}
               >
                 All segments
-                <ChevronDown className="h-2.5 w-2.5" />
+                <ChevronDown className="h-2.5 w-2.5 opacity-70" />
               </span>
             )}
             {traits.has('switch') && (
               <span
-                className="inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5"
-                style={{ borderColor: theme.colors.border, color: theme.colors.textSecondary }}
+                className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium"
+                style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas, color: theme.colors.textSecondary }}
               >
                 <span
-                  className="h-2 w-4 rounded-full p-0.5 flex justify-end"
+                  className="h-2.5 w-4.5 rounded-full p-0.5 flex justify-end"
                   style={{ backgroundColor: theme.colors.primary }}
                 >
-                  <span className="h-1 w-1 rounded-full bg-white" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-white" />
                 </span>
                 Compare
               </span>
@@ -165,14 +184,17 @@ export const TremorOfficialVariantPreview: React.FC<{
     return (
       <div className="mt-2.5 space-y-2">
         {showSummary && (
-          <div className="divide-y rounded-lg border text-[10px]" style={{ borderColor: theme.colors.border }}>
+          <div
+            className="divide-y rounded-xl border text-[10px] overflow-hidden"
+            style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}
+          >
             {items.slice(0, 3).map((it, idx) => (
               <div key={`${it.label}_${idx}`} className="flex items-center justify-between px-2.5 py-1.5" style={{ borderColor: theme.colors.border }}>
                 <span className="flex items-center gap-1.5 truncate" style={{ color: theme.colors.textSecondary }}>
                   <span className="h-2 w-2 rounded-full" style={{ backgroundColor: theme.chartPalette[idx % theme.chartPalette.length] }} />
-                  <span className="truncate">{it.label}</span>
+                  <span className="truncate font-medium">{it.label}</span>
                 </span>
-                <span className="font-semibold tabular-nums" style={{ color: theme.colors.text }}>
+                <span className="font-mono-num font-semibold tabular-nums" style={{ color: theme.colors.text }}>
                   {it.value || it.delta || `${42 - idx * 9}%`}
                 </span>
               </div>
@@ -181,14 +203,15 @@ export const TremorOfficialVariantPreview: React.FC<{
         )}
         {showCallout && (
           <div
-            className="rounded-lg border-l-2 px-2.5 py-1.5 text-[10px]"
+            className="rounded-xl border border-l-4 px-2.5 py-2 text-[10px]"
             style={{
+              borderColor: `color-mix(in srgb, ${theme.colors.primary} 20%, transparent)`,
               borderLeftColor: theme.colors.primary,
               backgroundColor: theme.colors.primarySoft,
               color: theme.colors.textSecondary,
             }}
           >
-            <span className="font-semibold" style={{ color: theme.colors.primary }}>Insight: </span>
+            <span className="font-semibold" style={{ color: theme.colors.primary }}>Insight · </span>
             {subtext || 'Notable trend shift detected in active period.'}
           </div>
         )}
@@ -197,7 +220,7 @@ export const TremorOfficialVariantPreview: React.FC<{
             className="flex justify-end border-t pt-1.5 text-[10px] font-semibold"
             style={{ borderColor: theme.colors.border, color: theme.colors.primary }}
           >
-            View more →
+            View details →
           </div>
         )}
       </div>
@@ -283,38 +306,48 @@ export const TremorOfficialVariantPreview: React.FC<{
 
     if (traits.has('spark') || traits.has('area') || traits.has('line')) {
       return (
-        <div className={fill ? 'flex h-full flex-col justify-between gap-2' : 'space-y-2'}>
+        <div className={fill ? 'flex h-full flex-col justify-between gap-2.5' : 'space-y-2.5'}>
           {renderChromeTop()}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            {cards.map((c, idx) => (
-              <div
-                key={`${c.label}_${idx}`}
-                className="rounded-lg border p-2.5 space-y-1.5"
-                style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}
-              >
-                <div className="flex items-center justify-between gap-1 text-[10px]">
-                  <span className="font-medium truncate" style={{ color: theme.colors.textMuted }}>
-                    {c.label}
-                  </span>
-                  {c.delta && (
-                    <span
-                      className="font-semibold tabular-nums"
-                      style={{ color: c.positive === false ? theme.colors.negative : theme.colors.positive }}
-                    >
-                      {c.delta}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            {cards.map((c, idx) => {
+              const isPos = c.positive !== false;
+              const deltaColor = isPos ? theme.colors.positive : theme.colors.negative;
+              const deltaBg = isPos ? theme.colors.positiveSoft : theme.colors.negativeSoft;
+              return (
+                <div
+                  key={`${c.label}_${idx}`}
+                  className="rounded-xl border p-3 space-y-2 shadow-2xs"
+                  style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceElevated }}
+                >
+                  <div className="flex items-center justify-between gap-1.5 text-[10px]">
+                    <span className="font-medium truncate" style={{ color: theme.colors.textMuted }}>
+                      {c.label}
                     </span>
+                    {c.delta && (
+                      <span
+                        className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[9px] font-semibold tabular-nums ring-1 ring-inset"
+                        style={{
+                          backgroundColor: deltaBg,
+                          color: deltaColor,
+                          ['--tw-ring-color' as string]: `color-mix(in srgb, ${deltaColor} 28%, transparent)`,
+                        }}
+                      >
+                        {isPos ? <ArrowUpRight className="h-2.5 w-2.5" /> : <ArrowDownRight className="h-2.5 w-2.5" />}
+                        {c.delta}
+                      </span>
+                    )}
+                  </div>
+                  <div className="font-mono-num text-lg font-bold tracking-tight tabular-nums" style={{ color: theme.colors.text }}>
+                    {c.value || `${(seed * 12 + idx * 41)}`}
+                  </div>
+                  {traits.has('line') ? (
+                    <TremorSparkLineChart data={seededSeries(seed + idx, 8, 30)} color={deltaColor} height={30} theme={theme} />
+                  ) : (
+                    <TremorSparkAreaChart data={seededSeries(seed + idx, 8, 30)} color={theme.chartPalette[idx % theme.chartPalette.length]} height={30} theme={theme} />
                   )}
                 </div>
-                <div className="text-base font-bold tabular-nums" style={{ color: theme.colors.text }}>
-                  {c.value || `${(seed * 12 + idx * 41)}`}
-                </div>
-                {traits.has('line') ? (
-                  <TremorSparkLineChart data={seededSeries(seed + idx, 8, 30)} height={28} theme={theme} />
-                ) : (
-                  <TremorSparkAreaChart data={seededSeries(seed + idx, 8, 30)} height={28} theme={theme} />
-                )}
-              </div>
-            ))}
+              );
+            })}
           </div>
           {renderChromeBottom(true)}
         </div>
@@ -330,45 +363,60 @@ export const TremorOfficialVariantPreview: React.FC<{
             const isPos = c.positive !== false;
             const deltaColor = isPos ? theme.colors.positive : theme.colors.negative;
             const deltaBg = isPos ? theme.colors.positiveSoft : theme.colors.negativeSoft;
+            const cardAccent = theme.chartPalette[idx % theme.chartPalette.length];
             return (
               <div
                 key={`${c.label}_${idx}`}
-                className="flex flex-col justify-between rounded-lg border p-2.5"
+                className="relative flex flex-col justify-between overflow-hidden rounded-xl border p-3 shadow-2xs"
                 style={{
                   borderColor: theme.colors.border,
-                  backgroundColor: theme.colors.canvas,
+                  backgroundColor: theme.colors.surfaceElevated,
                   borderLeftWidth: traits.has('accent_bar') ? '3px' : undefined,
-                  borderLeftColor: traits.has('accent_bar')
-                    ? theme.chartPalette[idx % theme.chartPalette.length]
-                    : undefined,
+                  borderLeftColor: traits.has('accent_bar') ? cardAccent : undefined,
                 }}
               >
-                <div className="flex items-start justify-between gap-1">
+                <div className="flex items-start justify-between gap-1.5">
                   <span className="text-[10px] font-medium truncate" style={{ color: theme.colors.textMuted }}>
                     {c.label}
                   </span>
                   {c.delta && (traits.has('badge') || traits.has('status_pill')) ? (
                     <span
-                      className="shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-semibold tabular-nums"
-                      style={{ backgroundColor: deltaBg, color: deltaColor }}
+                      className="inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[9px] font-semibold tabular-nums ring-1 ring-inset"
+                      style={{
+                        backgroundColor: deltaBg,
+                        color: deltaColor,
+                        ['--tw-ring-color' as string]: `color-mix(in srgb, ${deltaColor} 28%, transparent)`,
+                      }}
                     >
+                      {isPos ? <ArrowUpRight className="h-2.5 w-2.5" /> : <ArrowDownRight className="h-2.5 w-2.5" />}
                       {c.delta}
                     </span>
                   ) : c.delta ? (
-                    <span className="shrink-0 text-[10px] font-semibold tabular-nums" style={{ color: deltaColor }}>
+                    <span className="inline-flex shrink-0 items-center gap-0.5 text-[10px] font-semibold tabular-nums" style={{ color: deltaColor }}>
+                      {isPos ? <ArrowUpRight className="h-2.5 w-2.5" /> : <ArrowDownRight className="h-2.5 w-2.5" />}
                       {c.delta}
                     </span>
                   ) : null}
                 </div>
-                <div className="mt-1.5 flex items-baseline gap-1.5">
-                  <span className="text-lg font-bold tabular-nums" style={{ color: theme.colors.text }}>
+                <div className="mt-2 flex items-baseline justify-between gap-1.5">
+                  <span className="font-mono-num text-xl font-bold tracking-tight tabular-nums" style={{ color: theme.colors.text }}>
                     {c.value || `${(seed + 1) * (idx + 2) * 17}`}
                   </span>
                   {traits.has('prev_stat') && (
-                    <span className="text-[9px]" style={{ color: theme.colors.textMuted }}>
+                    <span className="text-[9px] font-medium" style={{ color: theme.colors.textMuted }}>
                       vs prior
                     </span>
                   )}
+                </div>
+                <div className="mt-2 h-1 w-full overflow-hidden rounded-full" style={{ backgroundColor: theme.colors.surfaceMuted }}>
+                  <div
+                    className="h-full rounded-full"
+                    style={{
+                      width: `${Math.min(94, 52 + ((seed * 7 + idx * 17) % 40))}%`,
+                      backgroundColor: cardAccent,
+                      opacity: 0.72,
+                    }}
+                  />
                 </div>
               </div>
             );
@@ -400,28 +448,44 @@ export const TremorOfficialVariantPreview: React.FC<{
             { label: 'NVDA', value: '$138.60', delta: '-0.6%', positive: false },
           ];
       return (
-        <div className={fill ? 'flex h-full flex-col justify-between gap-2' : 'space-y-2'}>
+        <div className={fill ? 'flex h-full flex-col justify-between gap-2.5' : 'space-y-2.5'}>
           {renderChromeTop()}
           <div className="grid grid-cols-3 gap-2.5">
-            {sparkItems.map((it, idx) => (
-              <div key={`${it.label}_${idx}`} className="rounded-lg border p-2" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>
-                <div className="flex items-center justify-between text-[10px]">
-                  <span className="font-semibold truncate" style={{ color: theme.colors.text }}>{it.label}</span>
-                  <span className="tabular-nums" style={{ color: it.positive === false ? theme.colors.negative : theme.colors.positive }}>
-                    {it.delta || '+4.1%'}
-                  </span>
-                </div>
-                <div className="mt-1">
-                  {seed % 3 === 0 ? (
-                    <TremorSparkBarChart data={seededSeries(seed + idx, 8, 25)} height={30} theme={theme} />
-                  ) : seed % 2 === 0 ? (
-                    <TremorSparkLineChart data={seededSeries(seed + idx, 8, 25)} height={30} theme={theme} />
-                  ) : (
-                    <TremorSparkAreaChart data={seededSeries(seed + idx, 8, 25)} height={30} theme={theme} />
+            {sparkItems.map((it, idx) => {
+              const isPos = it.positive !== false;
+              const tone = isPos ? theme.colors.positive : theme.colors.negative;
+              return (
+                <div
+                  key={`${it.label}_${idx}`}
+                  className="rounded-xl border p-2.5 shadow-2xs space-y-1.5"
+                  style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceElevated }}
+                >
+                  <div className="flex items-center justify-between text-[10px]">
+                    <span className="font-semibold truncate" style={{ color: theme.colors.text }}>{it.label}</span>
+                    <span
+                      className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[9px] font-semibold tabular-nums"
+                      style={{ backgroundColor: isPos ? theme.colors.positiveSoft : theme.colors.negativeSoft, color: tone }}
+                    >
+                      {it.delta || '+4.1%'}
+                    </span>
+                  </div>
+                  {it.value && (
+                    <div className="font-mono-num text-sm font-bold tabular-nums" style={{ color: theme.colors.text }}>
+                      {it.value}
+                    </div>
                   )}
+                  <div>
+                    {seed % 3 === 0 ? (
+                      <TremorSparkBarChart data={seededSeries(seed + idx, 8, 25)} color={theme.chartPalette[idx % theme.chartPalette.length]} height={30} theme={theme} />
+                    ) : seed % 2 === 0 ? (
+                      <TremorSparkLineChart data={seededSeries(seed + idx, 8, 25)} color={tone} height={30} theme={theme} />
+                    ) : (
+                      <TremorSparkAreaChart data={seededSeries(seed + idx, 8, 25)} color={theme.chartPalette[idx % theme.chartPalette.length]} height={30} theme={theme} />
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
           {renderChromeBottom(true)}
         </div>
@@ -466,87 +530,134 @@ export const TremorOfficialVariantPreview: React.FC<{
     const isLine = meta.categoryId === 'line-charts' || (traits.has('line') && !traits.has('area'));
     const isHorizontal = traits.has('horizontal_bars');
     const isStacked = traits.has('stacked') || traits.has('percent_stack');
+    const p1 = buildSmoothChartPath(s1, 320, 86);
+    const p2 = buildSmoothChartPath(s2, 320, 86);
 
     return (
-      <div className={fill ? 'flex h-full flex-col justify-between gap-2' : 'space-y-2'}>
+      <div className={fill ? 'flex h-full flex-col justify-between gap-2.5' : 'space-y-2.5'}>
         {renderChromeTop()}
         <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]" style={{ color: theme.colors.textSecondary }}>
           <div className="flex flex-wrap items-center gap-3">
             {sLabels.slice(0, 3).map((sl, idx) => (
-              <span key={sl} className="inline-flex items-center gap-1">
+              <span key={sl} className="inline-flex items-center gap-1.5 font-medium">
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: theme.chartPalette[idx % theme.chartPalette.length] }} />
                 {sl}
               </span>
             ))}
           </div>
           {meta.unitSpec && (
-            <span className="rounded-md px-1.5 py-0.5 font-semibold tabular-nums" style={{ backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}>
+            <span
+              className="rounded-full px-2 py-0.5 font-mono-num text-[10px] font-semibold tabular-nums ring-1 ring-inset"
+              style={{
+                backgroundColor: theme.colors.primarySoft,
+                color: theme.colors.primary,
+                ['--tw-ring-color' as string]: `color-mix(in srgb, ${theme.colors.primary} 25%, transparent)`,
+              }}
+            >
               {items[0]?.value || meta.unitSpec.sampleDisplay}
             </span>
           )}
         </div>
         {isHorizontal ? (
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             {(items.length ? items.slice(0, 3) : [
               { label: 'Core Tier', value: meta.unitSpec?.sampleDisplay || '72%' },
               { label: 'Growth Tier', value: items[1]?.value || '54%' },
               { label: 'Edge Tier', value: items[2]?.value || '38%' },
             ]).map((it, idx) => {
               const w = Math.max(24, Math.min(96, 86 - idx * 21));
+              const c = theme.chartPalette[idx % theme.chartPalette.length];
               return (
                 <div key={`${it.label}_${idx}`} className="flex items-center gap-2 text-[10px]">
-                  <span className="w-20 truncate" style={{ color: theme.colors.textMuted }}>{it.label}</span>
-                  <div className="h-2.5 flex-1 rounded-full overflow-hidden" style={{ backgroundColor: theme.colors.surfaceMuted }}>
-                    <div className="h-full rounded-full" style={{ width: `${w}%`, backgroundColor: theme.chartPalette[idx % theme.chartPalette.length] }} />
+                  <span className="w-20 truncate font-medium" style={{ color: theme.colors.textMuted }}>{it.label}</span>
+                  <div className="h-2.5 flex-1 rounded-full overflow-hidden ring-1 ring-inset" style={{ backgroundColor: theme.colors.surfaceMuted, ['--tw-ring-color' as string]: theme.colors.border }}>
+                    <div
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${w}%`,
+                        background: `linear-gradient(90deg, color-mix(in srgb, ${c} 75%, ${theme.colors.surface}) 0%, ${c} 100%)`,
+                      }}
+                    />
                   </div>
-                  <span className="w-16 text-right font-semibold tabular-nums" style={{ color: theme.colors.text }}>{it.value || `${w}%`}</span>
+                  <span className="w-16 text-right font-mono-num font-semibold tabular-nums" style={{ color: theme.colors.text }}>{it.value || `${w}%`}</span>
                 </div>
               );
             })}
           </div>
         ) : isBar ? (
-          <div className="flex h-20 items-end gap-2 px-1">
+          <div className="relative flex h-22 items-end gap-2 px-1 pt-1">
+            <div className="pointer-events-none absolute inset-x-1 inset-y-1 flex flex-col justify-between">
+              {[0, 1, 2].map((g) => (
+                <div key={g} className="w-full border-t border-dashed" style={{ borderColor: theme.colors.gridLine }} />
+              ))}
+            </div>
             {s1.slice(0, 6).map((val, idx) => {
               const max = Math.max(...s1, ...s2, 1);
               if (isStacked) {
                 const topH = Math.max(10, Math.round((s2[idx] / (max * 1.6)) * 100));
                 const botH = Math.max(14, Math.round((val / (max * 1.6)) * 100));
                 return (
-                  <div key={idx} className="flex h-full flex-1 flex-col items-center justify-end">
-                    <div className="w-4 rounded-t-sm" style={{ height: `${topH}%`, backgroundColor: theme.chartPalette[1] }} />
-                    <div className="w-4" style={{ height: `${botH}%`, backgroundColor: theme.colors.primary }} />
+                  <div key={idx} className="relative z-10 flex h-full flex-1 flex-col items-center justify-end gap-0.5">
+                    <div className="w-4 rounded-t-md" style={{ height: `${topH}%`, backgroundColor: theme.chartPalette[1] }} />
+                    <div className="w-4 rounded-b-xs" style={{ height: `${botH}%`, backgroundColor: theme.colors.primary }} />
                   </div>
                 );
               }
               return (
-                <div key={idx} className="flex h-full flex-1 items-end justify-center gap-0.5">
-                  <div className="w-2.5 rounded-t-sm" style={{ height: `${Math.max(12, Math.round((val / max) * 100))}%`, backgroundColor: theme.colors.primary }} />
+                <div key={idx} className="relative z-10 flex h-full flex-1 items-end justify-center gap-1">
+                  <div
+                    className="w-3 rounded-t-md"
+                    style={{
+                      height: `${Math.max(14, Math.round((val / max) * 100))}%`,
+                      background: `linear-gradient(180deg, ${theme.colors.primary} 0%, color-mix(in srgb, ${theme.colors.primary} 65%, ${theme.colors.surface}) 100%)`,
+                    }}
+                  />
                   {(series.length > 1 || seed % 2 === 1) && (
-                    <div className="w-2.5 rounded-t-sm" style={{ height: `${Math.max(12, Math.round((s2[idx] / max) * 100))}%`, backgroundColor: theme.colors.borderStrong }} />
+                    <div
+                      className="w-3 rounded-t-md"
+                      style={{
+                        height: `${Math.max(12, Math.round((s2[idx] / max) * 100))}%`,
+                        backgroundColor: theme.colors.borderStrong,
+                        opacity: 0.72,
+                      }}
+                    />
                   )}
                 </div>
               );
             })}
           </div>
         ) : (
-          <svg viewBox="0 0 320 82" className={fill ? 'h-24 w-full flex-1' : 'h-20 w-full'} preserveAspectRatio="none" aria-hidden="true">
-            {!isLine && (
-              <path d={`${buildSvgPolyline(s1, 320, 82)} L320,82 L0,82 Z`} fill={theme.chartPalette[0]} fillOpacity={isStacked ? 0.34 : 0.22} />
-            )}
-            <path d={buildSvgPolyline(s1, 320, 82)} fill="none" stroke={theme.chartPalette[0]} strokeWidth="2.2" vectorEffect="non-scaling-stroke" />
+          <svg viewBox="0 0 320 86" className={fill ? 'h-24 w-full flex-1' : 'h-21 w-full'} preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id={`ov-a1-${uid}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={theme.chartPalette[0]} stopOpacity={isStacked ? 0.36 : 0.28} />
+                <stop offset="100%" stopColor={theme.chartPalette[0]} stopOpacity={0.01} />
+              </linearGradient>
+              <linearGradient id={`ov-a2-${uid}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={theme.chartPalette[1]} stopOpacity={isStacked ? 0.28 : 0.2} />
+                <stop offset="100%" stopColor={theme.chartPalette[1]} stopOpacity={0.01} />
+              </linearGradient>
+            </defs>
+            {[20, 44, 68].map((gy) => (
+              <line key={gy} x1="0" y1={gy} x2="320" y2={gy} stroke={theme.colors.gridLine} strokeDasharray="3 3" strokeWidth="0.9" vectorEffect="non-scaling-stroke" />
+            ))}
+            {!isLine && <path d={p1.areaPath} fill={`url(#ov-a1-${uid})`} />}
+            <path d={p1.linePath} fill="none" stroke={theme.chartPalette[0]} strokeWidth="2.4" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            <circle cx={p1.lastPt.x} cy={p1.lastPt.y} r="3.2" fill={theme.chartPalette[0]} stroke={theme.colors.surface} strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
             {(sLabels.length > 1 || seed % 2 === 0) && (
               <>
-                {!isLine && (
-                  <path d={`${buildSvgPolyline(s2, 320, 82)} L320,82 L0,82 Z`} fill={theme.chartPalette[1]} fillOpacity={isStacked ? 0.28 : 0.18} />
-                )}
-                <path d={buildSvgPolyline(s2, 320, 82)} fill="none" stroke={theme.chartPalette[1]} strokeWidth="1.8" strokeDasharray={isLine ? '4 3' : undefined} vectorEffect="non-scaling-stroke" />
+                {!isLine && <path d={p2.areaPath} fill={`url(#ov-a2-${uid})`} />}
+                <path d={p2.linePath} fill="none" stroke={theme.chartPalette[1]} strokeWidth="1.9" strokeLinecap="round" strokeDasharray={isLine ? '4 3' : undefined} vectorEffect="non-scaling-stroke" />
               </>
             )}
           </svg>
         )}
         {cols.length > 0 && (
-          <div className="rounded-md border px-2.5 py-1.5 text-[10px]" style={{ borderColor: theme.colors.border, color: theme.colors.textMuted }}>
-            Columns: <span style={{ color: theme.colors.text }}>{cols.join(' · ')}</span>
+          <div
+            className="rounded-lg border px-2.5 py-1.5 text-[10px]"
+            style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas, color: theme.colors.textMuted }}
+          >
+            Columns: <span className="font-medium" style={{ color: theme.colors.text }}>{cols.join(' · ')}</span>
           </div>
         )}
         {renderChromeBottom()}
@@ -651,72 +762,83 @@ export const TremorOfficialVariantPreview: React.FC<{
     const pagerRadius = traits.has('pill_pager') ? 'rounded-full' : 'rounded-md';
 
     return (
-      <div className={fill ? 'flex h-full flex-col justify-between gap-2' : 'space-y-2'}>
+      <div className={fill ? 'flex h-full flex-col justify-between gap-2.5' : 'space-y-2.5'}>
         {renderChromeTop()}
         {(meta.categoryId === 'table-actions' || traits.has('input') || traits.has('select_native')) && (
           <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]">
             {hasCheckbox ? (
               <span
-                className="inline-flex items-center gap-1.5 rounded-md border px-2 py-1 font-semibold"
+                className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-semibold"
                 style={{ borderColor: theme.colors.primary, backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}
               >
+                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: theme.colors.primary }} />
                 2 selected · {traits.has('row_actions') ? 'Archive / Export' : 'Bulk Edit'}
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 rounded-md border px-2 py-1 flex-1" style={{ borderColor: theme.colors.border, color: theme.colors.textMuted }}>
-                <Search className="h-3 w-3" /> Filter rows…
+              <span
+                className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 flex-1"
+                style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas, color: theme.colors.textMuted }}
+              >
+                <Search className="h-3 w-3 opacity-70" /> Filter rows…
               </span>
             )}
-            <span className="inline-flex items-center gap-1 rounded-md border px-2 py-1 font-medium" style={{ borderColor: theme.colors.border, color: theme.colors.textSecondary }}>
-              <SlidersHorizontal className="h-3 w-3" />
+            <span
+              className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 font-medium"
+              style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas, color: theme.colors.textSecondary }}
+            >
+              <SlidersHorizontal className="h-3 w-3 opacity-75" />
               {traits.has('select_native') ? 'Region: All ▾' : traits.has('bulk_checkbox') ? 'Actions' : 'Columns'}
             </span>
           </div>
         )}
-        <div className="overflow-hidden rounded-lg border text-[10px]" style={{ borderColor: theme.colors.border }}>
+        <div
+          className="overflow-hidden rounded-xl border text-[10px] shadow-2xs"
+          style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceElevated }}
+        >
           <table className="w-full text-left">
             <thead style={{ backgroundColor: theme.colors.surfaceMuted, color: theme.colors.textMuted }}>
               <tr>
-                {hasCheckbox && <th className="w-6 px-2 py-1.5">☑</th>}
+                {hasCheckbox && <th className="w-6 px-2 py-2">☑</th>}
                 {tableCols.slice(0, 4).map((c, ci) => (
-                  <th key={`${c}_${ci}`} className="px-2.5 py-1.5 font-semibold truncate">
+                  <th key={`${c}_${ci}`} className="px-2.5 py-2 text-[9px] font-semibold uppercase tracking-wider truncate">
                     {c}
                     {sortGlyph && ci < 2 && <span className="ml-1 opacity-75">{sortGlyph}</span>}
                   </th>
                 ))}
-                {traits.has('row_actions') && <th className="w-8 px-2 py-1.5 text-right">⋯</th>}
+                {traits.has('row_actions') && <th className="w-8 px-2 py-2 text-right">⋯</th>}
               </tr>
             </thead>
             <tbody>
               {rowItems.map((r, idx) => (
                 <tr key={`${r.label}_${idx}`} className="border-t" style={{ borderColor: theme.colors.border }}>
-                  {hasCheckbox && <td className="px-2 py-1.5">{idx < 2 ? '☑' : '☐'}</td>}
-                  <td className="px-2.5 py-1.5 font-medium truncate max-w-[120px]" style={{ color: theme.colors.text }}>
+                  {hasCheckbox && <td className="px-2 py-2">{idx < 2 ? '☑' : '☐'}</td>}
+                  <td className="px-2.5 py-2 font-semibold truncate max-w-[120px]" style={{ color: theme.colors.text }}>
                     {r.label}
                   </td>
                   {tableCols.slice(1, 4).map((c, ci) => (
-                    <td key={`${c}_${ci}`} className="px-2.5 py-1.5 tabular-nums" style={{ color: ci === 0 ? theme.colors.text : theme.colors.textSecondary }}>
+                    <td key={`${c}_${ci}`} className="px-2.5 py-2 font-mono-num tabular-nums" style={{ color: ci === 0 ? theme.colors.text : theme.colors.textSecondary }}>
                       {ci === 0 ? (
                         <span className="font-semibold">{r.value || meta.unitSpec?.sampleDisplay || `${(idx + 2) * 18}%`}</span>
                       ) : ci === 1 ? (
-                        <span style={{ color: r.positive === false ? theme.colors.negative : theme.colors.positive }}>
+                        <span className="font-semibold" style={{ color: r.positive === false ? theme.colors.negative : theme.colors.positive }}>
                           {r.delta || 'Active'}
                         </span>
                       ) : (
                         <span
-                          className="rounded-full px-1.5 py-0.5 text-[9px] font-semibold"
+                          className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-semibold"
                           style={{
                             backgroundColor: idx === 2 ? theme.colors.warningSoft : theme.colors.positiveSoft,
                             color: idx === 2 ? theme.colors.warning : theme.colors.positive,
                           }}
                         >
+                          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: idx === 2 ? theme.colors.warning : theme.colors.positive }} />
                           {idx === 2 ? 'Watch' : 'Live'}
                         </span>
                       )}
                     </td>
                   ))}
                   {traits.has('row_actions') && (
-                    <td className="px-2 py-1.5 text-right opacity-70" style={{ color: theme.colors.textMuted }}>
+                    <td className="px-2 py-2 text-right opacity-70" style={{ color: theme.colors.textMuted }}>
                       ✎ ×
                     </td>
                   )}
@@ -727,26 +849,26 @@ export const TremorOfficialVariantPreview: React.FC<{
         </div>
         {(meta.categoryId === 'table-pagination' || traits.has('footer_link')) && (
           <div className="flex items-center justify-between text-[10px]" style={{ color: theme.colors.textMuted }}>
-            <span>
+            <span className="font-medium tabular-nums">
               {traits.has('row_count_pager')
                 ? `Showing 1–8 of ${64 + seed * 8}`
                 : `Page ${(seed % 4) + 1} of 12`}
             </span>
             <div className="flex items-center gap-1">
               {traits.has('double_arrows') && (
-                <span className={`${pagerRadius} border px-1.5 py-0.5`} style={{ borderColor: theme.colors.border }}>«</span>
+                <span className={`${pagerRadius} border px-1.5 py-0.5`} style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>«</span>
               )}
-              <span className={`${pagerRadius} border px-2 py-0.5`} style={{ borderColor: theme.colors.border }}>‹</span>
+              <span className={`${pagerRadius} border px-2 py-0.5`} style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>‹</span>
               {traits.has('numbered_pages') && (
                 <>
-                  <span className={`${pagerRadius} px-1.5 py-0.5 font-semibold`} style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>1</span>
-                  <span className={`${pagerRadius} border px-1.5 py-0.5`} style={{ borderColor: theme.colors.border }}>2</span>
+                  <span className={`${pagerRadius} px-1.5 py-0.5 font-semibold shadow-2xs`} style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>1</span>
+                  <span className={`${pagerRadius} border px-1.5 py-0.5`} style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>2</span>
                   <span className="px-0.5">…</span>
                 </>
               )}
-              <span className={`${pagerRadius} border px-2 py-0.5`} style={{ borderColor: theme.colors.border }}>›</span>
+              <span className={`${pagerRadius} border px-2 py-0.5`} style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>›</span>
               {traits.has('double_arrows') && (
-                <span className={`${pagerRadius} border px-1.5 py-0.5`} style={{ borderColor: theme.colors.border }}>»</span>
+                <span className={`${pagerRadius} border px-1.5 py-0.5`} style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>»</span>
               )}
             </div>
           </div>
@@ -765,12 +887,15 @@ export const TremorOfficialVariantPreview: React.FC<{
           { label: 'Critical', positive: false },
         ];
     const isPill = traits.has('pill');
-    const radius = isPill ? 'rounded-full' : 'rounded-md';
+    const radius = isPill ? 'rounded-full' : 'rounded-lg';
 
     return (
       <div className={fill ? 'flex h-full flex-col justify-center gap-2' : 'space-y-2'}>
         {renderChromeTop()}
-        <div className="flex flex-wrap items-center justify-center gap-2 py-2">
+        <div
+          className="flex flex-wrap items-center justify-center gap-2 rounded-xl border py-4 px-3"
+          style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}
+        >
           {badgeItems.map((it, idx) => {
             const toneFg =
               it.positive === true
@@ -792,10 +917,10 @@ export const TremorOfficialVariantPreview: React.FC<{
               return (
                 <span
                   key={`${it.label}_${idx}`}
-                  className={`inline-flex items-center gap-1.5 ${radius} border px-2 py-1 text-[11px] font-semibold tabular-nums`}
+                  className={`inline-flex items-center gap-1.5 ${radius} border px-2.5 py-1 text-[11px] font-semibold tabular-nums shadow-2xs`}
                   style={{
-                    borderColor: isOutline || isSplitIcon ? theme.colors.border : toneBg,
-                    backgroundColor: isOutline || isSplitIcon ? theme.colors.canvas : toneBg,
+                    borderColor: isOutline || isSplitIcon ? theme.colors.borderStrong : toneBg,
+                    backgroundColor: isOutline || isSplitIcon ? theme.colors.surfaceElevated : toneBg,
                     color: toneFg,
                   }}
                 >
@@ -814,8 +939,8 @@ export const TremorOfficialVariantPreview: React.FC<{
               return (
                 <span
                   key={`${it.label}_${idx}`}
-                  className={`inline-flex items-center gap-1.5 ${radius} border py-1 pl-2.5 pr-1.5 text-[11px]`}
-                  style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}
+                  className={`inline-flex items-center gap-1.5 ${radius} border py-1 pl-2.5 pr-1.5 text-[11px] shadow-2xs`}
+                  style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceElevated }}
                 >
                   <span style={{ color: theme.colors.textMuted }}>{it.label}</span>
                   <span className="h-3 w-px" style={{ backgroundColor: theme.colors.border }} />
@@ -830,11 +955,11 @@ export const TremorOfficialVariantPreview: React.FC<{
               return (
                 <span
                   key={`${it.label}_${idx}`}
-                  className="inline-flex items-center gap-1.5 rounded-full border py-1 pl-1 pr-2 text-[11px]"
-                  style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas, color: theme.colors.text }}
+                  className="inline-flex items-center gap-1.5 rounded-full border py-1 pl-1 pr-2.5 text-[11px] shadow-2xs"
+                  style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceElevated, color: theme.colors.text }}
                 >
                   <span
-                    className="flex h-4 w-4 items-center justify-center rounded-full text-[8px] font-bold"
+                    className="flex h-4.5 w-4.5 items-center justify-center rounded-full text-[8px] font-bold"
                     style={{ backgroundColor: theme.chartPalette[idx % theme.chartPalette.length], color: '#fff' }}
                   >
                     {initials}
@@ -849,7 +974,7 @@ export const TremorOfficialVariantPreview: React.FC<{
               return (
                 <span
                   key={`${it.label}_${idx}`}
-                  className="inline-flex items-center gap-2 rounded-md px-2.5 py-1 text-[11px] font-medium"
+                  className="inline-flex items-center gap-2 rounded-lg px-2.5 py-1 text-[11px] font-medium shadow-xs"
                   style={{
                     backgroundColor: it.positive === false ? theme.colors.negative : theme.colors.positive,
                     color: '#fff',
@@ -857,7 +982,7 @@ export const TremorOfficialVariantPreview: React.FC<{
                 >
                   <span>{it.label}</span>
                   <span className="h-3 w-px bg-white/35" />
-                  <span className="opacity-90">{it.value || 'View'}</span>
+                  <span className="opacity-95 font-semibold">{it.value || 'View'}</span>
                 </span>
               );
             }
@@ -867,7 +992,7 @@ export const TremorOfficialVariantPreview: React.FC<{
               return (
                 <span
                   key={`${it.label}_${idx}`}
-                  className="inline-flex items-center rounded-lg border px-3 py-1 text-[11px] font-bold shadow-sm"
+                  className="inline-flex items-center rounded-lg border px-3 py-1 text-[11px] font-bold shadow-xs"
                   style={{ borderColor: accent, backgroundColor: theme.colors.primarySoft, color: accent }}
                 >
                   {it.label}
@@ -879,8 +1004,8 @@ export const TremorOfficialVariantPreview: React.FC<{
               return (
                 <span
                   key={`${it.label}_${idx}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium shadow-sm"
-                  style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas, color: theme.colors.text }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium shadow-xs"
+                  style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceElevated, color: theme.colors.text }}
                 >
                   <Sparkles className="h-3 w-3" style={{ color: theme.chartPalette[idx % theme.chartPalette.length] }} />
                   {it.label}
@@ -892,8 +1017,8 @@ export const TremorOfficialVariantPreview: React.FC<{
               return (
                 <span
                   key={`${it.label}_${idx}`}
-                  className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px]"
-                  style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}
+                  className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] shadow-2xs"
+                  style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceElevated }}
                 >
                   <ShieldCheck className="h-3.5 w-3.5" style={{ color: theme.colors.positive }} />
                   <span className="font-medium" style={{ color: theme.colors.text }}>{it.label}</span>
@@ -907,7 +1032,7 @@ export const TremorOfficialVariantPreview: React.FC<{
               <span
                 key={`${it.label}_${idx}`}
                 className={`inline-flex items-center gap-1.5 ${radius} border px-2.5 py-1 text-[11px] font-semibold`}
-                style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas, color: theme.colors.textSecondary }}
+                style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceElevated, color: theme.colors.textSecondary }}
               >
                 <span>{it.label}</span>
                 {it.value && <span style={{ color: toneFg }}>{it.value}</span>}
@@ -924,15 +1049,20 @@ export const TremorOfficialVariantPreview: React.FC<{
     const isMuted = traits.has('muted_card');
     return (
       <div
-        className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-xs"
+        className="flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-xs shadow-xs"
         style={{
-          borderColor: isMuted ? theme.colors.borderStrong : theme.colors.primary,
+          borderColor: isMuted ? theme.colors.borderStrong : `color-mix(in srgb, ${theme.colors.primary} 38%, transparent)`,
           backgroundColor: isMuted ? theme.colors.surfaceMuted : theme.colors.primarySoft,
           color: theme.colors.text,
         }}
       >
-        <div className="flex items-center gap-2 min-w-0">
-          <Bell className="h-3.5 w-3.5 shrink-0" style={{ color: theme.colors.primary }} />
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
+            style={{ backgroundColor: theme.colors.surface, color: theme.colors.primary }}
+          >
+            <Bell className="h-3.5 w-3.5" />
+          </span>
           <div className="min-w-0">
             <div className="font-semibold truncate">{heading}</div>
             <div className="text-[10px] truncate" style={{ color: theme.colors.textSecondary }}>
@@ -940,7 +1070,7 @@ export const TremorOfficialVariantPreview: React.FC<{
             </div>
           </div>
         </div>
-        <span className="shrink-0 rounded-md px-2 py-1 text-[10px] font-semibold" style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>
+        <span className="shrink-0 rounded-lg px-2.5 py-1 text-[10px] font-semibold shadow-2xs" style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>
           {traits.has('dark_accent') ? 'Review' : 'Action'}
         </span>
       </div>
@@ -952,26 +1082,34 @@ export const TremorOfficialVariantPreview: React.FC<{
       <div className={fill ? 'flex h-full flex-col justify-between' : ''}>
         {renderChromeTop()}
         <div
-          className="flex flex-col items-center justify-center rounded-lg border px-4 py-4 text-center"
+          className="flex flex-col items-center justify-center rounded-xl border px-4 py-5 text-center"
           style={{
             borderStyle: traits.has('muted_card') ? 'solid' : 'dashed',
             borderColor: theme.colors.borderStrong,
             backgroundColor: traits.has('muted_card') ? theme.colors.surfaceMuted : theme.colors.canvas,
           }}
         >
-          <Inbox className="h-5 w-5 opacity-60" style={{ color: theme.colors.primary }} />
-          <div className="mt-1.5 text-xs font-semibold" style={{ color: theme.colors.text }}>{heading}</div>
-          <div className="mt-0.5 text-[10px] line-clamp-2" style={{ color: theme.colors.textMuted }}>
+          <span
+            className="flex h-9 w-9 items-center justify-center rounded-full border shadow-2xs"
+            style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surface, color: theme.colors.primary }}
+          >
+            <Inbox className="h-4.5 w-4.5" />
+          </span>
+          <div className="mt-2 text-xs font-semibold" style={{ color: theme.colors.text }}>{heading}</div>
+          <div className="mt-0.5 text-[10px] line-clamp-2 max-w-xs" style={{ color: theme.colors.textMuted }}>
             {subtext || 'No data matches this selection yet.'}
           </div>
-          <div className="mt-2 flex items-center gap-2">
+          <div className="mt-2.5 flex items-center gap-2">
             {meta.unitSpec && (
-              <span className="rounded-full px-2 py-0.5 text-[9px] font-semibold tabular-nums" style={{ backgroundColor: theme.colors.surface, color: theme.colors.textSecondary }}>
+              <span
+                className="rounded-full border px-2 py-0.5 font-mono-num text-[9px] font-semibold tabular-nums"
+                style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surface, color: theme.colors.textSecondary }}
+              >
                 {items[0]?.value || meta.unitSpec.sampleDisplay}
               </span>
             )}
             {traits.has('action_button') && (
-              <span className="rounded-md px-2.5 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>
+              <span className="rounded-lg px-2.5 py-1 text-[10px] font-semibold shadow-2xs" style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>
                 + Create
               </span>
             )}
@@ -990,32 +1128,33 @@ export const TremorOfficialVariantPreview: React.FC<{
         : ['Workspace name', 'Target owner'];
     return (
       <div
-        className={`rounded-xl border p-3 text-xs ${fill ? 'flex h-full flex-col justify-between gap-2' : 'space-y-2.5'}`}
-        style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}
+        className={`rounded-xl border p-3.5 text-xs shadow-xs ${fill ? 'flex h-full flex-col justify-between gap-2.5' : 'space-y-2.5'}`}
+        style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceElevated }}
       >
         {renderChromeTop()}
         <div>
-          <div className="font-bold truncate" style={{ color: theme.colors.text }}>{heading}</div>
+          <div className="font-bold tracking-tight truncate" style={{ color: theme.colors.text }}>{heading}</div>
           {subtext && <p className="mt-0.5 text-[10px] line-clamp-2" style={{ color: theme.colors.textMuted }}>{subtext}</p>}
         </div>
         <div className="space-y-1.5 text-[10px]">
           {fields.slice(0, 2).map((f) => (
             <div
               key={f}
-              className="rounded-md border px-2.5 py-1.5 truncate"
-              style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surface, color: theme.colors.textMuted }}
+              className="flex items-center justify-between rounded-lg border px-2.5 py-1.5 truncate"
+              style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas, color: theme.colors.textMuted }}
             >
-              {f}
+              <span className="truncate">{f}</span>
+              <span className="h-1.5 w-8 rounded-full opacity-40" style={{ backgroundColor: theme.colors.borderStrong }} />
             </div>
           ))}
         </div>
         <div className="flex justify-end gap-1.5 text-[10px] font-semibold">
           {meta.categoryId !== 'logins' && (
-            <span className="rounded-md border px-2 py-1" style={{ borderColor: theme.colors.border, color: theme.colors.textSecondary }}>
+            <span className="rounded-lg border px-2.5 py-1" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas, color: theme.colors.textSecondary }}>
               Cancel
             </span>
           )}
-          <span className="rounded-md px-2.5 py-1" style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>
+          <span className="rounded-lg px-3 py-1 shadow-2xs" style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>
             {meta.categoryId === 'logins' ? 'Sign in' : 'Confirm'}
           </span>
         </div>
@@ -1027,27 +1166,34 @@ export const TremorOfficialVariantPreview: React.FC<{
   if (meta.categoryId === 'file-upload') {
     const hasProgress = traits.has('progress_bar');
     return (
-      <div className={fill ? 'flex h-full flex-col justify-between gap-2' : 'space-y-2'}>
+      <div className={fill ? 'flex h-full flex-col justify-between gap-2.5' : 'space-y-2.5'}>
         <div
-          className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed px-4 py-4 text-center"
+          className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-4 text-center"
           style={{
             borderColor: theme.colors.borderStrong,
             backgroundColor: traits.has('muted_card') ? theme.colors.surfaceMuted : theme.colors.canvas,
           }}
         >
-          <Upload className="h-5 w-5" style={{ color: theme.colors.primary }} />
-          <div className="mt-1.5 text-xs font-semibold" style={{ color: theme.colors.text }}>{heading}</div>
+          <span
+            className="flex h-9 w-9 items-center justify-center rounded-full shadow-2xs"
+            style={{ backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}
+          >
+            <Upload className="h-4.5 w-4.5" />
+          </span>
+          <div className="mt-2 text-xs font-semibold" style={{ color: theme.colors.text }}>{heading}</div>
           <div className="mt-0.5 text-[10px]" style={{ color: theme.colors.textMuted }}>
             {subtext || 'Drop CSV, XLSX, or JSON files here'}
           </div>
         </div>
         {hasProgress && (
-          <TremorProgressBar
-            value={Math.min(92, 48 + (seed % 4) * 12)}
-            label={items[0]?.label || 'dataset_export.csv'}
-            valueLabel={items[0]?.value || meta.unitSpec?.sampleDisplay || '64%'}
-            theme={theme}
-          />
+          <div className="rounded-xl border p-2.5" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceElevated }}>
+            <TremorProgressBar
+              value={Math.min(92, 48 + (seed % 4) * 12)}
+              label={items[0]?.label || 'dataset_export.csv'}
+              valueLabel={items[0]?.value || meta.unitSpec?.sampleDisplay || '64%'}
+              theme={theme}
+            />
+          </div>
         )}
       </div>
     );
@@ -1062,16 +1208,16 @@ export const TremorOfficialVariantPreview: React.FC<{
           { label: 'Publish first report', positive: false },
         ];
     return (
-      <div className={fill ? 'flex h-full flex-col justify-between gap-2' : 'space-y-2'}>
+      <div className={fill ? 'flex h-full flex-col justify-between gap-2.5' : 'space-y-2.5'}>
         {renderChromeTop()}
         {traits.has('progress_bar') && (
           <TremorProgressBar value={Math.min(95, 35 + (seed % 4) * 15)} label={heading} valueLabel={items[0]?.value || meta.unitSpec?.sampleDisplay} theme={theme} />
         )}
-        <ol className="space-y-1.5 text-[11px]">
+        <ol className="divide-y rounded-xl border text-[11px] overflow-hidden" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceElevated }}>
           {steps.map((st, idx) => {
             const done = st.positive ?? idx === 0;
             return (
-              <li key={`${st.label}_${idx}`} className="flex items-center justify-between gap-2">
+              <li key={`${st.label}_${idx}`} className="flex items-center justify-between gap-2 px-3 py-2" style={{ borderColor: theme.colors.border }}>
                 <span className="flex items-center gap-2 min-w-0">
                   <span
                     className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border"
@@ -1088,7 +1234,7 @@ export const TremorOfficialVariantPreview: React.FC<{
                   </span>
                 </span>
                 {st.value && (
-                  <span className="shrink-0 text-[10px] font-semibold tabular-nums" style={{ color: theme.colors.textMuted }}>
+                  <span className="shrink-0 font-mono-num text-[10px] font-semibold tabular-nums" style={{ color: theme.colors.textMuted }}>
                     {st.value}
                   </span>
                 )}
@@ -1104,32 +1250,45 @@ export const TremorOfficialVariantPreview: React.FC<{
     const barCount = 24;
     const statusItems = items.slice(0, 2);
     return (
-      <div className={fill ? 'flex h-full flex-col justify-between gap-2' : 'space-y-2'}>
+      <div className={fill ? 'flex h-full flex-col justify-between gap-2.5' : 'space-y-2.5'}>
         {renderChromeTop()}
         <div className="flex items-center justify-between text-xs">
-          <span className="font-semibold truncate" style={{ color: theme.colors.text }}>{heading}</span>
-          <span className="font-bold tabular-nums" style={{ color: theme.colors.positive }}>
+          <span className="inline-flex items-center gap-2 font-semibold truncate" style={{ color: theme.colors.text }}>
+            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: theme.colors.positive }} />
+            <span className="truncate">{heading}</span>
+          </span>
+          <span
+            className="rounded-full px-2 py-0.5 font-mono-num text-[11px] font-bold tabular-nums"
+            style={{ backgroundColor: theme.colors.positiveSoft, color: theme.colors.positive }}
+          >
             {items[0]?.value || meta.unitSpec?.sampleDisplay || `${(99.4 + (seed % 5) * 0.11).toFixed(2)}%`}
           </span>
         </div>
-        <div className="flex h-6 gap-0.5">
+        <div
+          className="flex h-8 gap-1 rounded-xl border p-1.5"
+          style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}
+        >
           {Array.from({ length: barCount }, (_, i) => {
             const degraded = i === (seed * 3) % barCount || i === (seed * 7) % barCount;
             return (
               <div
                 key={i}
-                className="flex-1 rounded-[2px]"
+                className="flex-1 rounded-full"
                 style={{ backgroundColor: degraded ? theme.colors.warning : theme.colors.positive }}
               />
             );
           })}
         </div>
         {statusItems.length > 0 && (
-          <div className="grid grid-cols-2 gap-1.5 text-[10px]">
+          <div className="grid grid-cols-2 gap-2 text-[10px]">
             {statusItems.map((si, idx) => (
-              <div key={`${si.label}_${idx}`} className="flex items-center justify-between rounded border px-2 py-1" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>
-                <span className="truncate" style={{ color: theme.colors.textMuted }}>{si.label}</span>
-                <span className="font-semibold tabular-nums" style={{ color: theme.colors.text }}>{si.value}</span>
+              <div
+                key={`${si.label}_${idx}`}
+                className="flex items-center justify-between rounded-lg border px-2.5 py-1.5"
+                style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceElevated }}
+              >
+                <span className="truncate font-medium" style={{ color: theme.colors.textMuted }}>{si.label}</span>
+                <span className="font-mono-num font-semibold tabular-nums" style={{ color: theme.colors.text }}>{si.value}</span>
               </div>
             ))}
           </div>
@@ -1150,36 +1309,53 @@ export const TremorOfficialVariantPreview: React.FC<{
     return (
       <div className={fill ? 'flex h-full flex-col justify-between gap-2' : 'space-y-2'}>
         {renderChromeTop()}
-        <div className="relative rounded-lg border p-2.5" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>
-          <div className="flex h-14 items-end gap-2 px-1">
+        <div
+          className="relative rounded-xl border p-3"
+          style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}
+        >
+          <div className="relative flex h-16 items-end gap-2 px-1">
+            <div className="pointer-events-none absolute inset-x-1 inset-y-0 flex flex-col justify-between">
+              {[0, 1].map((g) => (
+                <div key={g} className="w-full border-t border-dashed" style={{ borderColor: theme.colors.gridLine }} />
+              ))}
+            </div>
             {bars.map((val, idx) => (
-              <div key={idx} className="flex h-full flex-1 items-end">
+              <div key={idx} className="relative z-10 flex h-full flex-1 items-end">
+                {idx === activeIdx && (
+                  <div
+                    className="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 border-l border-dashed"
+                    style={{ borderColor: theme.colors.primary }}
+                  />
+                )}
                 <div
-                  className="w-full rounded-t-sm transition-opacity"
+                  className="relative z-10 w-full rounded-t-md transition-opacity"
                   style={{
-                    height: `${Math.max(18, Math.round((val / maxVal) * 100))}%`,
-                    backgroundColor: idx === activeIdx ? theme.colors.primary : theme.colors.borderStrong,
-                    opacity: idx === activeIdx ? 1 : 0.45,
+                    height: `${Math.max(20, Math.round((val / maxVal) * 100))}%`,
+                    background:
+                      idx === activeIdx
+                        ? `linear-gradient(180deg, ${theme.colors.primary} 0%, color-mix(in srgb, ${theme.colors.primary} 65%, ${theme.colors.surface}) 100%)`
+                        : theme.colors.borderStrong,
+                    opacity: idx === activeIdx ? 1 : 0.42,
                   }}
                 />
               </div>
             ))}
           </div>
           <div
-            className="mt-2 rounded-lg border px-2.5 py-2 text-[10px] shadow-sm"
+            className="mt-2.5 rounded-xl border px-3 py-2.5 text-[10px] shadow-md backdrop-blur-sm"
             style={{
-              borderColor: theme.colors.borderStrong,
-              backgroundColor: isDarkTip ? theme.colors.text : theme.colors.surface,
-              color: isDarkTip ? theme.colors.canvas : theme.colors.text,
+              borderColor: isDarkTip ? theme.colors.tooltipBorder : theme.colors.borderStrong,
+              backgroundColor: isDarkTip ? theme.colors.tooltipBg : theme.colors.surfaceElevated,
+              color: isDarkTip ? theme.colors.tooltipText : theme.colors.text,
             }}
           >
-            <div className="flex items-center justify-between border-b pb-1 font-semibold" style={{ borderColor: theme.colors.border }}>
+            <div className="flex items-center justify-between border-b pb-1.5 font-semibold" style={{ borderColor: isDarkTip ? 'rgba(255,255,255,0.12)' : theme.colors.border }}>
               <span>{subtext || 'Oct 2024'}</span>
-              <span className="opacity-75 tabular-nums">{items[0]?.value || meta.unitSpec?.sampleDisplay || 'Hover'}</span>
+              <span className="font-mono-num opacity-80 tabular-nums">{items[0]?.value || meta.unitSpec?.sampleDisplay || 'Hover'}</span>
             </div>
-            <div className="mt-1.5 flex items-center gap-2.5">
+            <div className="mt-2 flex items-center gap-2.5">
               {traits.has('progress_circle') && (
-                <TremorProgressCircle value={Math.min(95, 58 + (seed % 4) * 9)} size={34} strokeWidth={4} theme={theme} />
+                <TremorProgressCircle value={Math.min(95, 58 + (seed % 4) * 9)} size={36} strokeWidth={4} theme={theme} />
               )}
               {traits.has('donut') && (
                 <span
@@ -1194,7 +1370,7 @@ export const TremorOfficialVariantPreview: React.FC<{
                       <span className="h-2 w-2 rounded-full" style={{ backgroundColor: theme.chartPalette[idx % theme.chartPalette.length] }} />
                       <span className="truncate">{lbl}</span>
                     </span>
-                    <span className="font-bold tabular-nums">
+                    <span className="font-mono-num font-bold tabular-nums">
                       {items[idx]?.value || (idx === 0 ? meta.unitSpec?.sampleDisplay : undefined) || `${(seed * 19 + idx * 47 + 84).toLocaleString()}`}
                     </span>
                   </div>
@@ -1202,7 +1378,7 @@ export const TremorOfficialVariantPreview: React.FC<{
               </div>
             </div>
             {traits.has('category_bar') && (
-              <div className="mt-1.5">
+              <div className="mt-2">
                 <TremorCategoryBar
                   segments={[
                     { label: tipSeries[0] || 'A', value: 58 },
@@ -1228,17 +1404,17 @@ export const TremorOfficialVariantPreview: React.FC<{
       <div className={fill ? 'flex h-full flex-col justify-center gap-2' : 'space-y-2'}>
         {renderChromeTop()}
         <div
-          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-2.5 text-[10px]"
-          style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-2.5 text-[10px] shadow-2xs"
+          style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceElevated }}
         >
           <div className="flex flex-wrap items-center gap-1.5">
             {filterItems.map((it, idx) => (
               <span
                 key={`${it.label}_${idx}`}
-                className="inline-flex items-center gap-1 rounded-md border px-2 py-1 font-medium"
+                className="inline-flex items-center gap-1 rounded-lg border px-2 py-1 font-medium"
                 style={{
                   borderColor: idx === 0 ? theme.colors.primary : theme.colors.border,
-                  backgroundColor: idx === 0 ? theme.colors.primarySoft : theme.colors.surface,
+                  backgroundColor: idx === 0 ? theme.colors.primarySoft : theme.colors.canvas,
                   color: idx === 0 ? theme.colors.primary : theme.colors.textSecondary,
                 }}
               >
@@ -1249,11 +1425,14 @@ export const TremorOfficialVariantPreview: React.FC<{
           </div>
           <div className="flex items-center gap-1.5">
             {traits.has('input') && (
-              <span className="inline-flex items-center gap-1 rounded-md border px-2 py-1" style={{ borderColor: theme.colors.border, color: theme.colors.textMuted }}>
+              <span
+                className="inline-flex items-center gap-1 rounded-lg border px-2 py-1"
+                style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas, color: theme.colors.textMuted }}
+              >
                 <Search className="h-2.5 w-2.5" /> Search
               </span>
             )}
-            <span className="rounded-md px-2 py-1 font-semibold" style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>
+            <span className="rounded-lg px-2.5 py-1 font-semibold shadow-2xs" style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>
               Apply
             </span>
           </div>
@@ -1267,19 +1446,21 @@ export const TremorOfficialVariantPreview: React.FC<{
     const navItems = items.length ? items.slice(0, 3).map((i) => i.label) : ['Overview', 'Workspaces', 'Settings'];
     return (
       <div
-        className={`overflow-hidden rounded-lg border text-[10px] ${fill ? 'flex h-full flex-col justify-between' : ''}`}
+        className={`overflow-hidden rounded-xl border text-[10px] shadow-xs ${fill ? 'flex h-full flex-col justify-between' : ''}`}
         style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}
       >
-        <div className="flex items-center justify-between border-b px-2.5 py-1.5" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceMuted }}>
+        <div className="flex items-center justify-between border-b px-3 py-2" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceElevated }}>
           <div className="flex items-center gap-1.5 font-semibold" style={{ color: theme.colors.text }}>
-            <LayoutGrid className="h-3 w-3" style={{ color: theme.colors.primary }} />
+            <span className="flex h-5 w-5 items-center justify-center rounded-md" style={{ backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}>
+              <LayoutGrid className="h-3 w-3" />
+            </span>
             <span>{heading}</span>
           </div>
           <div className="flex items-center gap-1">
             {navItems.map((n, idx) => (
               <span
                 key={`${n}_${idx}`}
-                className="rounded px-1.5 py-0.5 font-medium"
+                className="rounded-md px-2 py-0.5 font-medium"
                 style={{
                   backgroundColor: idx === 0 ? theme.colors.primarySoft : 'transparent',
                   color: idx === 0 ? theme.colors.primary : theme.colors.textMuted,
@@ -1292,10 +1473,14 @@ export const TremorOfficialVariantPreview: React.FC<{
         </div>
         <div className="grid grid-cols-3 gap-2 p-2.5">
           {[0, 1, 2].map((col) => (
-            <div key={col} className="rounded-md border p-2" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surface }}>
-              <div className="h-1.5 w-10 rounded-full" style={{ backgroundColor: theme.colors.borderStrong }} />
-              <div className="mt-1.5 text-xs font-bold tabular-nums" style={{ color: theme.colors.text }}>
-                {col === 0 ? '$48.2K' : col === 1 ? '94.1%' : '1,240'}
+            <div
+              key={col}
+              className="rounded-lg border p-2 shadow-2xs"
+              style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceElevated }}
+            >
+              <div className="h-1.5 w-10 rounded-full" style={{ backgroundColor: theme.chartPalette[col % theme.chartPalette.length], opacity: 0.7 }} />
+              <div className="mt-1.5 font-mono-num text-xs font-bold tabular-nums" style={{ color: theme.colors.text }}>
+                {col === 0 ? meta.unitSpec?.sampleDisplay || '$48.2K' : col === 1 ? '94.1%' : '1,240'}
               </div>
             </div>
           ))}
@@ -1307,14 +1492,14 @@ export const TremorOfficialVariantPreview: React.FC<{
   // ── 13. Pricing Sections ───────────────────────────────────────────────
   if (meta.categoryId === 'pricing-sections') {
     const tiers =
-      items.filter((i) => i.value && /\$\d|Custom/i.test(i.value)).length >= 2
-        ? items.filter((i) => i.value && /\$\d|Custom/i.test(i.value)).slice(0, 3)
+      items.filter((i) => i.value && /[$€£]\d|Custom/i.test(i.value)).length >= 2
+        ? items.filter((i) => i.value && /[$€£]\d|Custom/i.test(i.value)).slice(0, 3)
         : [
             { label: 'Starter', value: '$0' },
             { label: 'Growth', value: '$29' },
             { label: 'Enterprise', value: 'Custom' },
           ];
-    const perks = items.filter((i) => !i.value || !/\$\d|Custom/i.test(i.value)).slice(0, 2).map((i) => i.label);
+    const perks = items.filter((i) => !i.value || !/[$€£]\d|Custom/i.test(i.value)).slice(0, 2).map((i) => i.label);
 
     return (
       <div className={fill ? 'flex h-full flex-col justify-between gap-2' : 'space-y-2'}>
@@ -1325,19 +1510,26 @@ export const TremorOfficialVariantPreview: React.FC<{
             return (
               <div
                 key={`${tier.label}_${idx}`}
-                className="flex flex-col justify-between rounded-lg border p-2 text-[10px]"
+                className="flex flex-col justify-between rounded-xl border p-2.5 text-[10px] shadow-2xs"
                 style={{
                   borderColor: featured ? theme.colors.primary : theme.colors.border,
-                  backgroundColor: featured ? theme.colors.primarySoft : theme.colors.canvas,
+                  backgroundColor: featured ? theme.colors.primarySoft : theme.colors.surfaceElevated,
                 }}
               >
                 <div>
-                  <div className="font-semibold truncate" style={{ color: theme.colors.text }}>{tier.label}</div>
-                  <div className="mt-0.5 text-sm font-bold tabular-nums" style={{ color: featured ? theme.colors.primary : theme.colors.text }}>
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="font-semibold truncate" style={{ color: theme.colors.text }}>{tier.label}</span>
+                    {featured && (
+                      <span className="rounded-full px-1.5 py-0.2 text-[8px] font-bold" style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>
+                        Popular
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-1 font-mono-num text-base font-bold tabular-nums" style={{ color: featured ? theme.colors.primary : theme.colors.text }}>
                     {tier.value || '$29'}
                   </div>
                   {perks.length > 0 && (
-                    <div className="mt-1 space-y-0.5 text-[9px]" style={{ color: theme.colors.textMuted }}>
+                    <div className="mt-1.5 space-y-0.5 text-[9px]" style={{ color: theme.colors.textMuted }}>
                       {perks.map((p) => (
                         <div key={p} className="flex items-center gap-1 truncate">
                           <Check className="h-2.5 w-2.5 shrink-0" style={{ color: theme.colors.positive }} />
@@ -1348,7 +1540,7 @@ export const TremorOfficialVariantPreview: React.FC<{
                   )}
                 </div>
                 <div
-                  className="mt-2 rounded py-0.5 text-center font-semibold"
+                  className="mt-2.5 rounded-lg py-1 text-center font-semibold shadow-2xs"
                   style={{
                     backgroundColor: featured ? theme.colors.primary : theme.colors.surfaceMuted,
                     color: featured ? theme.colors.primaryText : theme.colors.textSecondary,
@@ -1376,18 +1568,27 @@ export const TremorOfficialVariantPreview: React.FC<{
     return (
       <div className={fill ? 'flex h-full flex-col justify-between gap-2' : 'space-y-2'}>
         {renderChromeTop()}
-        <div className="rounded-lg border p-2.5 space-y-2" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>
+        <div className="rounded-xl border p-3 space-y-2.5 shadow-2xs" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceElevated }}>
           <div className="flex items-center justify-between text-[10px]">
-            <span className="inline-flex items-center gap-1.5 font-semibold" style={{ color: theme.colors.text }}>
-              <CreditCard className="h-3 w-3" style={{ color: theme.colors.primary }} />
+            <span className="inline-flex items-center gap-2 font-semibold" style={{ color: theme.colors.text }}>
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg" style={{ backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}>
+                <CreditCard className="h-3.5 w-3.5" />
+              </span>
               {heading}
             </span>
-            <span className="rounded-full px-2 py-0.5 text-[9px] font-semibold" style={{ backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}>
+            <span
+              className="rounded-full px-2 py-0.5 text-[9px] font-semibold ring-1 ring-inset"
+              style={{
+                backgroundColor: theme.colors.primarySoft,
+                color: theme.colors.primary,
+                ['--tw-ring-color' as string]: `color-mix(in srgb, ${theme.colors.primary} 25%, transparent)`,
+              }}
+            >
               Active plan
             </span>
           </div>
           {traits.has('progress_bar') ? (
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               {usageItems.slice(0, 2).map((u, idx) => (
                 <TremorProgressBar
                   key={`${u.label}_${idx}`}
@@ -1401,9 +1602,9 @@ export const TremorOfficialVariantPreview: React.FC<{
           ) : (
             <div className="divide-y text-[10px]" style={{ borderColor: theme.colors.border }}>
               {usageItems.map((u, idx) => (
-                <div key={`${u.label}_${idx}`} className="flex items-center justify-between py-1" style={{ borderColor: theme.colors.border }}>
-                  <span className="truncate" style={{ color: theme.colors.textSecondary }}>{u.label}</span>
-                  <span className="font-semibold tabular-nums" style={{ color: theme.colors.text }}>{u.value || 'Included'}</span>
+                <div key={`${u.label}_${idx}`} className="flex items-center justify-between py-1.5" style={{ borderColor: theme.colors.border }}>
+                  <span className="truncate font-medium" style={{ color: theme.colors.textSecondary }}>{u.label}</span>
+                  <span className="font-mono-num font-semibold tabular-nums" style={{ color: theme.colors.text }}>{u.value || 'Included'}</span>
                 </div>
               ))}
             </div>
@@ -1425,14 +1626,19 @@ export const TremorOfficialVariantPreview: React.FC<{
     return (
       <div className={fill ? 'flex h-full flex-col justify-between gap-2' : 'space-y-2'}>
         {renderChromeTop()}
-        <div className="divide-y rounded-lg border text-[11px]" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>
+        <div className="divide-y rounded-xl border text-[11px] overflow-hidden shadow-2xs" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surfaceElevated }}>
           {rows.map((r, idx) => (
-            <div key={`${r.label}_${idx}`} className="flex items-center justify-between gap-2 px-2.5 py-2" style={{ borderColor: theme.colors.border }}>
-              <span className="inline-flex items-center gap-1.5 min-w-0 font-medium" style={{ color: theme.colors.text }}>
-                <Users className="h-3 w-3 shrink-0" style={{ color: theme.colors.primary }} />
+            <div key={`${r.label}_${idx}`} className="flex items-center justify-between gap-2 px-3 py-2" style={{ borderColor: theme.colors.border }}>
+              <span className="inline-flex items-center gap-2 min-w-0 font-medium" style={{ color: theme.colors.text }}>
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md" style={{ backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}>
+                  <Users className="h-3 w-3" />
+                </span>
                 <span className="truncate">{r.label}</span>
               </span>
-              <span className="shrink-0 rounded-md px-2 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: theme.colors.surfaceMuted, color: theme.colors.textSecondary }}>
+              <span
+                className="shrink-0 rounded-md border px-2 py-0.5 font-mono-num text-[10px] font-semibold tabular-nums"
+                style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas, color: theme.colors.textSecondary }}
+              >
                 {r.value || r.delta || 'Manage'}
               </span>
             </div>
@@ -1454,28 +1660,28 @@ export const TremorOfficialVariantPreview: React.FC<{
   const isOutlinedIcon = traits.has('icon_outlined');
 
   return (
-    <div className={fill ? 'flex h-full flex-col justify-between gap-2' : 'space-y-2'}>
+    <div className={fill ? 'flex h-full flex-col justify-between gap-2.5' : 'space-y-2.5'}>
       {renderChromeTop()}
       {subtext && (
         <div className="text-[10px] leading-snug line-clamp-2" style={{ color: theme.colors.textMuted }}>
           {subtext}
         </div>
       )}
-      <div className={`grid gap-2 ${listCards.length >= 2 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1'}`}>
+      <div className={`grid gap-2.5 ${listCards.length >= 2 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1'}`}>
         {listCards.map((it, idx) => (
           <div
             key={`${it.label}_${idx}`}
-            className="flex flex-col justify-between rounded-lg border p-2.5 text-[11px]"
+            className="flex flex-col justify-between rounded-xl border p-3 text-[11px] shadow-2xs"
             style={{
               borderColor: theme.colors.border,
-              backgroundColor: traits.has('muted_card') ? theme.colors.surfaceMuted : theme.colors.canvas,
+              backgroundColor: traits.has('muted_card') ? theme.colors.surfaceMuted : theme.colors.surfaceElevated,
             }}
           >
             <div className="flex items-center justify-between gap-1.5">
-              <div className="flex items-center gap-1.5 min-w-0">
+              <div className="flex items-center gap-2 min-w-0">
                 {(meta.categoryId === 'feature-sections' || isFilledIcon || isOutlinedIcon) && (
                   <span
-                    className="flex h-4 w-4 shrink-0 items-center justify-center rounded-md text-[9px] font-bold"
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-lg text-[9px] font-bold"
                     style={{
                       backgroundColor: isFilledIcon ? theme.chartPalette[idx % theme.chartPalette.length] : theme.colors.primarySoft,
                       color: isFilledIcon ? '#fff' : theme.colors.primary,
@@ -1492,10 +1698,10 @@ export const TremorOfficialVariantPreview: React.FC<{
               )}
             </div>
             {(it.value || it.delta) && (
-              <div className="mt-1.5 flex items-center justify-between gap-1 text-[10px]" style={{ color: theme.colors.textMuted }}>
-                <span className="font-semibold tabular-nums truncate" style={{ color: theme.colors.text }}>{it.value || ''}</span>
+              <div className="mt-2 flex items-center justify-between gap-1 text-[10px]" style={{ color: theme.colors.textMuted }}>
+                <span className="font-mono-num font-semibold tabular-nums truncate" style={{ color: theme.colors.text }}>{it.value || ''}</span>
                 {it.delta && (
-                  <span className="rounded px-1 py-0.5 text-[9px] font-semibold tabular-nums" style={{ backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}>
+                  <span className="rounded-full px-1.5 py-0.5 text-[9px] font-semibold tabular-nums" style={{ backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}>
                     {it.delta}
                   </span>
                 )}

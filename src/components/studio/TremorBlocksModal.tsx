@@ -447,10 +447,11 @@ export const TremorBlocksModal: React.FC<TremorBlocksModalProps> = ({
                     return (
                       <article
                         key={block.id}
-                        className="flex flex-col justify-between rounded-xl border overflow-hidden"
+                        className="group flex flex-col justify-between rounded-2xl border overflow-hidden transition-shadow hover:shadow-md"
                         style={{
                           borderColor: theme.colors.border,
                           backgroundColor: theme.colors.canvas,
+                          boxShadow: theme.colors.shadow,
                         }}
                       >
                         <div className="p-4">
@@ -464,21 +465,25 @@ export const TremorBlocksModal: React.FC<TremorBlocksModalProps> = ({
                               </span>
                               {unitMeta && (
                                 <span
-                                  className="rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums"
-                                  style={{ backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}
+                                  className="rounded-full px-2 py-0.5 font-mono-num text-[10px] font-semibold tabular-nums ring-1 ring-inset"
+                                  style={{
+                                    backgroundColor: theme.colors.primarySoft,
+                                    color: theme.colors.primary,
+                                    ['--tw-ring-color' as string]: `color-mix(in srgb, ${theme.colors.primary} 25%, transparent)`,
+                                  }}
                                 >
                                   {unitMeta.label} · {unitMeta.sampleDisplay}
                                 </span>
                               )}
                             </div>
-                            <h3 className="text-sm font-semibold leading-snug">{block.name}</h3>
-                            <p className="mt-0.5 text-[11px]" style={{ color: theme.colors.textMuted }}>
+                            <h3 className="mt-1 text-sm font-semibold tracking-tight leading-snug">{block.name}</h3>
+                            <p className="mt-0.5 text-[11px] leading-relaxed" style={{ color: theme.colors.textMuted }}>
                               {block.description}
                             </p>
                           </div>
 
                           <div
-                            className="rounded-xl border p-4"
+                            className="rounded-xl border p-4 shadow-2xs"
                             style={{
                               backgroundColor: theme.colors.surface,
                               borderColor: theme.colors.border,
@@ -506,7 +511,7 @@ export const TremorBlocksModal: React.FC<TremorBlocksModalProps> = ({
                             onClick={() =>
                               setExpandedCode((prev) => ({ ...prev, [block.id]: !prev[block.id] }))
                             }
-                            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium hover:opacity-80 cursor-pointer"
+                            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium hover:opacity-80 cursor-pointer"
                             style={{ color: theme.colors.textSecondary }}
                           >
                             <Code2 className="h-3.5 w-3.5" />
@@ -523,7 +528,7 @@ export const TremorBlocksModal: React.FC<TremorBlocksModalProps> = ({
                             <button
                               type="button"
                               onClick={() => handleAddCore(block)}
-                              className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer hover:opacity-90"
+                              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold shadow-2xs transition cursor-pointer hover:opacity-90"
                               style={{
                                 backgroundColor: isAdded ? theme.colors.positive : theme.colors.primary,
                                 color: theme.colors.primaryText,
@@ -562,10 +567,11 @@ export const TremorBlocksModal: React.FC<TremorBlocksModalProps> = ({
                   return (
                     <article
                       key={block.id}
-                      className="flex flex-col justify-between rounded-xl border overflow-hidden"
+                      className="group flex flex-col justify-between rounded-2xl border overflow-hidden transition-shadow hover:shadow-md"
                       style={{
                         borderColor: theme.colors.border,
                         backgroundColor: theme.colors.canvas,
+                        boxShadow: theme.colors.shadow,
                       }}
                     >
                       <div className="p-4">
@@ -578,22 +584,38 @@ export const TremorBlocksModal: React.FC<TremorBlocksModalProps> = ({
                               >
                                 {block.categoryName} · {block.id}
                               </span>
-                              <span
-                                className="rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums"
-                                style={{ backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}
-                              >
-                                {block.unitSpec.label}
-                              </span>
+                              <div className="flex items-center gap-1.5">
+                                <span
+                                  className="rounded-full border px-2 py-0.5 font-mono-num text-[9px] font-semibold tabular-nums"
+                                  style={{
+                                    borderColor: theme.colors.border,
+                                    backgroundColor: theme.colors.surface,
+                                    color: theme.colors.textMuted,
+                                  }}
+                                >
+                                  {block.defaultW}×{block.defaultH}
+                                </span>
+                                <span
+                                  className="rounded-full px-2 py-0.5 font-mono-num text-[10px] font-semibold tabular-nums ring-1 ring-inset"
+                                  style={{
+                                    backgroundColor: theme.colors.primarySoft,
+                                    color: theme.colors.primary,
+                                    ['--tw-ring-color' as string]: `color-mix(in srgb, ${theme.colors.primary} 25%, transparent)`,
+                                  }}
+                                >
+                                  {block.unitSpec.label}
+                                </span>
+                              </div>
                             </div>
-                            <h3 className="text-sm font-semibold leading-snug">{block.name}</h3>
-                            <p className="mt-0.5 text-[11px]" style={{ color: theme.colors.textMuted }}>
+                            <h3 className="mt-1 text-sm font-semibold tracking-tight leading-snug">{block.name}</h3>
+                            <p className="mt-0.5 text-[11px] leading-relaxed" style={{ color: theme.colors.textMuted }}>
                               {block.description}
                             </p>
                           </div>
                         </div>
 
                         <div
-                          className="rounded-xl border p-4"
+                          className="rounded-xl border p-4 shadow-2xs"
                           style={{
                             backgroundColor: theme.colors.surface,
                             borderColor: theme.colors.border,
@@ -630,7 +652,7 @@ export const TremorBlocksModal: React.FC<TremorBlocksModalProps> = ({
                         <button
                           type="button"
                           onClick={() => void toggleOfficialCode(block)}
-                          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium hover:opacity-80 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium hover:opacity-80 cursor-pointer"
                           style={{ color: theme.colors.textSecondary }}
                         >
                           <Code2 className="h-3.5 w-3.5" />
@@ -647,7 +669,7 @@ export const TremorBlocksModal: React.FC<TremorBlocksModalProps> = ({
                           <button
                             type="button"
                             onClick={() => handleAddOfficial(block)}
-                            className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer hover:opacity-90"
+                            className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold shadow-2xs transition cursor-pointer hover:opacity-90"
                             style={{
                               backgroundColor: isAdded ? theme.colors.positive : theme.colors.primary,
                               color: theme.colors.primaryText,

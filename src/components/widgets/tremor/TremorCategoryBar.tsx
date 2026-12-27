@@ -23,14 +23,14 @@ export const TremorCategoryBar: React.FC<{
 
   return (
     <div className="space-y-2.5">
-      <div className="relative flex h-3 w-full items-center gap-0.5">
+      <div className="relative flex h-3.5 w-full items-center gap-1">
         {segments.map((seg, i) => {
           const pct = (Math.max(0, seg.value) / total) * 100;
           const color = seg.color || fallbackPalette[i % fallbackPalette.length];
           return (
             <div
               key={seg.label}
-              className="h-full first:rounded-l-full last:rounded-r-full transition-all"
+              className="h-full rounded-full transition-all shadow-2xs"
               style={{ width: `${pct}%`, backgroundColor: color }}
               title={`${seg.label}: ${seg.value}%`}
             />
@@ -43,7 +43,7 @@ export const TremorCategoryBar: React.FC<{
             title={markerLabel}
           >
             <div
-              className="h-5 w-1 rounded-full ring-2"
+              className="h-5.5 w-1.5 rounded-full ring-2 shadow-sm"
               style={{
                 backgroundColor: theme.colors.text,
                 ['--tw-ring-color' as string]: theme.colors.surface,
@@ -65,7 +65,10 @@ export const TremorCategoryBar: React.FC<{
           ))}
         </div>
         {markerLabel && (
-          <span className="font-semibold tabular-nums" style={{ color: theme.colors.textMuted }}>
+          <span
+            className="rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums"
+            style={{ backgroundColor: theme.colors.surfaceMuted, color: theme.colors.textSecondary }}
+          >
             {markerLabel}
           </span>
         )}
