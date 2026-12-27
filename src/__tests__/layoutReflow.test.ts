@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { organizeDashboardTab, type GridItem, type WidgetSpec } from '@shared/index.js';
+import { organizeDashboardTab, reorganizeDashboardTab, type GridItem, type WidgetSpec } from '@shared/index.js';
 import { reflowLayoutAfterDelete } from '../lib/layoutReflow.js';
 
 function makeKpi(id: string): WidgetSpec {
@@ -185,5 +185,48 @@ describe('organizeDashboardTab', () => {
     expect(ids.indexOf('tb_donut')).toBeLessThan(ids.indexOf('i_mid'));
     expect(ids[ids.length - 1]).toBe('t_bottom');
     expect(layout.find((l) => l.i === 't_bottom')?.w).toBe(12);
+  });
+});
+
+describe('reorganizeDashboardTab', () => {
+  it('snaps misaligned widgets into executive mode, toggles compact mode when already aligned, and snaps back cleanly', () => {
+    const rawWidgets: WidgetSpec[] = [
+      makeBar('c1'),
+      makeKpi('k1'),
+      makeKpi('k2'),
+      makeKpi('k3'),
+      {
+        id: 'tb_donut',
+        type: 'tremor_block',
+        title: 'Share',
+        blockId: 'donut-chart-01',
+        category: 'Breakdown',
+      },
+      makeTable('t1'),
+    ];
+    const messyLayout: GridItem[] = [
+      { i: 'c1', x: 0, y: 0, w: 5, h: 7 },
+      { i: 'k1', x: 5, y: 0, w: 3, h: 3 },
+      { i: 'k2', x: 0, y: 7, w: 4, h: 4 },
+      { i: 'k3', x: 4, y: 7, w: 8, h: 3 },
+      { i: 'tb_donut', x: 0, y: 11, w: 6, h: 5 },
+      { i: 't1', x: 0, y: 16, w: 12, h: 6 },
+    ];
+
+    // Click 1: Messy -> Executive balanced
+    const step1 = reorganizeDashboardTab(rawWidgets, messyLayout);
+    expect(step1.mode).toBe('executive');
+    assertRowsFillFullWidth(step1.layout);
+    expect(step1.widgets.slice(0, 3).map((w) => w.type)).toEqual(['kpi_card', 'kpi_card', 'kpi_card']);
+
+    // Click 2: Already Executive -> Alternate Compact Grid (flush 12-col)
+    const step2 = reorganizeDashboardTab(step1.widgets, step1.layout);
+    expect(step2.mode).toBe('compact');
+    assertRowsFillFullWidth(step2.layout);
+
+    // Click 3: Compact -> Snaps cleanly back to Executive
+    const step3 = reorganizeDashboardTab(step2.widgets, step2.layout);
+    expect(step3.mode).toBe('executive');
+    assertRowsFillFullWidth(step3.layout);
   });
 });

@@ -5,6 +5,7 @@ import {
   Download,
   FolderOpen,
   Layers,
+  LayoutGrid,
   Loader2,
   Lock,
   Monitor,
@@ -20,6 +21,7 @@ import {
 } from 'lucide-react';
 import {
   LAYOUT_ARCHETYPES,
+  reorganizeDashboardTab,
   SHOWCASE_DASHBOARDS,
   THEME_LIST,
   THEMES,
@@ -101,6 +103,7 @@ export function App() {
   const [showGallery, setShowGallery] = useState(false);
   const [savedItems, setSavedItems] = useState<SavedDashboardMeta[]>(() => dashboardStore.list());
   const [savedNotice, setSavedNotice] = useState(false);
+  const [reorganisedNotice, setReorganisedNotice] = useState<false | 'executive' | 'compact'>(false);
   const [instantUploadBanner, setInstantUploadBanner] = useState<{
     kind: 'restored' | 'instant';
     filename: string;
@@ -509,6 +512,18 @@ export function App() {
     setTimeout(() => setSavedNotice(false), 1800);
   };
 
+  const handleReorganizeTab = () => {
+    if (!spec || !activeTab || activeTab.widgets.length === 0) return;
+    const result = reorganizeDashboardTab(activeTab.widgets, activeTab.layout);
+    updateActiveTab((tab) => ({
+      ...tab,
+      widgets: result.widgets,
+      layout: result.layout,
+    }));
+    setReorganisedNotice(result.mode);
+    window.setTimeout(() => setReorganisedNotice(false), 1800);
+  };
+
   const renderGlobalHeader = () => (
     <header
       className="no-print sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b px-4 backdrop-blur-md"
@@ -914,7 +929,32 @@ export function App() {
                     : activeTab.description || spec.subtitle}
                 </p>
               </div>
-              <div className="no-print flex items-center gap-2 text-[11px]" style={{ color: theme.colors.textMuted }}>
+              <div className="no-print flex flex-wrap items-center gap-2 text-[11px]" style={{ color: theme.colors.textMuted }}>
+                <button
+                  type="button"
+                  onClick={handleReorganizeTab}
+                  disabled={activeTab.widgets.length === 0}
+                  className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition hover:opacity-90 disabled:opacity-45 cursor-pointer"
+                  style={{
+                    borderColor: reorganisedNotice ? theme.colors.positive : theme.colors.border,
+                    backgroundColor: reorganisedNotice ? theme.colors.positiveSoft : theme.colors.surface,
+                    color: reorganisedNotice ? theme.colors.positive : theme.colors.textSecondary,
+                  }}
+                  title="Reorganise templates on screen into aligned 12-column bands (click again to toggle balanced compact grid)"
+                >
+                  {reorganisedNotice ? (
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                  ) : (
+                    <LayoutGrid className="h-3.5 w-3.5" />
+                  )}
+                  <span>
+                    {reorganisedNotice === 'compact'
+                      ? 'Compact Grid'
+                      : reorganisedNotice === 'executive'
+                        ? 'Reorganised'
+                        : 'Reorganise'}
+                  </span>
+                </button>
                 <button
                   type="button"
                   onClick={() => setShowTremorBlocks(true)}

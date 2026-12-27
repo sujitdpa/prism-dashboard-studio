@@ -319,3 +319,83 @@ export function organizeDashboardTab(
     layout: finalLayout,
   };
 }
+
+function sameWidgetsAndLayout(
+  aWidgets: WidgetSpec[],
+  aLayout: GridItem[],
+  bWidgets: WidgetSpec[],
+  bLayout: GridItem[]
+): boolean {
+  if (aWidgets.length !== bWidgets.length || aLayout.length !== bLayout.length) return false;
+  for (let i = 0; i < aWidgets.length; i++) {
+    if (aWidgets[i].id !== bWidgets[i].id) return false;
+  }
+  const mapB = new Map(bLayout.map((item) => [item.i, item]));
+  return aLayout.every((a) => {
+    const b = mapB.get(a.i);
+    return Boolean(b && a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h);
+  });
+}
+
+/**
+ * Reorganizes templates/widgets on screen into clean semantic 12-column bands.
+ * If the tab is already in its default organized executive grid, toggles cleanly
+ * to a balanced compact/split 12-column arrangement (so clicking Reorganise always
+ * yields a clean, gap-free, responsive result).
+ */
+export function reorganizeDashboardTab(
+  widgets: WidgetSpec[],
+  existingLayout: GridItem[] = []
+): { widgets: WidgetSpec[]; layout: GridItem[]; mode: 'executive' | 'compact' } {
+  if (widgets.length === 0) {
+    return { widgets: [], layout: [], mode: 'executive' };
+  }
+
+  const primary = organizeDashboardTab(widgets);
+  if (!sameWidgetsAndLayout(widgets, existingLayout, primary.widgets, primary.layout)) {
+    return {
+      widgets: primary.widgets,
+      layout: primary.layout,
+      mode: 'executive',
+    };
+  }
+
+  // Already organized in executive bands -> compute balanced alternate 12-col packing
+  const layoutMap = new Map(primary.layout.map((l) => [l.i, l]));
+  const altItems: GridItem[] = primary.widgets.map((widget) => {
+    const base = layoutMap.get(widget.id)!;
+    const band = getVisualBandRank({
+      type: widget.type,
+      blockId: widget.type === 'tremor_block' ? widget.blockId : undefined,
+      category: widget.type === 'tremor_block' ? widget.category : undefined,
+    });
+    const minW = base.minW ?? 2;
+    const minH = base.minH ?? 2;
+
+    let nextW = base.w;
+    if (band === 2 || band === 3) {
+      if (base.w >= 7 && base.w < 12) nextW = 6;
+      else if (base.w <= 4 && base.w >= minW) nextW = 6;
+      else if (base.w === 6) nextW = 8;
+    }
+
+    const nextH =
+      band === 1
+        ? base.h
+        : Math.max(minH, base.h > 4 ? base.h - 1 : base.h);
+
+    return {
+      ...base,
+      w: Math.min(GRID_COLS, Math.max(minW, nextW)),
+      h: nextH,
+    };
+  });
+
+  const packedAlt = packRowsToFullWidth(altItems);
+  return {
+    widgets: primary.widgets,
+    layout: packedAlt,
+    mode: 'compact',
+  };
+}
+
