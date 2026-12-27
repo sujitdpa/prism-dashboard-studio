@@ -102,7 +102,13 @@ export const WidgetCard: React.FC<WidgetCardProps> = ({
           )}
           <CopyButton
             getText={async () => {
-              if (widget.type === 'tremor_block' && getOfficialTremorBlock(widget.blockId)) {
+              const hasBoundData =
+                widget.type === 'tremor_block' &&
+                (rows.length > 0 ||
+                  Boolean(widget.inlineData?.length) ||
+                  widget.value !== undefined ||
+                  Boolean(widget.segments?.length));
+              if (widget.type === 'tremor_block' && getOfficialTremorBlock(widget.blockId) && !hasBoundData) {
                 return fetchOfficialTremorSource(widget.blockId);
               }
               return generateTremorWidgetJsx(widget, rows);
@@ -162,7 +168,7 @@ export const WidgetCard: React.FC<WidgetCardProps> = ({
         ) : widget.type === 'allocation_grid' ? (
           <AllocationGridWidget widget={widget} theme={theme} />
         ) : widget.type === 'tremor_block' ? (
-          <TremorBlockWidget widget={widget} theme={theme} />
+          <TremorBlockWidget widget={widget} rows={rows} theme={theme} />
         ) : (
           <EChartWidget widget={widget} rows={rows} theme={theme} />
         )}

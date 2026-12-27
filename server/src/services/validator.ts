@@ -513,6 +513,63 @@ function normalizeRawWidget(raw: unknown, idx: number): Record<string, unknown> 
       if ((typeof w.subtitle !== 'string' || !w.subtitle.trim()) && meta) {
         w.subtitle = meta.bestFor;
       }
+      if (typeof w.delta === 'string') {
+        if (!w.deltaLabel) w.deltaLabel = w.delta;
+        const parsedDelta = parseLooseNumber(w.delta);
+        if (parsedDelta !== undefined) w.delta = parsedDelta;
+        else delete w.delta;
+      } else if (w.delta !== undefined && typeof w.delta !== 'number') {
+        delete w.delta;
+      }
+      if (typeof w.target === 'string') {
+        const t = parseLooseNumber(w.target);
+        if (t !== undefined) w.target = t;
+        else delete w.target;
+      } else if (w.target !== undefined && typeof w.target !== 'number') {
+        delete w.target;
+      }
+      if (Array.isArray(w.sparkline)) {
+        const nums = w.sparkline
+          .map((x) => parseLooseNumber(x))
+          .filter((x): x is number => x !== undefined);
+        w.sparkline = nums.length ? nums : undefined;
+      }
+      if (Array.isArray(w.segments)) {
+        const segs = (w.segments as unknown[])
+          .filter((s): s is Record<string, unknown> => Boolean(s && typeof s === 'object'))
+          .map((s, i) => ({
+            label: String(s.label ?? `Segment ${i + 1}`),
+            value: parseLooseNumber(s.value) ?? 0,
+            ...(typeof s.color === 'string' ? { color: s.color } : {}),
+          }));
+        w.segments = segs.length ? segs : undefined;
+      }
+      if (Array.isArray(w.columns)) {
+        const cols = (w.columns as unknown[])
+          .filter((c): c is Record<string, unknown> => Boolean(c && typeof c === 'object'))
+          .map((c) => ({
+            key: String(c.key ?? ''),
+            label: String(c.label ?? c.key ?? ''),
+            ...(typeof c.format === 'string' && validFormats.has(c.format) ? { format: c.format } : {}),
+            ...(c.align === 'left' || c.align === 'right' || c.align === 'center' ? { align: c.align } : {}),
+            sortable: typeof c.sortable === 'boolean' ? c.sortable : true,
+            ...(typeof c.badge === 'boolean' ? { badge: c.badge } : {}),
+          }))
+          .filter((c) => c.key.length > 0);
+        w.columns = cols.length ? cols : undefined;
+      }
+      if (Array.isArray(w.series)) {
+        const ser = (w.series as unknown[])
+          .filter((s): s is Record<string, unknown> => Boolean(s && typeof s === 'object'))
+          .map((s) => ({
+            key: String(s.key ?? ''),
+            label: String(s.label ?? s.key ?? ''),
+            ...(typeof s.color === 'string' ? { color: s.color } : {}),
+            ...(s.type === 'line' || s.type === 'bar' || s.type === 'area' ? { type: s.type } : {}),
+          }))
+          .filter((s) => s.key.length > 0);
+        w.series = ser.length ? ser : undefined;
+      }
       break;
     }
   }
@@ -626,6 +683,7 @@ export function parseAndValidateTab(
       if (planned && planned.type === 'tremor_block' && planned.blockId) {
         const meta = getTremorBlockMeta(planned.blockId);
         return {
+          ...obj,
           id: planned.id,
           type: 'tremor_block',
           title: typeof obj.title === 'string' && obj.title.trim() ? obj.title : planned.title,

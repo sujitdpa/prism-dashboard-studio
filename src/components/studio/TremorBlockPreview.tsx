@@ -1,6 +1,11 @@
 import React from 'react';
 import { Bell, Check, Inbox, Search, Upload } from 'lucide-react';
-import type { ThemeTokens } from '@shared/index.js';
+import {
+  formatMetricValue,
+  resolveTremorBlockData,
+  type ThemeTokens,
+  type TremorBlockSpec,
+} from '@shared/index.js';
 import type { TremorBlockTemplate } from '@/lib/exporters/tremorJsx.js';
 import { TremorBarList } from '../widgets/tremor/TremorBarList.js';
 import { TremorTracker } from '../widgets/tremor/TremorTracker.js';
@@ -15,13 +20,16 @@ import {
   TremorSparkLineChart,
 } from '../widgets/tremor/TremorCharts.js';
 
-const TRACKER_SAMPLE = Array.from({ length: 30 }, (_, i) => ({
-  key: `d_${i}`,
-  label: `Dec ${i + 1}`,
-  status: i === 18 || i === 24 ? ('degraded' as const) : ('operational' as const),
-}));
-
-const SPARK_SAMPLE = [28, 34, 31, 42, 39, 48, 54, 59];
+function buildSvgPolyline(values: number[], width: number, height: number, minVal: number, maxVal: number): string {
+  const span = maxVal - minVal || 1;
+  return values
+    .map((v, i) => {
+      const x = values.length > 1 ? (i / (values.length - 1)) * width : width / 2;
+      const y = height - ((v - minVal) / span) * (height - 12) - 6;
+      return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(' ');
+}
 
 export const TremorBlockPreview: React.FC<{
   block: TremorBlockTemplate;
@@ -29,9 +37,24 @@ export const TremorBlockPreview: React.FC<{
   fill?: boolean;
   title?: string;
   subtitle?: string;
-}> = ({ block, theme, fill = false, title, subtitle }) => {
+  widget?: Partial<TremorBlockSpec>;
+  rows?: Record<string, unknown>[];
+}> = ({ block, theme, fill = false, title, subtitle, widget, rows = [] }) => {
+  const resolved = resolveTremorBlockData(
+    {
+      ...widget,
+      blockId: block.id,
+      title: title ?? widget?.title,
+      subtitle: subtitle ?? widget?.subtitle,
+    },
+    rows
+  );
+
   switch (block.id) {
-    case 'kpi_goal_card':
+    case 'kpi_goal_card': {
+      const { formattedValue, deltaText, isPositiveDelta, progressPct, targetText } = resolved.kpi;
+      const badgeBg = isPositiveDelta ? theme.colors.positiveSoft : theme.colors.negativeSoft;
+      const badgeFg = isPositiveDelta ? theme.colors.positive : theme.colors.negative;
       return (
         <div className={fill ? 'flex h-full w-full flex-col justify-between gap-3' : 'space-y-2.5'}>
           <div className="flex items-center justify-between gap-2">
@@ -41,47 +64,77 @@ export const TremorBlockPreview: React.FC<{
             <span
               className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset tabular-nums"
               style={{
-                backgroundColor: theme.colors.positiveSoft,
-                color: theme.colors.positive,
-                ['--tw-ring-color' as string]: `color-mix(in srgb, ${theme.colors.positive} 28%, transparent)`,
+                backgroundColor: badgeBg,
+                color: badgeFg,
+                ['--tw-ring-color' as string]: `color-mix(in srgb, ${badgeFg} 28%, transparent)`,
               }}
             >
-              +18.4%
+              {deltaText}
             </span>
           </div>
-          <div className={fill ? 'text-3xl font-bold tracking-tight tabular-nums' : 'text-2xl font-bold tracking-tight tabular-nums'} style={{ color: theme.colors.text }}>
-            $4.86M
+          <div
+            className={fill ? 'text-3xl font-bold tracking-tight tabular-nums' : 'text-2xl font-bold tracking-tight tabular-nums'}
+            style={{ color: theme.colors.text }}
+          >
+            {formattedValue}
           </div>
-          <TremorProgressBar value={97} label={subtitle || 'Target $5.0M'} valueLabel="97%" theme={theme} />
+          <TremorProgressBar
+            value={progressPct}
+            label={targetText}
+            valueLabel={`${progressPct}%`}
+            tone={isPositiveDelta ? 'primary' : 'warning'}
+            theme={theme}
+          />
         </div>
       );
+    }
 
-    case 'kpi_delta_bar_card':
+    case 'kpi_delta_bar_card': {
+      const { valuePct, isIncreasePositive, label, formattedValue, deltaText } = resolved.deltaBar;
+      const isGood = isIncreasePositive ? valuePct >= 0 : valuePct <= 0;
       return (
         <div className={fill ? 'flex h-full w-full flex-col justify-between gap-3' : 'space-y-3'}>
           <div className="flex items-baseline justify-between gap-2">
-            <span className={fill ? 'text-3xl font-bold tabular-nums' : 'text-2xl font-bold tabular-nums'} style={{ color: theme.colors.text }}>24.8%</span>
-            <span className="shrink-0 text-[11px] font-semibold tabular-nums" style={{ color: theme.colors.positive }}>+2.8 pts vs plan</span>
+            <span
+              className={fill ? 'text-3xl font-bold tabular-nums' : 'text-2xl font-bold tabular-nums'}
+              style={{ color: theme.colors.text }}
+            >
+              {formattedValue}
+            </span>
+            <span
+              className="shrink-0 text-[11px] font-semibold tabular-nums"
+              style={{ color: isGood ? theme.colors.positive : theme.colors.negative }}
+            >
+              {deltaText}
+            </span>
           </div>
-          <TremorDeltaBar value={44} isIncreasePositive label={subtitle || 'Net Margin Variance'} theme={theme} />
+          <TremorDeltaBar value={valuePct} isIncreasePositive={isIncreasePositive} label={label} theme={theme} />
         </div>
       );
+    }
 
-    case 'kpi_marker_bar_card':
+    case 'kpi_marker_bar_card': {
+      const { valuePct, minPct, maxPct, label, badgeText, formattedValue } = resolved.markerBar;
       return (
         <div className={fill ? 'flex h-full w-full flex-col justify-between gap-3' : 'space-y-3'}>
           <div className="flex items-baseline justify-between gap-2">
-            <span className={fill ? 'text-3xl font-bold tabular-nums' : 'text-2xl font-bold tabular-nums'} style={{ color: theme.colors.text }}>68 NPS</span>
+            <span
+              className={fill ? 'text-3xl font-bold tabular-nums' : 'text-2xl font-bold tabular-nums'}
+              style={{ color: theme.colors.text }}
+            >
+              {formattedValue}
+            </span>
             <span
               className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold"
               style={{ backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}
             >
-              In target band
+              {badgeText}
             </span>
           </div>
-          <TremorMarkerBar value={68} minValue={55} maxValue={75} label={subtitle || 'Target Range'} theme={theme} />
+          <TremorMarkerBar value={valuePct} minValue={minPct} maxValue={maxPct} label={label} theme={theme} />
         </div>
       );
+    }
 
     case 'uptime_tracker':
       return (
@@ -91,33 +144,40 @@ export const TremorBlockPreview: React.FC<{
               {title || 'API Availability'}
             </span>
             <span className="shrink-0 text-xs font-bold tabular-nums" style={{ color: theme.colors.positive }}>
-              99.96%
+              {resolved.tracker.summaryPct}
             </span>
           </div>
-          <TremorTracker data={TRACKER_SAMPLE} theme={theme} />
+          <TremorTracker data={resolved.tracker.items} theme={theme} />
         </div>
       );
 
     case 'incident_sla_card':
       return (
-        <div className={`divide-y rounded-lg border text-xs ${fill ? 'flex h-full w-full flex-col justify-evenly' : 'text-[11px]'}`} style={{ borderColor: theme.colors.border }}>
-          {[
-            ['Payments API', '99.99%', 'Operational', true],
-            ['Auth Gateway', '99.98%', 'Operational', true],
-            ['Webhooks Queue', '99.71%', 'Degraded', false],
-          ].map(([name, uptime, status, ok]) => (
-            <div key={String(name)} className="flex flex-1 items-center justify-between px-3 py-2" style={{ borderColor: theme.colors.border }}>
-              <span className="font-medium" style={{ color: theme.colors.text }}>{name}</span>
-              <div className="flex items-center gap-2.5">
-                <span className="tabular-nums" style={{ color: theme.colors.textMuted }}>{uptime}</span>
+        <div
+          className={`divide-y rounded-lg border text-xs ${fill ? 'flex h-full w-full flex-col justify-evenly' : 'text-[11px]'}`}
+          style={{ borderColor: theme.colors.border }}
+        >
+          {resolved.incidents.map((item) => (
+            <div
+              key={item.name}
+              className="flex flex-1 items-center justify-between gap-2 px-3 py-2"
+              style={{ borderColor: theme.colors.border }}
+            >
+              <span className="font-medium truncate" style={{ color: theme.colors.text }}>
+                {item.name}
+              </span>
+              <div className="flex shrink-0 items-center gap-2.5">
+                <span className="tabular-nums" style={{ color: theme.colors.textMuted }}>
+                  {item.metric}
+                </span>
                 <span
                   className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
                   style={{
-                    backgroundColor: ok ? theme.colors.positiveSoft : theme.colors.warningSoft,
-                    color: ok ? theme.colors.positive : theme.colors.warning,
+                    backgroundColor: item.ok ? theme.colors.positiveSoft : theme.colors.warningSoft,
+                    color: item.ok ? theme.colors.positive : theme.colors.warning,
                   }}
                 >
-                  {status}
+                  {item.status}
                 </span>
               </div>
             </div>
@@ -128,9 +188,16 @@ export const TremorBlockPreview: React.FC<{
     case 'progress_bar_quota':
       return (
         <div className={fill ? 'flex h-full w-full flex-col justify-evenly gap-3' : 'space-y-3'}>
-          <TremorProgressBar value={64} label="CPU Usage" valueLabel="64%" tone="primary" theme={theme} />
-          <TremorProgressBar value={82} label="Memory Pool" valueLabel="82%" tone="warning" theme={theme} />
-          <TremorProgressBar value={41} label="NVMe Storage" valueLabel="41%" tone="positive" theme={theme} />
+          {resolved.progressQuota.map((item) => (
+            <TremorProgressBar
+              key={item.label}
+              value={item.valuePct}
+              label={item.label}
+              valueLabel={item.valueLabel}
+              tone={item.tone}
+              theme={theme}
+            />
+          ))}
         </div>
       );
 
@@ -140,24 +207,27 @@ export const TremorBlockPreview: React.FC<{
           className={`rounded-xl border text-[11px] shadow-sm overflow-hidden ${fill ? 'flex h-full w-full flex-col justify-between' : 'mx-auto max-w-[230px] shadow-md'}`}
           style={{ borderColor: theme.colors.borderStrong, backgroundColor: theme.colors.surface }}
         >
-          <div className="border-b px-3 py-2 font-semibold" style={{ borderColor: theme.colors.border, color: theme.colors.text }}>
-            Dec 18, 2026
+          <div className="border-b px-3 py-2 font-semibold truncate" style={{ borderColor: theme.colors.border, color: theme.colors.text }}>
+            {resolved.tooltipCard.heading}
           </div>
           <div className="flex flex-1 flex-col justify-evenly space-y-1.5 px-3 py-2.5">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5" style={{ color: theme.colors.textSecondary }}>
-                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: theme.colors.primary }} />
-                MRR
-              </span>
-              <strong className="tabular-nums" style={{ color: theme.colors.text }}>$428,400</strong>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5" style={{ color: theme.colors.textSecondary }}>
-                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: theme.colors.positive }} />
-                Expansion
-              </span>
-              <strong className="tabular-nums" style={{ color: theme.colors.positive }}>+$62,100</strong>
-            </div>
+            {resolved.tooltipCard.entries.map((entry, idx) => (
+              <div key={entry.label} className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-1.5 truncate" style={{ color: theme.colors.textSecondary }}>
+                  <span
+                    className="h-2 w-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: idx === 0 ? theme.colors.primary : theme.colors.positive }}
+                  />
+                  <span className="truncate">{entry.label}</span>
+                </span>
+                <strong
+                  className="shrink-0 tabular-nums"
+                  style={{ color: entry.positive ? theme.colors.positive : theme.colors.text }}
+                >
+                  {entry.value}
+                </strong>
+              </div>
+            ))}
           </div>
         </div>
       );
@@ -166,14 +236,9 @@ export const TremorBlockPreview: React.FC<{
       return (
         <div className={fill ? 'flex h-full w-full flex-col justify-center' : ''}>
           <TremorCategoryBar
-            segments={[
-              { label: 'Compute', value: 52 },
-              { label: 'Database', value: 25 },
-              { label: 'Storage', value: 13 },
-              { label: 'Network', value: 10 },
-            ]}
-            markerPct={75}
-            markerLabel="Target: 75%"
+            segments={resolved.categoryBar.segments}
+            markerPct={resolved.categoryBar.markerPct}
+            markerLabel={resolved.categoryBar.markerLabel}
             theme={theme}
           />
         </div>
@@ -182,43 +247,35 @@ export const TremorBlockPreview: React.FC<{
     case 'ranked_bar_list':
       return (
         <div className={fill ? 'flex h-full w-full flex-col justify-evenly' : ''}>
-          <TremorBarList
-            data={[
-              { name: 'Organic Search', value: 184000, displayValue: '$184K' },
-              { name: 'Direct / Brand', value: 142000, displayValue: '$142K' },
-              { name: 'Partner Referrals', value: 96000, displayValue: '$96K' },
-              { name: 'LinkedIn Ads', value: 68000, displayValue: '$68K' },
-            ]}
-            theme={theme}
-          />
+          <TremorBarList data={resolved.barList} theme={theme} />
         </div>
       );
 
     case 'grid_list_workspaces':
       return (
-        <div className={`grid grid-cols-3 gap-2.5 text-xs ${fill ? 'h-full w-full items-stretch' : 'text-[11px]'}`}>
-          {[
-            ['Northstar', 'us-east · 142', 'Active'],
-            ['Helios', 'eu-west · 88', 'Active'],
-            ['Kestrel', 'ap-south · 54', 'Trial'],
-          ].map(([name, meta, status]) => (
+        <div className={`grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs ${fill ? 'h-full w-full items-stretch' : 'text-[11px]'}`}>
+          {resolved.gridList.slice(0, 6).map((item) => (
             <div
-              key={name}
+              key={item.title}
               className={`rounded-lg border p-3 ${fill ? 'flex flex-col justify-between' : 'p-2.5'}`}
               style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}
             >
               <div>
-                <div className="font-semibold truncate" style={{ color: theme.colors.text }}>{name}</div>
-                <div className="mt-0.5 text-[10px] truncate" style={{ color: theme.colors.textMuted }}>{meta}</div>
+                <div className="font-semibold truncate" style={{ color: theme.colors.text }}>
+                  {item.title}
+                </div>
+                <div className="mt-0.5 text-[10px] truncate" style={{ color: theme.colors.textMuted }}>
+                  {item.meta}
+                </div>
               </div>
               <span
                 className="mt-1.5 inline-block self-start rounded-full px-1.5 py-0.5 text-[9px] font-semibold"
                 style={{
-                  backgroundColor: status === 'Active' ? theme.colors.positiveSoft : theme.colors.infoSoft,
-                  color: status === 'Active' ? theme.colors.positive : theme.colors.info,
+                  backgroundColor: item.positive ? theme.colors.positiveSoft : theme.colors.infoSoft,
+                  color: item.positive ? theme.colors.positive : theme.colors.info,
                 }}
               >
-                {status}
+                {item.status}
               </span>
             </div>
           ))}
@@ -229,16 +286,22 @@ export const TremorBlockPreview: React.FC<{
       return (
         <div className={`grid grid-cols-3 gap-3 ${fill ? 'h-full w-full items-stretch' : 'gap-2.5'}`}>
           <div className={fill ? 'flex flex-col gap-1.5 min-h-0' : 'space-y-1'}>
-            <div className="text-[10px] font-medium" style={{ color: theme.colors.textMuted }}>SparkArea</div>
-            <TremorSparkAreaChart data={SPARK_SAMPLE} height={38} fill={fill} theme={theme} />
+            <div className="text-[10px] font-medium truncate" style={{ color: theme.colors.textMuted }}>
+              {resolved.sparkTrio.labels[0]}
+            </div>
+            <TremorSparkAreaChart data={resolved.sparkTrio.values[0]} height={38} fill={fill} theme={theme} />
           </div>
           <div className={fill ? 'flex flex-col gap-1.5 min-h-0' : 'space-y-1'}>
-            <div className="text-[10px] font-medium" style={{ color: theme.colors.textMuted }}>SparkLine</div>
-            <TremorSparkLineChart data={SPARK_SAMPLE} height={38} fill={fill} theme={theme} />
+            <div className="text-[10px] font-medium truncate" style={{ color: theme.colors.textMuted }}>
+              {resolved.sparkTrio.labels[1]}
+            </div>
+            <TremorSparkLineChart data={resolved.sparkTrio.values[1]} height={38} fill={fill} theme={theme} />
           </div>
           <div className={fill ? 'flex flex-col gap-1.5 min-h-0' : 'space-y-1'}>
-            <div className="text-[10px] font-medium" style={{ color: theme.colors.textMuted }}>SparkBar</div>
-            <TremorSparkBarChart data={SPARK_SAMPLE} height={38} fill={fill} theme={theme} />
+            <div className="text-[10px] font-medium truncate" style={{ color: theme.colors.textMuted }}>
+              {resolved.sparkTrio.labels[2]}
+            </div>
+            <TremorSparkBarChart data={resolved.sparkTrio.values[2]} height={38} fill={fill} theme={theme} />
           </div>
         </div>
       );
@@ -246,75 +309,156 @@ export const TremorBlockPreview: React.FC<{
     case 'combo_bar_line_card':
       return (
         <TremorComboPreview
-          bars={[310, 342, 368, 394, 428, 462]}
-          line={[64, 67, 66, 71, 73, 76]}
-          labels={['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']}
+          bars={resolved.combo.bars}
+          line={resolved.combo.line}
+          labels={resolved.combo.labels}
           fill={fill}
           theme={theme}
         />
       );
 
-    case 'stacked_area_card':
+    case 'stacked_area_card': {
+      const { labels, series } = resolved.seriesChart;
+      const allVals = series.flatMap((s) => s.values);
+      const minVal = Math.min(0, ...allVals);
+      const maxVal = Math.max(1, ...allVals);
+      const width = 320;
+      const height = 96;
       return (
-        <div className={fill ? 'flex h-full min-h-[110px] w-full flex-col' : ''}>
+        <div className={fill ? 'flex h-full min-h-[110px] w-full flex-col gap-1.5' : 'space-y-1'}>
           <svg
-            viewBox="0 0 320 96"
+            viewBox={`0 0 ${width} ${height}`}
             className={fill ? 'h-full w-full flex-1' : 'h-24 w-full'}
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            <path d="M0,40 L64,34 L128,26 L192,18 L256,12 L320,6 L320,96 L0,96 Z" fill={theme.chartPalette[2]} fillOpacity={0.22} />
-            <path d="M0,58 L64,52 L128,45 L192,38 L256,30 L320,22 L320,96 L0,96 Z" fill={theme.chartPalette[0]} fillOpacity={0.3} />
-            <path d="M0,74 L64,69 L128,64 L192,58 L256,52 L320,46 L320,96 L0,96 Z" fill={theme.chartPalette[1]} fillOpacity={0.4} />
+            {series.slice(0, 3).map((s, idx) => {
+              const linePath = buildSvgPolyline(s.values, width, height, minVal, maxVal);
+              const areaPath = `${linePath} L${width},${height} L0,${height} Z`;
+              const color = theme.chartPalette[idx % theme.chartPalette.length];
+              return (
+                <g key={s.key}>
+                  <path d={areaPath} fill={color} fillOpacity={0.22 + idx * 0.06} />
+                  <path d={linePath} fill="none" stroke={color} strokeWidth="2" vectorEffect="non-scaling-stroke" />
+                </g>
+              );
+            })}
           </svg>
-        </div>
-      );
-
-    case 'grouped_bar_chart':
-      return (
-        <div className={`flex items-end gap-4 px-2 ${fill ? 'h-full min-h-[110px] w-full' : 'h-24'}`}>
-          {[
-            ['Q1', 46, 58],
-            ['Q2', 55, 74],
-            ['Q3', 64, 84],
-            ['Q4', 76, 100],
-          ].map(([label, prev, curr]) => (
-            <div key={String(label)} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-              <div className="flex h-full w-full items-end justify-center gap-1.5">
-                <div className={fill ? 'w-1/3 max-w-8 rounded-t-sm' : 'w-3 rounded-t-sm'} style={{ height: `${prev}%`, backgroundColor: theme.colors.borderStrong }} />
-                <div className={fill ? 'w-1/3 max-w-8 rounded-t-sm' : 'w-3 rounded-t-sm'} style={{ height: `${curr}%`, backgroundColor: theme.colors.primary }} />
+          {(resolved.hasLiveData || fill) && (
+            <div className="flex items-center justify-between gap-2 text-[10px]" style={{ color: theme.colors.textMuted }}>
+              <span className="truncate">{labels[0] ?? ''}</span>
+              <div className="flex items-center gap-2.5 truncate">
+                {series.slice(0, 3).map((s, idx) => (
+                  <span key={s.key} className="inline-flex items-center gap-1">
+                    <span
+                      className="h-2 w-2 rounded-full"
+                      style={{ backgroundColor: theme.chartPalette[idx % theme.chartPalette.length] }}
+                    />
+                    {s.label}
+                  </span>
+                ))}
               </div>
-              <span className="shrink-0 text-[10px]" style={{ color: theme.colors.textMuted }}>{label}</span>
+              <span className="truncate">{labels[labels.length - 1] ?? ''}</span>
             </div>
-          ))}
+          )}
         </div>
       );
+    }
 
-    case 'multi_line_chart':
+    case 'grouped_bar_chart': {
+      const { labels, series } = resolved.seriesChart;
+      const sliceLabels = labels.slice(0, 6);
+      const s0 = series[0]?.values.slice(0, 6) ?? [46, 55, 64, 76];
+      const s1 = series[1]?.values.slice(0, 6) ?? s0.map((v) => Math.round(v * 0.8));
+      const maxVal = Math.max(...s0, ...s1, 1);
       return (
-        <div className={fill ? 'flex h-full min-h-[110px] w-full flex-col' : ''}>
+        <div className={`flex items-end gap-3 px-2 ${fill ? 'h-full min-h-[110px] w-full' : 'h-24'}`}>
+          {sliceLabels.map((label, idx) => {
+            const v0 = s0[idx] ?? 0;
+            const v1 = s1[idx] ?? 0;
+            const h0 = Math.max(8, Math.round((Math.max(0, v0) / maxVal) * 100));
+            const h1 = Math.max(8, Math.round((Math.max(0, v1) / maxVal) * 100));
+            return (
+              <div key={`${label}_${idx}`} className="flex h-full flex-1 min-w-0 flex-col items-center justify-end gap-1">
+                <div className="flex h-full w-full items-end justify-center gap-1">
+                  {series.length > 1 && (
+                    <div
+                      className={fill ? 'w-1/3 max-w-8 rounded-t-sm' : 'w-3 rounded-t-sm'}
+                      style={{ height: `${h1}%`, backgroundColor: theme.colors.borderStrong }}
+                      title={`${series[1]?.label}: ${v1}`}
+                    />
+                  )}
+                  <div
+                    className={fill ? 'w-1/3 max-w-8 rounded-t-sm' : 'w-3 rounded-t-sm'}
+                    style={{ height: `${h0}%`, backgroundColor: theme.colors.primary }}
+                    title={`${series[0]?.label}: ${v0}`}
+                  />
+                </div>
+                <span className="w-full truncate text-center text-[10px]" style={{ color: theme.colors.textMuted }}>
+                  {label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      );
+    }
+
+    case 'multi_line_chart': {
+      const { labels, series } = resolved.seriesChart;
+      const allVals = series.flatMap((s) => s.values);
+      const minVal = Math.min(...allVals, 0);
+      const maxVal = Math.max(...allVals, 1);
+      const width = 320;
+      const height = 82;
+      const targetVal = widget?.target ?? (minVal + (maxVal - minVal) * 0.72);
+      const targetY = height - ((targetVal - minVal) / (maxVal - minVal || 1)) * (height - 12) - 6;
+      return (
+        <div className={fill ? 'flex h-full min-h-[110px] w-full flex-col gap-1.5' : 'space-y-1'}>
           <svg
-            viewBox="0 0 320 82"
+            viewBox={`0 0 ${width} ${height}`}
             className={fill ? 'h-full w-full flex-1' : 'h-20 w-full'}
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            <line x1="0" y1="20" x2="320" y2="20" stroke={theme.colors.warning} strokeDasharray="4 4" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-            <path d="M0,52 L64,40 L128,56 L192,34 L256,48 L320,62" fill="none" stroke={theme.colors.primary} strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            <line
+              x1="0"
+              y1={targetY.toFixed(1)}
+              x2={width}
+              y2={targetY.toFixed(1)}
+              stroke={theme.colors.warning}
+              strokeDasharray="4 4"
+              strokeWidth="1.5"
+              vectorEffect="non-scaling-stroke"
+            />
+            {series.slice(0, 3).map((s, idx) => (
+              <path
+                key={s.key}
+                d={buildSvgPolyline(s.values, width, height, minVal, maxVal)}
+                fill="none"
+                stroke={idx === 0 ? theme.colors.primary : theme.chartPalette[idx % theme.chartPalette.length]}
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
           </svg>
+          {(resolved.hasLiveData || fill) && (
+            <div className="flex items-center justify-between text-[10px] tabular-nums" style={{ color: theme.colors.textMuted }}>
+              <span>{labels[0] ?? ''}</span>
+              <span>{series.slice(0, 2).map((s) => s.label).join(' vs ')}</span>
+              <span>{labels[labels.length - 1] ?? ''}</span>
+            </div>
+          )}
         </div>
       );
+    }
 
     case 'donut_chart_legend':
       return (
         <TremorDonutLegend
-          items={[
-            { label: 'Organic Search', value: 47, display: '47%' },
-            { label: 'Direct', value: 29, display: '29%' },
-            { label: 'Referral', value: 16, display: '16%' },
-            { label: 'Social', value: 8, display: '8%' },
-          ]}
-          totalLabel="300K"
+          items={resolved.donut.items}
+          totalLabel={resolved.donut.totalLabel}
           fill={fill}
           theme={theme}
         />
@@ -323,10 +467,14 @@ export const TremorBlockPreview: React.FC<{
     case 'progress_circle_goal':
       return (
         <div className={`flex items-center gap-4 ${fill ? 'h-full w-full justify-center' : ''}`}>
-          <TremorProgressCircle value={84} theme={theme} />
+          <TremorProgressCircle value={resolved.progressCircle.pct} theme={theme} />
           <div className="min-w-0">
-            <div className="text-sm font-semibold truncate" style={{ color: theme.colors.text }}>{title || 'Annual Quota'}</div>
-            <div className="text-xs mt-0.5 leading-snug line-clamp-2" style={{ color: theme.colors.textMuted }}>{subtitle || '$4.2M closed of $5.0M target'}</div>
+            <div className="text-sm font-semibold truncate" style={{ color: theme.colors.text }}>
+              {resolved.progressCircle.title}
+            </div>
+            <div className="text-xs mt-0.5 leading-snug line-clamp-2" style={{ color: theme.colors.textMuted }}>
+              {resolved.progressCircle.subtitle}
+            </div>
           </div>
         </div>
       );
@@ -380,10 +528,7 @@ export const TremorBlockPreview: React.FC<{
               >
                 {done && <Check className="h-2.5 w-2.5" />}
               </span>
-              <span
-                className={done ? 'line-through opacity-60' : 'font-medium'}
-                style={{ color: theme.colors.text }}
-              >
+              <span className={done ? 'line-through opacity-60' : 'font-medium'} style={{ color: theme.colors.text }}>
                 {label}
               </span>
             </li>
@@ -398,64 +543,96 @@ export const TremorBlockPreview: React.FC<{
           style={{ borderColor: theme.colors.borderStrong, backgroundColor: theme.colors.canvas }}
         >
           <Inbox className="h-6 w-6 opacity-50" style={{ color: theme.colors.textMuted }} />
-          <div className="mt-1.5 text-xs font-semibold" style={{ color: theme.colors.text }}>{title || 'No alerts triggered yet'}</div>
-          <div className="mt-0.5 text-[10px] leading-snug line-clamp-2" style={{ color: theme.colors.textMuted }}>{subtitle || 'Add a rule to monitor metric drift.'}</div>
+          <div className="mt-1.5 text-xs font-semibold" style={{ color: theme.colors.text }}>
+            {title || 'No alerts triggered yet'}
+          </div>
+          <div className="mt-0.5 text-[10px] leading-snug line-clamp-2" style={{ color: theme.colors.textMuted }}>
+            {subtitle || 'Add a rule to monitor metric drift.'}
+          </div>
         </div>
       );
 
-    case 'revenue_area_card':
+    case 'revenue_area_card': {
+      const { formattedValue, deltaText, isPositiveDelta, series } = resolved.revenueArea;
+      const badgeBg = isPositiveDelta ? theme.colors.positiveSoft : theme.colors.negativeSoft;
+      const badgeFg = isPositiveDelta ? theme.colors.positive : theme.colors.negative;
       return (
         <div className={fill ? 'flex h-full min-h-0 w-full flex-col gap-2' : 'space-y-2'}>
           <div className="flex shrink-0 items-baseline gap-2">
-            <span className={fill ? 'text-3xl font-bold tabular-nums tracking-tight' : 'text-2xl font-bold tabular-nums tracking-tight'} style={{ color: theme.colors.text }}>$397K</span>
+            <span
+              className={fill ? 'text-3xl font-bold tabular-nums tracking-tight' : 'text-2xl font-bold tabular-nums tracking-tight'}
+              style={{ color: theme.colors.text }}
+            >
+              {formattedValue}
+            </span>
             <span
               className="rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset tabular-nums"
-              style={{ backgroundColor: theme.colors.positiveSoft, color: theme.colors.positive }}
+              style={{ backgroundColor: badgeBg, color: badgeFg }}
             >
-              +14.2%
+              {deltaText}
             </span>
           </div>
-          <TremorSparkAreaChart data={[236, 266, 297, 332, 364, 397]} height={60} fill={fill} theme={theme} />
+          <TremorSparkAreaChart data={series} height={60} fill={fill} theme={theme} />
         </div>
       );
+    }
 
-    case 'compact_billing_table':
+    case 'compact_billing_table': {
+      const { columns, rows: tableRows } = resolved.table;
       return (
-        <div className={`overflow-auto rounded-lg border ${fill ? 'flex h-full w-full flex-col text-xs' : 'text-[11px]'}`} style={{ borderColor: theme.colors.border }}>
+        <div
+          className={`overflow-auto rounded-lg border ${fill ? 'flex h-full w-full flex-col text-xs' : 'text-[11px]'}`}
+          style={{ borderColor: theme.colors.border }}
+        >
           <table className={`w-full text-left ${fill ? 'h-full' : ''}`}>
             <thead style={{ backgroundColor: theme.colors.surfaceMuted, color: theme.colors.textMuted }}>
               <tr>
-                <th className="px-3 py-2 font-semibold">Workspace</th>
-                <th className="px-3 py-2 text-right font-semibold">Amount</th>
-                <th className="px-3 py-2 font-semibold">Status</th>
+                {columns.map((col) => (
+                  <th
+                    key={col.key}
+                    className={`px-3 py-2 font-semibold ${col.align === 'right' ? 'text-right' : ''}`}
+                  >
+                    {col.label}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
-              {[
-                ['Northstar Logistics', '$18,500', 'Paid'],
-                ['Helios Cloud', '$14,200', 'Paid'],
-                ['Kestrel Robotics', '$6,400', 'Pending'],
-              ].map(([ws, amt, st]) => (
-                <tr key={ws} className="border-t" style={{ borderColor: theme.colors.border }}>
-                  <td className="px-3 py-2 font-medium" style={{ color: theme.colors.text }}>{ws}</td>
-                  <td className="px-3 py-2 text-right tabular-nums" style={{ color: theme.colors.textSecondary }}>{amt}</td>
-                  <td className="px-3 py-2">
-                    <span
-                      className="rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
-                      style={{
-                        backgroundColor: st === 'Paid' ? theme.colors.positiveSoft : theme.colors.warningSoft,
-                        color: st === 'Paid' ? theme.colors.positive : theme.colors.warning,
-                      }}
-                    >
-                      {st}
-                    </span>
-                  </td>
+              {tableRows.map((row, idx) => (
+                <tr key={idx} className="border-t" style={{ borderColor: theme.colors.border }}>
+                  {columns.map((col) => {
+                    const cell = row[col.key];
+                    const formatted = col.format ? formatMetricValue(cell, col.format) : String(cell ?? '—');
+                    const isGoodStatus = !/pending|risk|critical|down|fail|degraded|offline/i.test(String(cell ?? ''));
+                    return (
+                      <td
+                        key={col.key}
+                        className={`px-3 py-2 ${col.align === 'right' ? 'text-right tabular-nums' : ''}`}
+                        style={{ color: col.align === 'right' ? theme.colors.textSecondary : theme.colors.text }}
+                      >
+                        {col.badge ? (
+                          <span
+                            className="rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
+                            style={{
+                              backgroundColor: isGoodStatus ? theme.colors.positiveSoft : theme.colors.warningSoft,
+                              color: isGoodStatus ? theme.colors.positive : theme.colors.warning,
+                            }}
+                          >
+                            {String(cell ?? '—')}
+                          </span>
+                        ) : (
+                          formatted
+                        )}
+                      </td>
+                    );
+                  })}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       );
+    }
 
     case 'table_actions_pagination':
       return (
@@ -465,11 +642,19 @@ export const TremorBlockPreview: React.FC<{
             style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}
           >
             <span style={{ color: theme.colors.textMuted }}>
-              Showing <strong className="tabular-nums" style={{ color: theme.colors.text }}>1–10</strong> of 248 rows
+              Showing{' '}
+              <strong className="tabular-nums" style={{ color: theme.colors.text }}>
+                1–{Math.min(10, resolved.table.totalRows)}
+              </strong>{' '}
+              of {resolved.table.totalRows.toLocaleString()} rows
             </span>
             <div className="flex items-center gap-1.5">
-              <span className="rounded-md border px-2 py-0.5 font-medium" style={{ borderColor: theme.colors.border }}>Prev</span>
-              <span className="rounded-md border px-2 py-0.5 font-medium" style={{ borderColor: theme.colors.border }}>Next</span>
+              <span className="rounded-md border px-2 py-0.5 font-medium" style={{ borderColor: theme.colors.border }}>
+                Prev
+              </span>
+              <span className="rounded-md border px-2 py-0.5 font-medium" style={{ borderColor: theme.colors.border }}>
+                Next
+              </span>
             </div>
           </div>
         </div>
@@ -479,10 +664,20 @@ export const TremorBlockPreview: React.FC<{
       return (
         <div className={fill ? 'flex h-full w-full flex-col justify-center gap-3' : 'space-y-2.5'}>
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-xs font-semibold truncate" style={{ color: theme.colors.text }}>{title || 'Growth Plan · API Quota'}</span>
-            <span className="shrink-0 text-sm font-bold tabular-nums" style={{ color: theme.colors.text }}>$299/mo</span>
+            <span className="text-xs font-semibold truncate" style={{ color: theme.colors.text }}>
+              {resolved.billingMeter.planTitle}
+            </span>
+            <span className="shrink-0 text-sm font-bold tabular-nums" style={{ color: theme.colors.text }}>
+              {resolved.billingMeter.costLabel}
+            </span>
           </div>
-          <TremorProgressBar value={78} label={subtitle || 'API Events'} valueLabel="784K / 1M" tone="warning" theme={theme} />
+          <TremorProgressBar
+            value={resolved.billingMeter.pct}
+            label={resolved.billingMeter.meterLabel}
+            valueLabel={resolved.billingMeter.usageLabel}
+            tone={resolved.billingMeter.pct >= 80 ? 'warning' : 'primary'}
+            theme={theme}
+          />
         </div>
       );
 
@@ -493,10 +688,16 @@ export const TremorBlockPreview: React.FC<{
             <Search className="h-3 w-3 opacity-60" />
             <span style={{ color: theme.colors.textMuted }}>Search…</span>
           </div>
-          <span className="rounded-lg border px-2.5 py-1.5" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>All Regions</span>
+          <span className="rounded-lg border px-2.5 py-1.5" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>
+            All Regions
+          </span>
           <div className="flex rounded-lg border p-0.5" style={{ borderColor: theme.colors.border }}>
-            <span className="rounded-md px-2 py-0.5 font-semibold" style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>30D</span>
-            <span className="px-2 py-0.5" style={{ color: theme.colors.textMuted }}>90D</span>
+            <span className="rounded-md px-2 py-0.5 font-semibold" style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>
+              30D
+            </span>
+            <span className="px-2 py-0.5" style={{ color: theme.colors.textMuted }}>
+              90D
+            </span>
           </div>
         </div>
       );
@@ -525,28 +726,31 @@ export const TremorBlockPreview: React.FC<{
           style={{ borderColor: theme.colors.borderStrong, backgroundColor: theme.colors.canvas }}
         >
           <Upload className="h-5 w-5" style={{ color: theme.colors.primary }} />
-          <span className="mt-1.5 text-xs font-semibold" style={{ color: theme.colors.text }}>{title || 'Drop CSV, Excel, or JSON'}</span>
-          <span className="text-[10px] leading-snug line-clamp-2" style={{ color: theme.colors.textMuted }}>{subtitle || 'Up to 10 MB'}</span>
+          <span className="mt-1.5 text-xs font-semibold" style={{ color: theme.colors.text }}>
+            {title || 'Drop CSV, Excel, or JSON'}
+          </span>
+          <span className="text-[10px] leading-snug line-clamp-2" style={{ color: theme.colors.textMuted }}>
+            {subtitle || 'Up to 10 MB'}
+          </span>
         </div>
       );
 
     case 'account_access_card':
       return (
         <div className={`divide-y ${fill ? 'flex h-full w-full flex-col justify-evenly text-xs' : 'text-[11px]'}`} style={{ borderColor: theme.colors.border }}>
-          {[
-            ['MP', 'Maya Patel', 'Admin'],
-            ['LC', 'Lucas Chen', 'Editor'],
-            ['NR', 'Nadia Rossi', 'Viewer'],
-          ].map(([init, name, role]) => (
-            <div key={name} className="flex flex-1 items-center justify-between py-2" style={{ borderColor: theme.colors.border }}>
-              <span className="flex items-center gap-2 font-medium" style={{ color: theme.colors.text }}>
-                <span className="flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold" style={{ backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}>
-                  {init}
+          {resolved.accounts.map((acc) => (
+            <div key={acc.name} className="flex flex-1 items-center justify-between py-2" style={{ borderColor: theme.colors.border }}>
+              <span className="flex items-center gap-2 font-medium truncate" style={{ color: theme.colors.text }}>
+                <span
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
+                  style={{ backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}
+                >
+                  {acc.initials}
                 </span>
-                {name}
+                <span className="truncate">{acc.name}</span>
               </span>
-              <span className="rounded-md border px-2 py-0.5 text-[10px]" style={{ borderColor: theme.colors.border, color: theme.colors.textSecondary }}>
-                {role}
+              <span className="shrink-0 rounded-md border px-2 py-0.5 text-[10px]" style={{ borderColor: theme.colors.border, color: theme.colors.textSecondary }}>
+                {acc.role}
               </span>
             </div>
           ))}
@@ -558,17 +762,27 @@ export const TremorBlockPreview: React.FC<{
         <div className={`border-b pb-0.5 ${fill ? 'flex h-full w-full flex-col justify-between gap-3' : 'space-y-3'}`} style={{ borderColor: theme.colors.border }}>
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <div className="text-sm font-bold truncate" style={{ color: theme.colors.text }}>{title || 'Revenue Operations'}</div>
-              <div className="text-[11px] leading-snug line-clamp-2" style={{ color: theme.colors.textMuted }}>{subtitle || 'Q4 2026 Executive Summary'}</div>
+              <div className="text-sm font-bold truncate" style={{ color: theme.colors.text }}>
+                {title || 'Revenue Operations'}
+              </div>
+              <div className="text-[11px] leading-snug line-clamp-2" style={{ color: theme.colors.textMuted }}>
+                {subtitle || 'Q4 2026 Executive Summary'}
+              </div>
             </div>
             <span className="shrink-0 rounded-md px-2.5 py-1 text-[10px] font-semibold" style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>
               Export
             </span>
           </div>
           <div className="flex gap-4 text-[11px] font-medium">
-            <span className="border-b-2 pb-1.5" style={{ borderColor: theme.colors.primary, color: theme.colors.primary }}>Overview</span>
-            <span className="pb-1.5" style={{ color: theme.colors.textMuted }}>Cohorts</span>
-            <span className="pb-1.5" style={{ color: theme.colors.textMuted }}>Billing</span>
+            <span className="border-b-2 pb-1.5" style={{ borderColor: theme.colors.primary, color: theme.colors.primary }}>
+              Overview
+            </span>
+            <span className="pb-1.5" style={{ color: theme.colors.textMuted }}>
+              Cohorts
+            </span>
+            <span className="pb-1.5" style={{ color: theme.colors.textMuted }}>
+              Billing
+            </span>
           </div>
         </div>
       );
@@ -589,8 +803,12 @@ export const TremorBlockPreview: React.FC<{
                 backgroundColor: feat ? theme.colors.primarySoft : theme.colors.canvas,
               }}
             >
-              <div className="font-semibold" style={{ color: theme.colors.text }}>{tier}</div>
-              <div className="mt-1 text-lg font-bold tabular-nums" style={{ color: theme.colors.text }}>{price}</div>
+              <div className="font-semibold" style={{ color: theme.colors.text }}>
+                {tier}
+              </div>
+              <div className="mt-1 text-lg font-bold tabular-nums" style={{ color: theme.colors.text }}>
+                {price}
+              </div>
             </div>
           ))}
         </div>
@@ -603,14 +821,20 @@ export const TremorBlockPreview: React.FC<{
           style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}
         >
           <div>
-            <div className="font-bold" style={{ color: theme.colors.text }}>{title || 'Archive workspace?'}</div>
+            <div className="font-bold" style={{ color: theme.colors.text }}>
+              {title || 'Archive workspace?'}
+            </div>
             <p className="mt-1 text-[11px] leading-snug line-clamp-2" style={{ color: theme.colors.textMuted }}>
               {subtitle || 'Exports pause immediately. Restorable within 30 days.'}
             </p>
           </div>
           <div className="mt-3 flex justify-end gap-2 text-[10px] font-semibold">
-            <span className="rounded-md border px-2.5 py-1" style={{ borderColor: theme.colors.border, color: theme.colors.textSecondary }}>Cancel</span>
-            <span className="rounded-md px-2.5 py-1 text-white" style={{ backgroundColor: theme.colors.negative }}>Archive</span>
+            <span className="rounded-md border px-2.5 py-1" style={{ borderColor: theme.colors.border, color: theme.colors.textSecondary }}>
+              Cancel
+            </span>
+            <span className="rounded-md px-2.5 py-1 text-white" style={{ backgroundColor: theme.colors.negative }}>
+              Archive
+            </span>
           </div>
         </div>
       );
@@ -630,10 +854,16 @@ export const TremorBlockPreview: React.FC<{
             >
               <div>
                 <div className="mb-1.5 h-2 w-6 rounded-full" style={{ backgroundColor: theme.colors.primary }} />
-                <div className="font-semibold" style={{ color: theme.colors.text }}>{heading}</div>
-                <p className="mt-1 text-[10px] leading-snug" style={{ color: theme.colors.textMuted }}>{copy}</p>
+                <div className="font-semibold" style={{ color: theme.colors.text }}>
+                  {heading}
+                </div>
+                <p className="mt-1 text-[10px] leading-snug" style={{ color: theme.colors.textMuted }}>
+                  {copy}
+                </p>
               </div>
-              <span className="mt-2 text-[10px] font-semibold" style={{ color: theme.colors.primary }}>Learn more →</span>
+              <span className="mt-2 text-[10px] font-semibold" style={{ color: theme.colors.primary }}>
+                Learn more →
+              </span>
             </div>
           ))}
         </div>
@@ -643,22 +873,38 @@ export const TremorBlockPreview: React.FC<{
       return (
         <div className={`rounded-xl border p-3.5 text-xs ${fill ? 'flex h-full w-full flex-col justify-between gap-2.5' : 'space-y-2.5'}`} style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>
           <div>
-            <div className="font-semibold" style={{ color: theme.colors.text }}>{title || 'Workspace Settings'}</div>
-            <p className="mt-0.5 text-[10px]" style={{ color: theme.colors.textMuted }}>{subtitle || 'Configure billing contact and default region.'}</p>
+            <div className="font-semibold" style={{ color: theme.colors.text }}>
+              {title || 'Workspace Settings'}
+            </div>
+            <p className="mt-0.5 text-[10px]" style={{ color: theme.colors.textMuted }}>
+              {subtitle || 'Configure billing contact and default region.'}
+            </p>
           </div>
           <div className="grid grid-cols-2 gap-2 text-[10px]">
             <div>
-              <div className="mb-1 font-medium" style={{ color: theme.colors.textSecondary }}>Workspace Name</div>
-              <div className="rounded-md border px-2 py-1.5" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surface, color: theme.colors.text }}>Northstar Analytics</div>
+              <div className="mb-1 font-medium" style={{ color: theme.colors.textSecondary }}>
+                Workspace Name
+              </div>
+              <div className="rounded-md border px-2 py-1.5" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surface, color: theme.colors.text }}>
+                Northstar Analytics
+              </div>
             </div>
             <div>
-              <div className="mb-1 font-medium" style={{ color: theme.colors.textSecondary }}>Primary Region</div>
-              <div className="rounded-md border px-2 py-1.5" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surface, color: theme.colors.text }}>us-east-1</div>
+              <div className="mb-1 font-medium" style={{ color: theme.colors.textSecondary }}>
+                Primary Region
+              </div>
+              <div className="rounded-md border px-2 py-1.5" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surface, color: theme.colors.text }}>
+                us-east-1
+              </div>
             </div>
           </div>
           <div className="flex justify-end gap-2 text-[10px] font-semibold">
-            <span className="rounded-md border px-2.5 py-1" style={{ borderColor: theme.colors.border, color: theme.colors.textSecondary }}>Cancel</span>
-            <span className="rounded-md px-2.5 py-1" style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>Save Changes</span>
+            <span className="rounded-md border px-2.5 py-1" style={{ borderColor: theme.colors.border, color: theme.colors.textSecondary }}>
+              Cancel
+            </span>
+            <span className="rounded-md px-2.5 py-1" style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>
+              Save Changes
+            </span>
           </div>
         </div>
       );
@@ -667,8 +913,12 @@ export const TremorBlockPreview: React.FC<{
       return (
         <div className={`mx-auto w-full max-w-xs rounded-xl border p-4 text-xs ${fill ? 'flex h-full flex-col justify-center gap-2.5' : 'space-y-2.5'}`} style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>
           <div className="text-center">
-            <div className="font-bold" style={{ color: theme.colors.text }}>{title || 'Sign in to workspace'}</div>
-            <p className="mt-0.5 text-[10px]" style={{ color: theme.colors.textMuted }}>{subtitle || 'Enter your work email or continue with SSO'}</p>
+            <div className="font-bold" style={{ color: theme.colors.text }}>
+              {title || 'Sign in to workspace'}
+            </div>
+            <p className="mt-0.5 text-[10px]" style={{ color: theme.colors.textMuted }}>
+              {subtitle || 'Enter your work email or continue with SSO'}
+            </p>
           </div>
           <div className="space-y-1.5 text-[10px]">
             <div className="rounded-md border px-2.5 py-1.5" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surface, color: theme.colors.textMuted }}>

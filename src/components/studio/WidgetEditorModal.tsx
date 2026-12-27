@@ -31,7 +31,14 @@ export const WidgetEditorModal: React.FC<WidgetEditorModalProps> = ({
     widget.type === 'geo_map' ? widget.mapScope : 'world'
   );
   const [kpiValue, setKpiValue] = useState(
-    widget.type === 'kpi_card' ? String(widget.value) : ''
+    widget.type === 'kpi_card' || (widget.type === 'tremor_block' && widget.value !== undefined)
+      ? String(widget.value)
+      : ''
+  );
+  const [targetValue, setTargetValue] = useState(
+    (widget.type === 'kpi_card' || widget.type === 'tremor_block') && widget.target !== undefined
+      ? String(widget.target)
+      : ''
   );
 
   const swappable = WIDGET_REGISTRY[widget.type].swappableTo;
@@ -48,9 +55,19 @@ export const WidgetEditorModal: React.FC<WidgetEditorModalProps> = ({
     if (widget.type === 'geo_map') {
       updated.mapScope = mapScope;
     }
-    if (widget.type === 'kpi_card' && kpiValue.trim()) {
-      const asNum = Number(kpiValue);
-      updated.value = Number.isFinite(asNum) ? asNum : kpiValue.trim();
+    if (widget.type === 'kpi_card' || widget.type === 'tremor_block') {
+      if (kpiValue.trim()) {
+        const asNum = Number(kpiValue);
+        updated.value = Number.isFinite(asNum) ? asNum : kpiValue.trim();
+      } else if (widget.type === 'tremor_block') {
+        delete updated.value;
+      }
+      if (targetValue.trim()) {
+        const asTarget = Number(targetValue);
+        if (Number.isFinite(asTarget)) updated.target = asTarget;
+      } else if (widget.type === 'tremor_block') {
+        delete updated.target;
+      }
     }
     onSave(updated as WidgetSpec);
   };
@@ -143,18 +160,34 @@ export const WidgetEditorModal: React.FC<WidgetEditorModalProps> = ({
             )}
           </div>
 
-          {widget.type === 'kpi_card' && (
-            <div>
-              <label className="mb-1 block text-xs font-semibold" style={{ color: theme.colors.textSecondary }}>
-                Headline Value
-              </label>
-              <input
-                type="text"
-                value={kpiValue}
-                onChange={(e) => setKpiValue(e.target.value)}
-                className="w-full rounded-xl border px-3 py-2 text-sm font-mono-num outline-none"
-                style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas, color: theme.colors.text }}
-              />
+          {(widget.type === 'kpi_card' || widget.type === 'tremor_block') && (
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="mb-1 block text-xs font-semibold" style={{ color: theme.colors.textSecondary }}>
+                  Headline Value {widget.type === 'tremor_block' ? '(optional)' : ''}
+                </label>
+                <input
+                  type="text"
+                  value={kpiValue}
+                  onChange={(e) => setKpiValue(e.target.value)}
+                  placeholder="Auto from data"
+                  className="w-full rounded-xl border px-3 py-2 text-sm font-mono-num outline-none"
+                  style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas, color: theme.colors.text }}
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold" style={{ color: theme.colors.textSecondary }}>
+                  Target (optional)
+                </label>
+                <input
+                  type="text"
+                  value={targetValue}
+                  onChange={(e) => setTargetValue(e.target.value)}
+                  placeholder="e.g. 5000000"
+                  className="w-full rounded-xl border px-3 py-2 text-sm font-mono-num outline-none"
+                  style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas, color: theme.colors.text }}
+                />
+              </div>
             </div>
           )}
 

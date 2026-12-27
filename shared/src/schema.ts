@@ -471,6 +471,27 @@ export const TremorBlockWidgetSchema = BaseWidgetSchema.extend({
   type: z.literal('tremor_block'),
   blockId: z.string(),
   category: z.string().optional(),
+  value: z.union([z.number(), z.string()]).optional(),
+  target: z.number().optional(),
+  delta: z.number().optional(),
+  deltaLabel: z.string().optional(),
+  comparisonLabel: z.string().optional(),
+  sparkline: z.array(z.number()).optional(),
+  xKey: z.string().optional(),
+  nameKey: z.string().optional(),
+  valueKey: z.string().optional(),
+  series: z.array(SeriesConfigSchema).optional(),
+  columns: z.array(TableColumnSchema).optional(),
+  segments: z
+    .array(
+      z.object({
+        label: z.string(),
+        value: z.number(),
+        color: z.string().optional(),
+      })
+    )
+    .optional(),
+  inlineData: z.array(z.record(z.string(), z.unknown())).optional(),
 });
 
 export const WidgetSpecSchema = z.discriminatedUnion('type', [

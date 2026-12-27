@@ -1,4 +1,4 @@
-import { THEMES, type DashboardSpec } from '@shared/index.js';
+import { resolvePreviewBlockId, THEMES, type DashboardSpec } from '@shared/index.js';
 import { getRawMapGeoJson } from '@/lib/topoMaps.js';
 
 function safeJsonForScript(obj: unknown): string {
@@ -18,9 +18,13 @@ export function buildOfflineHtmlString(
   echartsSource: string
 ): string {
   const usedMaps = new Set<'world' | 'us'>();
+  const tremorPreviewMap: Record<string, string> = {};
   for (const tab of spec.tabs) {
     for (const w of tab.widgets) {
       if (w.type === 'geo_map') usedMaps.add(w.mapScope);
+      if (w.type === 'tremor_block') {
+        tremorPreviewMap[w.blockId] = resolvePreviewBlockId(w.blockId);
+      }
     }
   }
   const mapPayloads: Record<string, unknown> = {};
@@ -99,6 +103,7 @@ export function buildOfflineHtmlString(
 const SPEC = ${safeJsonForScript(spec)};
 const THEMES = ${safeJsonForScript(THEMES)};
 const MAPS = ${safeJsonForScript(mapPayloads)};
+const TREMOR_PREVIEW_MAP = ${safeJsonForScript(tremorPreviewMap)};
 if (MAPS.world) echarts.registerMap('prism_world', MAPS.world);
 if (MAPS.us) echarts.registerMap('prism_us', MAPS.us, { Alaska: { left: -131, top: 25, width: 15 }, Hawaii: { left: -110, top: 28, width: 5 } });
 
@@ -138,8 +143,23 @@ function fmt(v, format) {
   return n.toLocaleString();
 }
 
+function esc(s) {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function numVal(v) {
+  if (typeof v === 'number' && Number.isFinite(v)) return v;
+  if (typeof v !== 'string') return null;
+  const c = v.trim().replace(/^[+$€£¥]\s*/, '').replace(/%$/, '').replace(/,/g, '');
+  if (!/^[+-]?\d+(?:\.\d+)?$/.test(c)) return null;
+  const n = Number(c);
+  return Number.isFinite(n) ? n : null;
+}
+
 function getRows(w) {
-  const raw = w.inlineData || (w.datasetKey && SPEC.datasets[w.datasetKey]) || [];
+  const raw = (w.inlineData && w.inlineData.length ? w.inlineData : null) ||
+    (w.datasetKey && SPEC.datasets[w.datasetKey]) ||
+    (w.type === 'tremor_block' && SPEC.datasets.records) || [];
   return raw.filter(row => {
     for (const f of (SPEC.globalFilters || [])) {
       const fv = filterVals[f.id];
@@ -267,10 +287,90 @@ function renderTab() {
       d.innerHTML = '<div style="display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:150px">' + cols.map(c => '<span style="aspect-ratio:1;background:'+c+';border-radius:2px;display:block"></span>').join('') + '</div><div style="flex:1;min-width:140px;font-size:11px">' + (w.segments||[]).map((s,i)=>'<div style="display:flex;justify-content:space-between;margin:3px 0"><span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:'+(s.color||t.chartPalette[i%t.chartPalette.length])+';margin-right:6px"></span>'+s.label+'</span><strong>'+((s.percent??(s.value/tot*100)).toFixed(1))+'%</strong></div>').join('') + '</div>';
       card.appendChild(d);
     } else if (w.type === 'tremor_block') {
-      const d = document.createElement('div');
-      d.style.cssText = 'padding:14px;border-radius:12px;border:1px solid '+t.colors.border+';background:'+t.colors.canvas+';font-size:12px;color:'+t.colors.textSecondary;
-      d.innerHTML = '<div style="display:inline-block;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;background:'+t.colors.primarySoft+';color:'+t.colors.primary+';margin-bottom:8px">Tremor Block · '+(w.category||'UI')+'</div><div style="font-weight:600;color:'+t.colors.text+'">'+w.title+'</div>'+(w.subtitle?'<div style="margin-top:4px;font-size:11px">'+w.subtitle+'</div>':'')+'<div style="margin-top:8px;font-size:10px;opacity:.75">Block ID: '+w.blockId+'</div>';
-      card.appendChild(d);
+      const pid = TREMOR_PREVIEW_MAP[w.blockId] || w.blockId;
+      const keys = rows.length ? Object.keys(rows[0]) : [];
+      const numKeys = keys.filter(k => rows.slice(0, 10).filter(r => numVal(r[k]) !== null).length >= Math.max(1, Math.ceil(Math.min(rows.length, 10) * 0.6)));
+      const strKeys = keys.filter(k => !numKeys.includes(k));
+      const xK = (w.xKey && keys.includes(w.xKey)) ? w.xKey : (w.nameKey && keys.includes(w.nameKey)) ? w.nameKey : (strKeys[0] || keys[0] || 'label');
+      const vK = (w.series && w.series[0] && keys.includes(w.series[0].key)) ? w.series[0].key : (w.valueKey && keys.includes(w.valueKey)) ? w.valueKey : (numKeys[0] || 'value');
+      const nums = rows.map(r => numVal(r[vK])).filter(n => n !== null);
+      const isRate = w.format === 'percent' || /rate|pct|percent|margin|avg|score|nps|uptime/i.test(vK);
+      const val = w.value !== undefined ? w.value : (nums.length ? (isRate ? nums.reduce((a,b)=>a+b,0)/nums.length : nums.reduce((a,b)=>a+b,0)) : '$4.86M');
+      const delta = w.delta !== undefined ? w.delta : (nums.length >= 2 && nums[0] !== 0 ? ((nums[nums.length-1]-nums[0])/Math.abs(nums[0]))*100 : (rows.length ? 0 : 18.4));
+      const deltaTxt = w.deltaLabel || ((delta > 0 ? '+' : '') + delta.toFixed(1) + '%');
+      const numV = typeof val === 'number' ? val : numVal(val);
+      const pct = w.target && numV ? Math.min(100, Math.max(0, Math.round((numV / w.target) * 100))) : (w.format === 'percent' && numV !== null ? Math.min(100, Math.max(0, Math.round(numV))) : 84);
+
+      if (['combo_bar_line_card','stacked_area_card','grouped_bar_chart','multi_line_chart','donut_chart_legend'].includes(pid)) {
+        const chEl = document.createElement('div'); chEl.className = 'chart';
+        card.appendChild(chEl); grid.appendChild(card);
+        const ch = echarts.init(chEl);
+        let opt = { color: t.chartPalette, tooltip: { trigger: 'item' } };
+        if (pid === 'donut_chart_legend') {
+          const agg = {};
+          rows.forEach(r => { const k = String(r[xK] || 'Other'); agg[k] = (agg[k] || 0) + (numVal(r[vK]) ?? 1); });
+          const items = Object.entries(agg).map(([name, value]) => ({ name, value })).slice(0, 7);
+          opt = { color: t.chartPalette, tooltip: { trigger: 'item' }, legend: { bottom: 0, textStyle: { color: t.colors.textSecondary } }, series: [{ type: 'pie', radius: ['52%','76%'], label: { show: false }, data: items.length ? items : [{ name: 'Primary', value: 60 }, { name: 'Secondary', value: 40 }] }] };
+        } else {
+          const sKeys = (w.series && w.series.length) ? w.series : numKeys.slice(0, 3).map(k => ({ key: k, label: k }));
+          const labels = rows.slice(0, 14).map(r => r[xK]);
+          opt = {
+            color: t.chartPalette, tooltip: { trigger: 'axis' }, legend: { bottom: 0, textStyle: { color: t.colors.textSecondary } },
+            xAxis: { type: 'category', data: labels.length ? labels : ['Q1','Q2','Q3','Q4'], axisLabel: { color: t.colors.textMuted } },
+            yAxis: { type: 'value', axisLabel: { color: t.colors.textMuted }, splitLine: { lineStyle: { color: t.colors.gridLine, type: 'dashed' } } },
+            series: (sKeys.length ? sKeys : [{ key: vK, label: vK }]).map((s, si) => ({
+              name: s.label || s.key,
+              type: pid === 'grouped_bar_chart' ? 'bar' : (pid === 'combo_bar_line_card' ? (si === 0 ? 'bar' : 'line') : 'line'),
+              smooth: true,
+              areaStyle: pid === 'stacked_area_card' ? { opacity: 0.25 } : undefined,
+              data: rows.length ? rows.slice(0, 14).map(r => numVal(r[s.key]) ?? 0) : [42, 58, 71, 86]
+            }))
+          };
+        }
+        ch.setOption(opt); charts.push(ch); return;
+      } else if (pid === 'ranked_bar_list') {
+        const agg = {};
+        rows.forEach(r => { const k = String(r[xK] || 'Item'); agg[k] = (agg[k] || 0) + (numVal(r[vK]) ?? 1); });
+        const list = Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,6);
+        const max = Math.max(...list.map(x=>x[1]), 1);
+        const d = document.createElement('div');
+        d.innerHTML = (list.length ? list : [['Organic', 184000], ['Direct', 142000]]).map(([n,v]) =>
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0"><div style="position:relative;flex:1;height:28px;display:flex;align-items:center"><div style="position:absolute;inset:0 auto 0 0;border-radius:6px;background:'+t.colors.primarySoft+';width:'+Math.max(5,(v/max)*100)+'%"></div><span style="position:relative;padding:0 10px;font-size:12px;font-weight:500">'+esc(n)+'</span></div><strong style="font-size:12px;font-variant-numeric:tabular-nums">'+esc(fmt(v, w.format))+'</strong></div>'
+        ).join('');
+        card.appendChild(d);
+      } else if (pid === 'compact_billing_table') {
+        const cols = (w.columns && w.columns.length) ? w.columns : keys.slice(0, 5).map(k => ({ key: k, label: k }));
+        const wrap = document.createElement('div'); wrap.className = 'table-wrap';
+        const tbl = document.createElement('table');
+        tbl.innerHTML = '<thead><tr>' + cols.map(c => '<th>' + esc(c.label) + '</th>').join('') + '</tr></thead><tbody>' +
+          rows.slice(0, 8).map(r => '<tr>' + cols.map(c => '<td>' + (c.badge ? '<span class="badge">' + esc(r[c.key]??'') + '</span>' : esc(c.format ? fmt(r[c.key], c.format) : (r[c.key]??'—'))) + '</td>').join('') + '</tr>').join('') + '</tbody>';
+        wrap.appendChild(tbl); card.appendChild(wrap);
+      } else if (pid === 'category_bar') {
+        const segs = (w.segments && w.segments.length) ? w.segments : rows.slice(0,5).map(r => ({ label: String(r[xK]||'Seg'), value: Math.max(1, numVal(r[vK]) ?? 1) }));
+        const tot = segs.reduce((a,s)=>a+Math.max(0,s.value),0)||1;
+        const d = document.createElement('div');
+        d.innerHTML = '<div style="display:flex;height:12px;gap:2px;border-radius:99px;overflow:hidden;margin:10px 0">' + segs.map((s,i)=>'<div style="width:'+((s.value/tot)*100)+'%;background:'+t.chartPalette[i%t.chartPalette.length]+'"></div>').join('') + '</div><div style="display:flex;flex-wrap:wrap;gap:10px;font-size:11px">' + segs.map((s,i)=>'<span><span style="display:inline-block;width:8px;height:8px;border-radius:99px;background:'+t.chartPalette[i%t.chartPalette.length]+';margin-right:4px"></span>'+esc(s.label)+' <strong>'+Math.round((s.value/tot)*100)+'%</strong></span>').join('') + '</div>';
+        card.appendChild(d);
+      } else if (pid === 'progress_circle_goal') {
+        const r = 34, c = 2 * Math.PI * r;
+        const d = document.createElement('div');
+        d.style.cssText = 'display:flex;align-items:center;gap:16px;padding-top:6px';
+        d.innerHTML = '<svg width="78" height="78" style="transform:rotate(-90deg)"><circle cx="39" cy="39" r="'+r+'" fill="none" stroke="'+t.colors.surfaceMuted+'" stroke-width="7"/><circle cx="39" cy="39" r="'+r+'" fill="none" stroke="'+t.colors.primary+'" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+(c-(pct/100)*c)+'"/></svg><div><div style="font-size:22px;font-weight:700">'+pct+'%</div><div class="card-sub" style="margin:2px 0 0">' + esc(w.comparisonLabel || w.subtitle || '') + '</div></div>';
+        card.appendChild(d);
+      } else if (pid === 'callout_banner' || pid === 'announcement_banner') {
+        const d = document.createElement('div');
+        d.style.cssText = 'padding:12px;border-radius:10px;border-left:4px solid '+t.colors.primary+';background:'+t.colors.primarySoft+';font-size:12px;color:'+t.colors.text;
+        d.innerHTML = '<strong>'+esc(w.title)+'</strong>'+(w.subtitle?'<div style="margin-top:4px;color:'+t.colors.textSecondary+'">'+esc(w.subtitle)+'</div>':'');
+        card.appendChild(d);
+      } else {
+        const d = document.createElement('div');
+        const badgeBg = delta >= 0 ? t.colors.positiveSoft : t.colors.negativeSoft;
+        const badgeFg = delta >= 0 ? t.colors.positive : t.colors.negative;
+        d.innerHTML = '<div class="kpi-val">' + esc(typeof val === 'number' ? fmt(val, w.format) : val) + '<span class="kpi-delta" style="background:' + badgeBg + ';color:' + badgeFg + '">' + esc(deltaTxt) + '</span></div>' +
+          '<div style="height:8px;background:'+t.colors.surfaceMuted+';border-radius:99px;overflow:hidden;margin-top:12px"><div style="height:100%;width:'+pct+'%;background:'+t.colors.primary+'"></div></div>' +
+          '<div class="card-sub" style="margin-top:8px">' + esc(w.comparisonLabel || w.subtitle || (rows.length ? rows.length + ' records' : '')) + '</div>';
+        card.appendChild(d);
+      }
     } else {
       const chEl = document.createElement('div'); chEl.className = 'chart';
       card.appendChild(chEl);

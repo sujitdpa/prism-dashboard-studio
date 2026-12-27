@@ -194,4 +194,79 @@ describe('exporters, filterEngine & optionBuilders', () => {
       expect(size.h).toBeGreaterThanOrEqual(2);
     }
   });
+
+  it('resolves real dataset rows for core and official Tremor blocks and exports live visuals in JSX, HTML, and ZIP', async () => {
+    const { resolveTremorBlockData } = await import('@shared/index.js');
+    const rows = [
+      { region: 'North America', revenue: '$2,400,000', margin: '32%', status: 'Operational' },
+      { region: 'EMEA', revenue: '$1,500,000', margin: '28%', status: 'Operational' },
+      { region: 'APAC', revenue: '$900,000', margin: '24%', status: 'Degraded' },
+    ];
+
+    // Official block ID resolves to previewId & aggregates live rows
+    const kpiResolved = resolveTremorBlockData(
+      {
+        id: 'w_off_kpi',
+        type: 'tremor_block',
+        title: 'Total Regional Revenue',
+        blockId: 'kpi-card-01',
+        target: 5000000,
+      },
+      rows
+    );
+    expect(kpiResolved.previewId).toBe('kpi_goal_card');
+    expect(kpiResolved.hasLiveData).toBe(true);
+    expect(kpiResolved.kpi.rawValue).toBe(4800000);
+    expect(kpiResolved.kpi.formattedValue).toBe('$4.80M');
+    expect(kpiResolved.kpi.progressPct).toBe(96);
+    expect(kpiResolved.barList[0].name).toBe('North America');
+    expect(kpiResolved.donut.items.length).toBe(3);
+
+    // Unbound gallery preview cleanly falls back to sample defaults
+    const galleryResolved = resolveTremorBlockData({ blockId: 'kpi_goal_card' }, []);
+    expect(galleryResolved.hasLiveData).toBe(false);
+    expect(galleryResolved.kpi.formattedValue).toBe('$4.86M');
+
+    // Data-bound JSX uses actual row entities instead of static placeholder strings
+    const listWidget = {
+      id: 'w_list',
+      type: 'tremor_block' as const,
+      title: 'Regional Revenue Ranking',
+      subtitle: 'Top territories by booked ARR',
+      blockId: 'ranked_bar_list',
+      category: 'Breakdown',
+    };
+    const boundJsx = generateTremorWidgetJsx(listWidget, rows);
+    expect(boundJsx).toContain('North America');
+    expect(boundJsx).not.toContain('Organic Search');
+
+    // Exporters render real Tremor blocks and embed TREMOR_PREVIEW_MAP / TremorBlockCard
+    const spec = generateDemoDashboard(sampleBrief, generateDemoPlan(sampleBrief));
+    spec.datasets.records = rows;
+    spec.tabs[0].widgets.push({
+      id: 'w_tr_export',
+      type: 'tremor_block',
+      title: 'Official Revenue KPI',
+      subtitle: 'Live revenue vs target',
+      blockId: 'kpi-card-01',
+      category: 'KPIs',
+      target: 5000000,
+      format: 'currency',
+    });
+    spec.tabs[0].layout.push({ i: 'w_tr_export', x: 0, y: 20, w: 4, h: 3 });
+
+    const html = buildOfflineHtmlString(spec, 'window.echarts = { registerMap(){}, init(){ return { setOption(){}, resize(){}, dispose(){} }; } };');
+    expect(html).toContain('TREMOR_PREVIEW_MAP');
+    expect(html).toContain('"kpi-card-01":"kpi_goal_card"');
+    expect(html).not.toContain('Block ID: ');
+
+    const zip = await buildReactExportZip(spec);
+    const zipFiles = Object.keys(zip.files);
+    expect(zipFiles).toContain('src/components/widgets/TremorBlockCard.tsx');
+    const dataTs = await zip.file('src/data.ts')?.async('string');
+    expect(dataTs).toContain('TREMOR_PREVIEW_MAP');
+    expect(dataTs).toContain('kpi_goal_card');
+    const dashTsx = await zip.file('src/components/Dashboard.tsx')?.async('string');
+    expect(dashTsx).toContain('<TremorBlockCard');
+  });
 });

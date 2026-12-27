@@ -132,8 +132,14 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
         >
           {tab.widgets.map((widget) => {
             const rawRows =
-              ('inlineData' in widget && widget.inlineData) ||
-              (widget.datasetKey ? spec.datasets[widget.datasetKey] || [] : []);
+              ('inlineData' in widget && widget.inlineData && widget.inlineData.length > 0
+                ? widget.inlineData
+                : undefined) ||
+              (widget.datasetKey
+                ? spec.datasets[widget.datasetKey] || []
+                : widget.type === 'tremor_block'
+                  ? spec.datasets.records || []
+                  : []);
             const filteredRows = applyFiltersToRows(rawRows, spec.globalFilters, filterValues);
             return (
               <div key={widget.id}>

@@ -1,5 +1,5 @@
 import JSZip from 'jszip';
-import { THEMES, type DashboardSpec } from '@shared/index.js';
+import { resolvePreviewBlockId, THEMES, type DashboardSpec } from '@shared/index.js';
 
 export async function buildReactExportZip(spec: DashboardSpec): Promise<JSZip> {
   const zip = new JSZip();
@@ -10,6 +10,14 @@ export async function buildReactExportZip(spec: DashboardSpec): Promise<JSZip> {
       .replace(/(^-|-$)/g, '') || 'prism-dashboard';
   const theme = THEMES[spec.themeId];
   const usesGeo = spec.tabs.some((t) => t.widgets.some((w) => w.type === 'geo_map'));
+  const tremorPreviewMap: Record<string, string> = {};
+  for (const tab of spec.tabs) {
+    for (const w of tab.widgets) {
+      if (w.type === 'tremor_block') {
+        tremorPreviewMap[w.blockId] = resolvePreviewBlockId(w.blockId);
+      }
+    }
+  }
 
   const pkg = {
     name: slug,
@@ -88,12 +96,147 @@ export async function buildReactExportZip(spec: DashboardSpec): Promise<JSZip> {
 
   zip.file(
     'src/data.ts',
-    `export const DASHBOARD_SPEC = ${JSON.stringify(spec, null, 2)} as const;\nexport const THEME = ${JSON.stringify(theme, null, 2)} as const;\n`
+    `export const DASHBOARD_SPEC = ${JSON.stringify(spec, null, 2)} as const;\nexport const THEME = ${JSON.stringify(theme, null, 2)} as const;\nexport const TREMOR_PREVIEW_MAP: Record<string, string> = ${JSON.stringify(tremorPreviewMap, null, 2)};\n`
   );
 
   zip.file(
     'src/main.tsx',
     `import React from 'react';\nimport { createRoot } from 'react-dom/client';\nimport './theme.css';\nimport { Dashboard } from './components/Dashboard';\n\ncreateRoot(document.getElementById('root')!).render(\n  <React.StrictMode>\n    <Dashboard />\n  </React.StrictMode>\n);\n`
+  );
+
+  zip.file(
+    'src/components/widgets/TremorBlockCard.tsx',
+    `import React from 'react';
+import { THEME, TREMOR_PREVIEW_MAP } from '../../data';
+import { ChartCard } from './ChartCard';
+
+function numVal(v: unknown): number | null {
+  if (typeof v === 'number' && Number.isFinite(v)) return v;
+  if (typeof v !== 'string') return null;
+  const c = v.trim().replace(/^[+$€£¥]\\s*/, '').replace(/%$/, '').replace(/,/g, '');
+  if (!/^[+-]?\\d+(?:\\.\\d+)?$/.test(c)) return null;
+  const n = Number(c);
+  return Number.isFinite(n) ? n : null;
+}
+
+function fmt(v: unknown, format?: string): string {
+  if (v === null || v === undefined) return '—';
+  const n = numVal(v);
+  if (n === null) return String(v);
+  if (format === 'currency') return n >= 1e6 ? \`$\${(n / 1e6).toFixed(2)}M\` : n >= 1e3 ? \`$\${(n / 1e3).toFixed(1)}K\` : \`$\${n.toFixed(0)}\`;
+  if (format === 'percent') return \`\${n.toFixed(1)}%\`;
+  if (format === 'integer') return Math.round(n).toLocaleString();
+  if (format === 'compact') return n >= 1e6 ? \`\${(n / 1e6).toFixed(2)}M\` : n >= 1e3 ? \`\${(n / 1e3).toFixed(1)}K\` : n.toFixed(1);
+  return n.toLocaleString();
+}
+
+export const TremorBlockCard: React.FC<{ widget: any; rows: any[] }> = ({ widget, rows }) => {
+  const pid = TREMOR_PREVIEW_MAP[widget.blockId] || widget.blockId;
+  const keys = rows.length ? Object.keys(rows[0]) : [];
+  const numKeys = keys.filter((k) => rows.slice(0, 10).filter((r) => numVal(r[k]) !== null).length >= Math.max(1, Math.ceil(Math.min(rows.length, 10) * 0.6)));
+  const strKeys = keys.filter((k) => !numKeys.includes(k));
+  const xKey = (widget.xKey && keys.includes(widget.xKey)) ? widget.xKey : (widget.nameKey && keys.includes(widget.nameKey)) ? widget.nameKey : (strKeys[0] || keys[0] || 'label');
+  const valKey = (widget.series?.[0] && keys.includes(widget.series[0].key)) ? widget.series[0].key : (widget.valueKey && keys.includes(widget.valueKey)) ? widget.valueKey : (numKeys[0] || 'value');
+  const nums = rows.map((r) => numVal(r[valKey])).filter((n): n is number => n !== null);
+  const isRate = widget.format === 'percent' || /rate|pct|percent|margin|avg|score|nps|uptime/i.test(valKey);
+  const rawVal = widget.value !== undefined ? widget.value : (nums.length ? (isRate ? nums.reduce((a, b) => a + b, 0) / nums.length : nums.reduce((a, b) => a + b, 0)) : '$4.86M');
+  const delta = widget.delta !== undefined ? widget.delta : (nums.length >= 2 && nums[0] !== 0 ? ((nums[nums.length - 1] - nums[0]) / Math.abs(nums[0])) * 100 : (rows.length ? 0 : 18.4));
+  const deltaText = widget.deltaLabel || \`\${delta > 0 ? '+' : ''}\${delta.toFixed(1)}%\`;
+  const numV = typeof rawVal === 'number' ? rawVal : numVal(rawVal);
+  const pct = widget.target && numV ? Math.min(100, Math.max(0, Math.round((numV / widget.target) * 100))) : (widget.format === 'percent' && numV !== null ? Math.min(100, Math.max(0, Math.round(numV))) : 84);
+
+  if (['combo_bar_line_card', 'stacked_area_card', 'grouped_bar_chart', 'multi_line_chart', 'donut_chart_legend'].includes(pid)) {
+    const chartType = pid === 'donut_chart_legend' ? 'donut' : pid === 'grouped_bar_chart' ? 'bar' : pid === 'stacked_area_card' ? 'area' : 'line';
+    const synthetic = chartType === 'donut'
+      ? { ...widget, type: 'donut', nameKey: xKey, valueKey: valKey }
+      : { ...widget, type: chartType, xKey, series: (widget.series?.length ? widget.series : numKeys.slice(0, 3).map((k) => ({ key: k, label: k }))) };
+    return <ChartCard widget={synthetic} rows={rows} palette={THEME.chartPalette} />;
+  }
+
+  if (pid === 'ranked_bar_list') {
+    const agg = new Map<string, number>();
+    rows.forEach((r) => { const k = String(r[xKey] ?? 'Item'); agg.set(k, (agg.get(k) ?? 0) + (numVal(r[valKey]) ?? 1)); });
+    const items = Array.from(agg.entries()).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const max = Math.max(...items.map((x) => x[1]), 1);
+    return (
+      <div className="space-y-2 mt-2">
+        {(items.length ? items : [['Organic Search', 184000], ['Direct / Brand', 142000]] as Array<[string, number]>).map(([name, val]) => (
+          <div key={name} className="flex items-center justify-between gap-3">
+            <div className="relative flex h-8 flex-1 items-center">
+              <div className="absolute inset-y-0 left-0 rounded-md" style={{ width: \`\${Math.max(4, (val / max) * 100)}%\`, background: THEME.colors.primarySoft }} />
+              <span className="relative z-10 px-2.5 text-xs font-medium truncate">{name}</span>
+            </div>
+            <span className="text-xs font-semibold tabular-nums">{fmt(val, widget.format)}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (pid === 'compact_billing_table') {
+    const cols = widget.columns?.length ? widget.columns : keys.slice(0, 5).map((k) => ({ key: k, label: k }));
+    return (
+      <div className="overflow-auto max-h-72 mt-2 rounded-lg border" style={{ borderColor: THEME.colors.border }}>
+        <table className="w-full text-xs border-collapse">
+          <thead><tr>{cols.map((c: any) => <th key={c.key} className="text-left p-2 border-b" style={{ borderColor: THEME.colors.border }}>{c.label}</th>)}</tr></thead>
+          <tbody>{rows.slice(0, 8).map((r: any, i: number) => <tr key={i}>{cols.map((c: any) => <td key={c.key} className="p-2 border-b tabular-nums" style={{ borderColor: THEME.colors.border }}>{c.format ? fmt(r[c.key], c.format) : String(r[c.key] ?? '—')}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    );
+  }
+
+  if (pid === 'progress_circle_goal') {
+    const r = 34, c = 2 * Math.PI * r;
+    return (
+      <div className="flex items-center gap-4 mt-2">
+        <svg width={80} height={80} className="-rotate-90">
+          <circle cx={40} cy={40} r={r} fill="none" stroke={THEME.colors.surfaceMuted} strokeWidth={7} />
+          <circle cx={40} cy={40} r={r} fill="none" stroke={THEME.colors.primary} strokeWidth={7} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c - (pct / 100) * c} />
+        </svg>
+        <div>
+          <div className="text-xl font-bold tabular-nums">{pct}%</div>
+          <div className="text-xs" style={{ color: THEME.colors.textMuted }}>{widget.comparisonLabel || widget.subtitle}</div>
+        </div>
+      </div>
+    );
+  }
+
+  if (pid === 'category_bar') {
+    const segs = widget.segments?.length ? widget.segments : rows.slice(0, 5).map((r) => ({ label: String(r[xKey] ?? 'Seg'), value: Math.max(1, numVal(r[valKey]) ?? 1) }));
+    const tot = segs.reduce((a: number, s: any) => a + Math.max(0, s.value), 0) || 1;
+    return (
+      <div className="mt-3 space-y-2.5">
+        <div className="flex h-3 w-full gap-0.5 overflow-hidden rounded-full">
+          {segs.map((s: any, i: number) => <div key={s.label} style={{ width: \`\${(s.value / tot) * 100}%\`, background: THEME.chartPalette[i % THEME.chartPalette.length] }} />)}
+        </div>
+        <div className="flex flex-wrap gap-3 text-xs">
+          {segs.map((s: any, i: number) => (
+            <span key={s.label} className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full" style={{ background: THEME.chartPalette[i % THEME.chartPalette.length] }} />
+              {s.label} <strong>{Math.round((s.value / tot) * 100)}%</strong>
+            </span>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-2 space-y-2.5">
+      <div className="flex items-baseline gap-2">
+        <span className="text-3xl font-bold tabular-nums">{typeof rawVal === 'number' ? fmt(rawVal, widget.format) : String(rawVal)}</span>
+        <span className="rounded-full px-2 py-0.5 text-xs font-semibold" style={{ background: delta >= 0 ? THEME.colors.positiveSoft : THEME.colors.negativeSoft, color: delta >= 0 ? THEME.colors.positive : THEME.colors.negative }}>{deltaText}</span>
+      </div>
+      <div className="h-2 w-full overflow-hidden rounded-full" style={{ background: THEME.colors.surfaceMuted }}>
+        <div className="h-full rounded-full" style={{ width: \`\${pct}%\`, background: THEME.colors.primary }} />
+      </div>
+      {(widget.comparisonLabel || rows.length > 0) && (
+        <div className="text-xs" style={{ color: THEME.colors.textMuted }}>{widget.comparisonLabel || \`\${rows.length} records\`}</div>
+      )}
+    </div>
+  );
+};
+`
   );
 
   zip.file(
@@ -196,6 +339,7 @@ export const ChartCard: React.FC<{ widget: any; rows: any[]; palette: readonly s
     `import React, { useState } from 'react';
 import { DASHBOARD_SPEC, THEME } from '../data';
 import { ChartCard } from './widgets/ChartCard';
+import { TremorBlockCard } from './widgets/TremorBlockCard';
 
 export const Dashboard: React.FC = () => {
   const [activeTabId, setActiveTabId] = useState<string>(DASHBOARD_SPEC.tabs[0].id);
@@ -228,7 +372,7 @@ export const Dashboard: React.FC = () => {
         <div className="grid grid-cols-12 gap-4">
           {tab.widgets.map((w: any) => {
             const colSpan = Math.min(12, Math.max(3, layoutMap[w.id]?.w || 6));
-            const rows = w.inlineData || (w.datasetKey ? (DASHBOARD_SPEC.datasets as any)[w.datasetKey] || [] : []);
+            const rows = (w.inlineData?.length ? w.inlineData : undefined) || (w.datasetKey ? (DASHBOARD_SPEC.datasets as any)[w.datasetKey] || [] : (w.type === 'tremor_block' ? (DASHBOARD_SPEC.datasets as any).records || [] : []));
             return (
               <div
                 key={w.id}
@@ -362,13 +506,7 @@ export const Dashboard: React.FC = () => {
                     </div>
                   </div>
                 ) : w.type === 'tremor_block' ? (
-                  <div className="mt-2 rounded-xl border p-4 text-xs" style={{ borderColor: THEME.colors.border, background: THEME.colors.canvas, color: THEME.colors.textSecondary }}>
-                    <span className="inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold mb-2" style={{ background: THEME.colors.primarySoft, color: THEME.colors.primary }}>
-                      Tremor Block · {w.category || 'UI'}
-                    </span>
-                    <div className="font-semibold" style={{ color: THEME.colors.text }}>{w.title}</div>
-                    {w.subtitle && <p className="mt-1 text-[11px]">{w.subtitle}</p>}
-                  </div>
+                  <TremorBlockCard widget={w} rows={rows} />
                 ) : (
                   <ChartCard widget={w} rows={rows} palette={THEME.chartPalette} />
                 )}

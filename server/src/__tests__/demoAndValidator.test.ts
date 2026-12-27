@@ -505,4 +505,84 @@ line two",
       );
     }
   });
+
+  it('preserves and normalizes real data-binding fields on tremor_block widgets', () => {
+    const planTab = {
+      id: 'tab_data_bind',
+      label: 'Live Tremor Blocks',
+      icon: 'layout-dashboard' as const,
+      purpose: 'Verify data-bound Tremor blocks.',
+      widgets: [
+        {
+          id: 'sa_kpi_1',
+          title: 'Annual Recurring Revenue',
+          type: 'tremor_block' as const,
+          blockId: 'kpi_goal_card',
+          sizeHint: 'sm' as const,
+          rationale: 'ARR against board plan.',
+        },
+        {
+          id: 'tr_list',
+          title: 'Revenue by Region',
+          type: 'tremor_block' as const,
+          blockId: 'ranked_bar_list',
+          sizeHint: 'md' as const,
+          rationale: 'Ranked regional ARR.',
+        },
+      ],
+    };
+
+    const raw = JSON.stringify({
+      widgets: [
+        {
+          id: 'sa_kpi_1',
+          type: 'tremor_block',
+          blockId: 'kpi_goal_card',
+          title: 'Annual Recurring Revenue',
+          value: 4536000,
+          target: '5000000',
+          delta: '+28.4%',
+          format: 'currency',
+          sparkline: [3200000, 3800000, 4536000],
+        },
+        {
+          id: 'tr_list',
+          type: 'tremor_block',
+          blockId: 'ranked_bar_list',
+          title: 'Revenue by Region',
+          xKey: 'region',
+          valueKey: 'arr',
+          format: 'currency',
+          inlineData: [
+            { region: 'North America', arr: 2450000 },
+            { region: 'Europe', arr: 1380000 },
+          ],
+        },
+      ],
+    });
+
+    const parsed = parseAndValidateTab(raw, planTab);
+    expect(parsed.ok, parsed.ok ? '' : parsed.error).toBe(true);
+    if (parsed.ok) {
+      const kpi = parsed.data.widgets.find((w) => w.id === 'sa_kpi_1');
+      const list = parsed.data.widgets.find((w) => w.id === 'tr_list');
+      expect(kpi?.type === 'tremor_block' && kpi.value).toBe(4536000);
+      expect(kpi?.type === 'tremor_block' && kpi.target).toBe(5000000);
+      expect(kpi?.type === 'tremor_block' && kpi.delta).toBe(28.4);
+      expect(list?.type === 'tremor_block' && list.inlineData?.length).toBe(2);
+    }
+
+    const demoPlan = generateDemoPlan(saasBrief);
+    demoPlan.tabs[0].widgets[0] = {
+      ...demoPlan.tabs[0].widgets[0],
+      id: 'sa_kpi_1',
+      type: 'tremor_block',
+      blockId: 'kpi_goal_card',
+      selectionMode: 'tremor_default',
+    };
+    const demoSpec = generateDemoDashboard(saasBrief, demoPlan);
+    const bound = demoSpec.tabs[0].widgets.find((w) => w.id === 'sa_kpi_1');
+    expect(bound?.type).toBe('tremor_block');
+    expect(bound?.type === 'tremor_block' && bound.value).toBe(4536000);
+  });
 });

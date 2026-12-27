@@ -1581,19 +1581,41 @@ export function generateDemoDashboard(
     const widgets: WidgetSpec[] = planTab.widgets.map((pw) => {
       const id = pw.id;
       const subtitle = pw.rationale?.trim() || undefined;
+      const existing = blueprint.widgets[pw.id];
       if (pw.type === 'tremor_block') {
         const resolvedId = resolveTremorBlockId(pw.blockId, pw.title) ?? 'kpi_goal_card';
         const meta = getTremorBlockMeta(resolvedId);
+        const dataExtras: Record<string, unknown> = {};
+        if (existing) {
+          if ('format' in existing && existing.format) dataExtras.format = existing.format;
+          if ('unit' in existing && existing.unit) dataExtras.unit = existing.unit;
+          if ('datasetKey' in existing && existing.datasetKey) dataExtras.datasetKey = existing.datasetKey;
+          if ('value' in existing && existing.value !== undefined) dataExtras.value = existing.value;
+          if ('target' in existing && existing.target !== undefined) dataExtras.target = existing.target;
+          if ('delta' in existing && existing.delta !== undefined) dataExtras.delta = existing.delta;
+          if ('deltaLabel' in existing && existing.deltaLabel) dataExtras.deltaLabel = existing.deltaLabel;
+          if ('comparisonLabel' in existing && existing.comparisonLabel) dataExtras.comparisonLabel = existing.comparisonLabel;
+          if ('sparkline' in existing && existing.sparkline) dataExtras.sparkline = existing.sparkline;
+          if ('xKey' in existing && existing.xKey) dataExtras.xKey = existing.xKey;
+          if ('nameKey' in existing && existing.nameKey) dataExtras.nameKey = existing.nameKey;
+          if ('valueKey' in existing && existing.valueKey) dataExtras.valueKey = existing.valueKey;
+          if ('series' in existing && existing.series) dataExtras.series = existing.series;
+          if ('columns' in existing && existing.columns) dataExtras.columns = existing.columns;
+          if ('segments' in existing && existing.segments) dataExtras.segments = existing.segments;
+          if ('inlineData' in existing && existing.inlineData) dataExtras.inlineData = existing.inlineData;
+        } else if (profile?.sampleRows?.length) {
+          dataExtras.datasetKey = 'records';
+        }
         return {
           id,
           type: 'tremor_block',
           title: pw.title || meta?.name || 'Tremor Block',
-          subtitle: subtitle || meta?.bestFor || meta?.description,
+          subtitle: subtitle || existing?.subtitle || meta?.bestFor || meta?.description,
           blockId: resolvedId,
           category: meta?.category,
-        };
+          ...dataExtras,
+        } as WidgetSpec;
       }
-      const existing = blueprint.widgets[pw.id];
       if (existing) {
         return {
           ...structuredClone(existing),

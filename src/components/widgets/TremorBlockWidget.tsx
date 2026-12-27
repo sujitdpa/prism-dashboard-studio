@@ -7,14 +7,19 @@ type TremorBlockSpec = Extract<WidgetSpec, { type: 'tremor_block' }>;
 
 interface TremorBlockWidgetProps {
   widget: TremorBlockSpec;
+  rows?: Record<string, unknown>[];
   theme: ThemeTokens;
 }
 
 /**
  * Renders any of the 32 native Tremor blocks or 323 official Tremor UI block templates
- * on the Prism dashboard canvas while displaying the widget's real title and subtitle.
+ * on the Prism dashboard canvas, bound to real dataset/widget data when available.
  */
-export const TremorBlockWidget: React.FC<TremorBlockWidgetProps> = ({ widget, theme }) => {
+export const TremorBlockWidget: React.FC<TremorBlockWidgetProps> = ({
+  widget,
+  rows = [],
+  theme,
+}) => {
   const coreBlock = TREMOR_BLOCKS.find((b) => b.id === widget.blockId);
   const official = coreBlock ? undefined : getOfficialTremorBlock(widget.blockId);
 
@@ -53,6 +58,8 @@ export const TremorBlockWidget: React.FC<TremorBlockWidgetProps> = ({ widget, th
         fill
         title={widget.title}
         subtitle={widget.subtitle}
+        widget={widget}
+        rows={rows}
       />
     </div>
   );

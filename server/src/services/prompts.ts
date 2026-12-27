@@ -111,7 +111,7 @@ Return a single JSON object with these exact keys:
   }]
 }
 Widget shapes (every widget MUST have id, title, type, and a descriptive subtitle; optional datasetKey/format/unit where format is "number"|"currency"|"percent"|"compact"|"duration"|"integer"):
-- tremor_block (DEFAULT): { blockId:"<exact id from Tremor catalog>", category?:"KPIs"|"Charts"|"Monitoring"|"Breakdown"|"Narrative"|"Tables"|"Controls"|"Layout" }
+- tremor_block (DEFAULT): { blockId:"<exact id from Tremor catalog>", category?:"KPIs"|"Charts"|"Monitoring"|"Breakdown"|"Narrative"|"Tables"|"Controls"|"Layout", datasetKey?:"records", value?, target?, delta?, deltaLabel?, comparisonLabel?, sparkline?:number[], xKey?, nameKey?, valueKey?, series?:[{key,label}], columns?:[{key,label,format?,badge?}], segments?:[{label,value}], inlineData?:row[] } — populate real domain values/inlineData (or datasetKey:"records" when dataset uploaded) so every block renders real data!
 - kpi_card: { value, delta?:number (pure number e.g. 4.2 or -1.8, NEVER a string like "+4.2%"), deltaLabel?, deltaDirection:"up"|"down"|"neutral", goodDirection:"up"|"down", comparisonLabel?, sparkline?:number[], status:"positive"|"warning"|"negative"|"neutral" }
 - line|area|bar|horizontal_bar: { xKey, series:[{key,label,type?}], smooth?, showLegend?, inlineData?:row[] }
 - donut|pie|funnel: { nameKey, valueKey, centerLabel?, showLegend?, inlineData?:row[] }
@@ -142,11 +142,11 @@ Return a single JSON object for ONE dashboard tab:
   "widgets": [ ... ]
 }
 Rules:
-- For any planned widget with type="tremor_block", output { id, title, subtitle, type: "tremor_block", blockId: "<exact planned blockId>", category? } verbatim — do NOT convert it to another widget type.
+- For any planned widget with type="tremor_block", keep type="tremor_block" and its EXACT planned blockId verbatim — do NOT convert it to another widget type. ALSO bind real data to it: include domain-accurate value/target/delta/comparisonLabel/sparkline/segments/inlineData (6-10 realistic rows) or datasetKey:"records" (when dataset attached) plus format/unit.
 - For Prism fallback widgets, embed 6-10 rows of realistic, real-world-named data directly in each widget's "inlineData" array (do NOT reference external datasetKey).
 - ZERO generic placeholders ("Cohort A", "Item 1", "Product A", "Service A", "User 1").
 - Every widget MUST have: id, title, type, and a descriptive, domain-specific subtitle (6–18 words explaining what it measures, timeframe/comparison, or decision value); optional format/unit (format: "number"|"currency"|"percent"|"compact"|"duration"|"integer").
-- tremor_block (DEFAULT): { blockId:"<exact id from Tremor catalog>", category?:"KPIs"|"Charts"|"Monitoring"|"Breakdown"|"Narrative"|"Tables"|"Controls"|"Layout" }
+- tremor_block (DEFAULT): { blockId:"<exact id from Tremor catalog>", category?:"KPIs"|"Charts"|"Monitoring"|"Breakdown"|"Narrative"|"Tables"|"Controls"|"Layout", datasetKey?:"records", value?, target?, delta?, deltaLabel?, comparisonLabel?, sparkline?:number[], xKey?, nameKey?, valueKey?, series?:[{key,label}], columns?:[{key,label,format?,badge?}], segments?:[{label,value}], inlineData?:row[] }
 - kpi_card: { value, delta?:number (pure number e.g. 4.2 or -1.8, NEVER a string like "+4.2%"), deltaLabel?, deltaDirection:"up"|"down"|"neutral", goodDirection:"up"|"down", comparisonLabel?, sparkline?:number[], status:"positive"|"warning"|"negative"|"neutral" }
 - line|area|bar|horizontal_bar: { xKey, series:[{key,label,type?}], smooth?, showLegend?, inlineData:row[] }
 - donut|pie|funnel: { nameKey, valueKey, centerLabel?, showLegend?, inlineData:row[] }
