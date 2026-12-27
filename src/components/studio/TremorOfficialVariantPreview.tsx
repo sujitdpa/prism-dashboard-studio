@@ -464,12 +464,14 @@ export const TremorOfficialVariantPreview: React.FC<{
 
     const isBar = meta.categoryId === 'bar-charts' || (traits.has('bar') && !traits.has('area'));
     const isLine = meta.categoryId === 'line-charts' || (traits.has('line') && !traits.has('area'));
+    const isHorizontal = traits.has('horizontal_bars');
+    const isStacked = traits.has('stacked') || traits.has('percent_stack');
 
     return (
       <div className={fill ? 'flex h-full flex-col justify-between gap-2' : 'space-y-2'}>
         {renderChromeTop()}
-        {sLabels.length > 0 && (
-          <div className="flex flex-wrap items-center gap-3 text-[10px]" style={{ color: theme.colors.textSecondary }}>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]" style={{ color: theme.colors.textSecondary }}>
+          <div className="flex flex-wrap items-center gap-3">
             {sLabels.slice(0, 3).map((sl, idx) => (
               <span key={sl} className="inline-flex items-center gap-1">
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: theme.chartPalette[idx % theme.chartPalette.length] }} />
@@ -477,11 +479,45 @@ export const TremorOfficialVariantPreview: React.FC<{
               </span>
             ))}
           </div>
-        )}
-        {isBar ? (
+          {meta.unitSpec && (
+            <span className="rounded-md px-1.5 py-0.5 font-semibold tabular-nums" style={{ backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}>
+              {items[0]?.value || meta.unitSpec.sampleDisplay}
+            </span>
+          )}
+        </div>
+        {isHorizontal ? (
+          <div className="space-y-1.5">
+            {(items.length ? items.slice(0, 3) : [
+              { label: 'Core Tier', value: meta.unitSpec?.sampleDisplay || '72%' },
+              { label: 'Growth Tier', value: items[1]?.value || '54%' },
+              { label: 'Edge Tier', value: items[2]?.value || '38%' },
+            ]).map((it, idx) => {
+              const w = Math.max(24, Math.min(96, 86 - idx * 21));
+              return (
+                <div key={`${it.label}_${idx}`} className="flex items-center gap-2 text-[10px]">
+                  <span className="w-20 truncate" style={{ color: theme.colors.textMuted }}>{it.label}</span>
+                  <div className="h-2.5 flex-1 rounded-full overflow-hidden" style={{ backgroundColor: theme.colors.surfaceMuted }}>
+                    <div className="h-full rounded-full" style={{ width: `${w}%`, backgroundColor: theme.chartPalette[idx % theme.chartPalette.length] }} />
+                  </div>
+                  <span className="w-16 text-right font-semibold tabular-nums" style={{ color: theme.colors.text }}>{it.value || `${w}%`}</span>
+                </div>
+              );
+            })}
+          </div>
+        ) : isBar ? (
           <div className="flex h-20 items-end gap-2 px-1">
             {s1.slice(0, 6).map((val, idx) => {
               const max = Math.max(...s1, ...s2, 1);
+              if (isStacked) {
+                const topH = Math.max(10, Math.round((s2[idx] / (max * 1.6)) * 100));
+                const botH = Math.max(14, Math.round((val / (max * 1.6)) * 100));
+                return (
+                  <div key={idx} className="flex h-full flex-1 flex-col items-center justify-end">
+                    <div className="w-4 rounded-t-sm" style={{ height: `${topH}%`, backgroundColor: theme.chartPalette[1] }} />
+                    <div className="w-4" style={{ height: `${botH}%`, backgroundColor: theme.colors.primary }} />
+                  </div>
+                );
+              }
               return (
                 <div key={idx} className="flex h-full flex-1 items-end justify-center gap-0.5">
                   <div className="w-2.5 rounded-t-sm" style={{ height: `${Math.max(12, Math.round((val / max) * 100))}%`, backgroundColor: theme.colors.primary }} />
@@ -495,13 +531,13 @@ export const TremorOfficialVariantPreview: React.FC<{
         ) : (
           <svg viewBox="0 0 320 82" className={fill ? 'h-24 w-full flex-1' : 'h-20 w-full'} preserveAspectRatio="none" aria-hidden="true">
             {!isLine && (
-              <path d={`${buildSvgPolyline(s1, 320, 82)} L320,82 L0,82 Z`} fill={theme.chartPalette[0]} fillOpacity={0.22} />
+              <path d={`${buildSvgPolyline(s1, 320, 82)} L320,82 L0,82 Z`} fill={theme.chartPalette[0]} fillOpacity={isStacked ? 0.34 : 0.22} />
             )}
             <path d={buildSvgPolyline(s1, 320, 82)} fill="none" stroke={theme.chartPalette[0]} strokeWidth="2.2" vectorEffect="non-scaling-stroke" />
             {(sLabels.length > 1 || seed % 2 === 0) && (
               <>
                 {!isLine && (
-                  <path d={`${buildSvgPolyline(s2, 320, 82)} L320,82 L0,82 Z`} fill={theme.chartPalette[1]} fillOpacity={0.18} />
+                  <path d={`${buildSvgPolyline(s2, 320, 82)} L320,82 L0,82 Z`} fill={theme.chartPalette[1]} fillOpacity={isStacked ? 0.28 : 0.18} />
                 )}
                 <path d={buildSvgPolyline(s2, 320, 82)} fill="none" stroke={theme.chartPalette[1]} strokeWidth="1.8" strokeDasharray={isLine ? '4 3' : undefined} vectorEffect="non-scaling-stroke" />
               </>
@@ -595,24 +631,45 @@ export const TremorOfficialVariantPreview: React.FC<{
     meta.categoryId === 'table-actions' ||
     meta.categoryId === 'table-pagination'
   ) {
-    const tableCols = cols.length ? cols : ['Workspace', 'Owner', 'Usage', 'Status'];
+    const rawCols = cols.filter((c) => c.trim().length > 0);
+    const tableCols = rawCols.length ? rawCols : ['Entity', meta.unitSpec?.label.split(' ')[0] || 'Metric', 'Delta', 'Status'];
     const rowItems = items.length
       ? items.slice(0, 3)
       : [
-          { label: 'Northstar Ops', value: '$14,200', delta: 'Active' },
-          { label: 'Helios Core', value: '$9,850', delta: 'Active' },
-          { label: 'Kestrel Lab', value: '$4,120', delta: 'Pending' },
+          { label: 'Northstar Ops', value: meta.unitSpec?.sampleDisplay || '$14,200', delta: '+8.2%', positive: true },
+          { label: 'Helios Core', value: '$9,850', delta: '+3.1%', positive: true },
+          { label: 'Kestrel Lab', value: '$4,120', delta: '-1.4%', positive: false },
         ];
+    const hasCheckbox = traits.has('checkbox') || traits.has('bulk_checkbox');
+    const sortGlyph = traits.has('sort_arrows')
+      ? '↑↓'
+      : traits.has('sort_triangles')
+        ? '▾'
+        : traits.has('sort_chevrons')
+          ? '⌄'
+          : '';
+    const pagerRadius = traits.has('pill_pager') ? 'rounded-full' : 'rounded-md';
+
     return (
       <div className={fill ? 'flex h-full flex-col justify-between gap-2' : 'space-y-2'}>
         {renderChromeTop()}
-        {(meta.categoryId === 'table-actions' || traits.has('input')) && (
-          <div className="flex items-center justify-between gap-2 text-[10px]">
-            <span className="inline-flex items-center gap-1 rounded-md border px-2 py-1 flex-1" style={{ borderColor: theme.colors.border, color: theme.colors.textMuted }}>
-              <Search className="h-3 w-3" /> Filter rows…
-            </span>
+        {(meta.categoryId === 'table-actions' || traits.has('input') || traits.has('select_native')) && (
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+            {hasCheckbox ? (
+              <span
+                className="inline-flex items-center gap-1.5 rounded-md border px-2 py-1 font-semibold"
+                style={{ borderColor: theme.colors.primary, backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}
+              >
+                2 selected · {traits.has('row_actions') ? 'Archive / Export' : 'Bulk Edit'}
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 rounded-md border px-2 py-1 flex-1" style={{ borderColor: theme.colors.border, color: theme.colors.textMuted }}>
+                <Search className="h-3 w-3" /> Filter rows…
+              </span>
+            )}
             <span className="inline-flex items-center gap-1 rounded-md border px-2 py-1 font-medium" style={{ borderColor: theme.colors.border, color: theme.colors.textSecondary }}>
-              <SlidersHorizontal className="h-3 w-3" /> View
+              <SlidersHorizontal className="h-3 w-3" />
+              {traits.has('select_native') ? 'Region: All ▾' : traits.has('bulk_checkbox') ? 'Actions' : 'Columns'}
             </span>
           </div>
         )}
@@ -620,22 +677,49 @@ export const TremorOfficialVariantPreview: React.FC<{
           <table className="w-full text-left">
             <thead style={{ backgroundColor: theme.colors.surfaceMuted, color: theme.colors.textMuted }}>
               <tr>
-                {traits.has('checkbox') && <th className="w-6 px-2 py-1.5">☐</th>}
-                {tableCols.slice(0, 4).map((c) => (
-                  <th key={c} className="px-2.5 py-1.5 font-semibold truncate">{c}</th>
+                {hasCheckbox && <th className="w-6 px-2 py-1.5">☑</th>}
+                {tableCols.slice(0, 4).map((c, ci) => (
+                  <th key={`${c}_${ci}`} className="px-2.5 py-1.5 font-semibold truncate">
+                    {c}
+                    {sortGlyph && ci < 2 && <span className="ml-1 opacity-75">{sortGlyph}</span>}
+                  </th>
                 ))}
+                {traits.has('row_actions') && <th className="w-8 px-2 py-1.5 text-right">⋯</th>}
               </tr>
             </thead>
             <tbody>
               {rowItems.map((r, idx) => (
                 <tr key={`${r.label}_${idx}`} className="border-t" style={{ borderColor: theme.colors.border }}>
-                  {traits.has('checkbox') && <td className="px-2 py-1.5 opacity-60">☐</td>}
-                  <td className="px-2.5 py-1.5 font-medium" style={{ color: theme.colors.text }}>{r.label}</td>
+                  {hasCheckbox && <td className="px-2 py-1.5">{idx < 2 ? '☑' : '☐'}</td>}
+                  <td className="px-2.5 py-1.5 font-medium truncate max-w-[120px]" style={{ color: theme.colors.text }}>
+                    {r.label}
+                  </td>
                   {tableCols.slice(1, 4).map((c, ci) => (
-                    <td key={c} className="px-2.5 py-1.5 tabular-nums" style={{ color: theme.colors.textSecondary }}>
-                      {ci === 0 ? r.value || `${(idx + 2) * 18}%` : ci === 1 ? r.delta || 'Active' : `Row ${idx + 1}`}
+                    <td key={`${c}_${ci}`} className="px-2.5 py-1.5 tabular-nums" style={{ color: ci === 0 ? theme.colors.text : theme.colors.textSecondary }}>
+                      {ci === 0 ? (
+                        <span className="font-semibold">{r.value || meta.unitSpec?.sampleDisplay || `${(idx + 2) * 18}%`}</span>
+                      ) : ci === 1 ? (
+                        <span style={{ color: r.positive === false ? theme.colors.negative : theme.colors.positive }}>
+                          {r.delta || 'Active'}
+                        </span>
+                      ) : (
+                        <span
+                          className="rounded-full px-1.5 py-0.5 text-[9px] font-semibold"
+                          style={{
+                            backgroundColor: idx === 2 ? theme.colors.warningSoft : theme.colors.positiveSoft,
+                            color: idx === 2 ? theme.colors.warning : theme.colors.positive,
+                          }}
+                        >
+                          {idx === 2 ? 'Watch' : 'Live'}
+                        </span>
+                      )}
                     </td>
                   ))}
+                  {traits.has('row_actions') && (
+                    <td className="px-2 py-1.5 text-right opacity-70" style={{ color: theme.colors.textMuted }}>
+                      ✎ ×
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -643,10 +727,27 @@ export const TremorOfficialVariantPreview: React.FC<{
         </div>
         {(meta.categoryId === 'table-pagination' || traits.has('footer_link')) && (
           <div className="flex items-center justify-between text-[10px]" style={{ color: theme.colors.textMuted }}>
-            <span>Page {(seed % 3) + 1} of 12</span>
-            <div className="flex gap-1">
-              <span className="rounded border px-2 py-0.5" style={{ borderColor: theme.colors.border }}>Prev</span>
-              <span className="rounded border px-2 py-0.5" style={{ borderColor: theme.colors.border }}>Next</span>
+            <span>
+              {traits.has('row_count_pager')
+                ? `Showing 1–8 of ${64 + seed * 8}`
+                : `Page ${(seed % 4) + 1} of 12`}
+            </span>
+            <div className="flex items-center gap-1">
+              {traits.has('double_arrows') && (
+                <span className={`${pagerRadius} border px-1.5 py-0.5`} style={{ borderColor: theme.colors.border }}>«</span>
+              )}
+              <span className={`${pagerRadius} border px-2 py-0.5`} style={{ borderColor: theme.colors.border }}>‹</span>
+              {traits.has('numbered_pages') && (
+                <>
+                  <span className={`${pagerRadius} px-1.5 py-0.5 font-semibold`} style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>1</span>
+                  <span className={`${pagerRadius} border px-1.5 py-0.5`} style={{ borderColor: theme.colors.border }}>2</span>
+                  <span className="px-0.5">…</span>
+                </>
+              )}
+              <span className={`${pagerRadius} border px-2 py-0.5`} style={{ borderColor: theme.colors.border }}>›</span>
+              {traits.has('double_arrows') && (
+                <span className={`${pagerRadius} border px-1.5 py-0.5`} style={{ borderColor: theme.colors.border }}>»</span>
+              )}
             </div>
           </div>
         )}
@@ -820,20 +921,27 @@ export const TremorOfficialVariantPreview: React.FC<{
 
   // ── 7. Banners & Empty States ──────────────────────────────────────────
   if (meta.categoryId === 'banners') {
+    const isMuted = traits.has('muted_card');
     return (
       <div
         className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-xs"
-        style={{ borderColor: theme.colors.primary, backgroundColor: theme.colors.primarySoft, color: theme.colors.text }}
+        style={{
+          borderColor: isMuted ? theme.colors.borderStrong : theme.colors.primary,
+          backgroundColor: isMuted ? theme.colors.surfaceMuted : theme.colors.primarySoft,
+          color: theme.colors.text,
+        }}
       >
         <div className="flex items-center gap-2 min-w-0">
           <Bell className="h-3.5 w-3.5 shrink-0" style={{ color: theme.colors.primary }} />
           <div className="min-w-0">
             <div className="font-semibold truncate">{heading}</div>
-            {subtext && <div className="text-[10px] truncate" style={{ color: theme.colors.textSecondary }}>{subtext}</div>}
+            <div className="text-[10px] truncate" style={{ color: theme.colors.textSecondary }}>
+              {subtext || items[0]?.label || 'Operational bulletin'} {items[0]?.value ? `· ${items[0].value}` : ''}
+            </div>
           </div>
         </div>
         <span className="shrink-0 rounded-md px-2 py-1 text-[10px] font-semibold" style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>
-          Action
+          {traits.has('dark_accent') ? 'Review' : 'Action'}
         </span>
       </div>
     );
@@ -844,13 +952,29 @@ export const TremorOfficialVariantPreview: React.FC<{
       <div className={fill ? 'flex h-full flex-col justify-between' : ''}>
         {renderChromeTop()}
         <div
-          className="flex flex-col items-center justify-center rounded-lg border border-dashed px-4 py-5 text-center"
-          style={{ borderColor: theme.colors.borderStrong, backgroundColor: theme.colors.canvas }}
+          className="flex flex-col items-center justify-center rounded-lg border px-4 py-4 text-center"
+          style={{
+            borderStyle: traits.has('muted_card') ? 'solid' : 'dashed',
+            borderColor: theme.colors.borderStrong,
+            backgroundColor: traits.has('muted_card') ? theme.colors.surfaceMuted : theme.colors.canvas,
+          }}
         >
-          <Inbox className="h-5 w-5 opacity-55" style={{ color: theme.colors.textMuted }} />
+          <Inbox className="h-5 w-5 opacity-60" style={{ color: theme.colors.primary }} />
           <div className="mt-1.5 text-xs font-semibold" style={{ color: theme.colors.text }}>{heading}</div>
           <div className="mt-0.5 text-[10px] line-clamp-2" style={{ color: theme.colors.textMuted }}>
             {subtext || 'No data matches this selection yet.'}
+          </div>
+          <div className="mt-2 flex items-center gap-2">
+            {meta.unitSpec && (
+              <span className="rounded-full px-2 py-0.5 text-[9px] font-semibold tabular-nums" style={{ backgroundColor: theme.colors.surface, color: theme.colors.textSecondary }}>
+                {items[0]?.value || meta.unitSpec.sampleDisplay}
+              </span>
+            )}
+            {traits.has('action_button') && (
+              <span className="rounded-md px-2.5 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}>
+                + Create
+              </span>
+            )}
           </div>
         </div>
       </div>
@@ -901,16 +1025,30 @@ export const TremorOfficialVariantPreview: React.FC<{
 
   // ── 9. Billing & Usage, Pricing, Feature Sections, Grid Lists, Account, Onboarding, Monitoring, File Upload, Filterbar, Page Shells ──
   if (meta.categoryId === 'file-upload') {
+    const hasProgress = traits.has('progress_bar');
     return (
-      <div
-        className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed px-4 py-5 text-center"
-        style={{ borderColor: theme.colors.borderStrong, backgroundColor: theme.colors.canvas }}
-      >
-        <Upload className="h-5 w-5" style={{ color: theme.colors.primary }} />
-        <div className="mt-1.5 text-xs font-semibold" style={{ color: theme.colors.text }}>{heading}</div>
-        <div className="mt-0.5 text-[10px]" style={{ color: theme.colors.textMuted }}>
-          {subtext || 'Drop CSV, XLSX, or JSON files here'}
+      <div className={fill ? 'flex h-full flex-col justify-between gap-2' : 'space-y-2'}>
+        <div
+          className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed px-4 py-4 text-center"
+          style={{
+            borderColor: theme.colors.borderStrong,
+            backgroundColor: traits.has('muted_card') ? theme.colors.surfaceMuted : theme.colors.canvas,
+          }}
+        >
+          <Upload className="h-5 w-5" style={{ color: theme.colors.primary }} />
+          <div className="mt-1.5 text-xs font-semibold" style={{ color: theme.colors.text }}>{heading}</div>
+          <div className="mt-0.5 text-[10px]" style={{ color: theme.colors.textMuted }}>
+            {subtext || 'Drop CSV, XLSX, or JSON files here'}
+          </div>
         </div>
+        {hasProgress && (
+          <TremorProgressBar
+            value={Math.min(92, 48 + (seed % 4) * 12)}
+            label={items[0]?.label || 'dataset_export.csv'}
+            valueLabel={items[0]?.value || meta.unitSpec?.sampleDisplay || '64%'}
+            theme={theme}
+          />
+        )}
       </div>
     );
   }
@@ -927,26 +1065,33 @@ export const TremorOfficialVariantPreview: React.FC<{
       <div className={fill ? 'flex h-full flex-col justify-between gap-2' : 'space-y-2'}>
         {renderChromeTop()}
         {traits.has('progress_bar') && (
-          <TremorProgressBar value={Math.min(95, 35 + (seed % 4) * 15)} label={heading} theme={theme} />
+          <TremorProgressBar value={Math.min(95, 35 + (seed % 4) * 15)} label={heading} valueLabel={items[0]?.value || meta.unitSpec?.sampleDisplay} theme={theme} />
         )}
         <ol className="space-y-1.5 text-[11px]">
           {steps.map((st, idx) => {
             const done = st.positive ?? idx === 0;
             return (
-              <li key={`${st.label}_${idx}`} className="flex items-center gap-2">
-                <span
-                  className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border"
-                  style={{
-                    borderColor: done ? theme.colors.positive : theme.colors.borderStrong,
-                    backgroundColor: done ? theme.colors.positive : 'transparent',
-                    color: '#fff',
-                  }}
-                >
-                  {done && <Check className="h-2.5 w-2.5" />}
+              <li key={`${st.label}_${idx}`} className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2 min-w-0">
+                  <span
+                    className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border"
+                    style={{
+                      borderColor: done ? theme.colors.positive : theme.colors.borderStrong,
+                      backgroundColor: done ? theme.colors.positive : 'transparent',
+                      color: '#fff',
+                    }}
+                  >
+                    {done && <Check className="h-2.5 w-2.5" />}
+                  </span>
+                  <span className={done ? 'line-through opacity-60 truncate' : 'font-medium truncate'} style={{ color: theme.colors.text }}>
+                    {st.label}
+                  </span>
                 </span>
-                <span className={done ? 'line-through opacity-60 truncate' : 'font-medium truncate'} style={{ color: theme.colors.text }}>
-                  {st.label}
-                </span>
+                {st.value && (
+                  <span className="shrink-0 text-[10px] font-semibold tabular-nums" style={{ color: theme.colors.textMuted }}>
+                    {st.value}
+                  </span>
+                )}
               </li>
             );
           })}
@@ -957,13 +1102,14 @@ export const TremorOfficialVariantPreview: React.FC<{
 
   if (meta.categoryId === 'status-monitoring') {
     const barCount = 24;
+    const statusItems = items.slice(0, 2);
     return (
       <div className={fill ? 'flex h-full flex-col justify-between gap-2' : 'space-y-2'}>
         {renderChromeTop()}
         <div className="flex items-center justify-between text-xs">
           <span className="font-semibold truncate" style={{ color: theme.colors.text }}>{heading}</span>
           <span className="font-bold tabular-nums" style={{ color: theme.colors.positive }}>
-            {(99.4 + (seed % 5) * 0.11).toFixed(2)}%
+            {items[0]?.value || meta.unitSpec?.sampleDisplay || `${(99.4 + (seed % 5) * 0.11).toFixed(2)}%`}
           </span>
         </div>
         <div className="flex h-6 gap-0.5">
@@ -978,6 +1124,16 @@ export const TremorOfficialVariantPreview: React.FC<{
             );
           })}
         </div>
+        {statusItems.length > 0 && (
+          <div className="grid grid-cols-2 gap-1.5 text-[10px]">
+            {statusItems.map((si, idx) => (
+              <div key={`${si.label}_${idx}`} className="flex items-center justify-between rounded border px-2 py-1" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>
+                <span className="truncate" style={{ color: theme.colors.textMuted }}>{si.label}</span>
+                <span className="font-semibold tabular-nums" style={{ color: theme.colors.text }}>{si.value}</span>
+              </div>
+            ))}
+          </div>
+        )}
         {subtext && <div className="text-[10px] truncate" style={{ color: theme.colors.textMuted }}>{subtext}</div>}
       </div>
     );
@@ -985,16 +1141,17 @@ export const TremorOfficialVariantPreview: React.FC<{
 
   // ── 10. Chart Tooltips ─────────────────────────────────────────────────
   if (meta.categoryId === 'chart-tooltips') {
-    const tipSeries = series.length ? series.slice(0, 3) : ['Running', 'Completed'];
+    const tipSeries = series.length ? series.slice(0, 3) : items.length ? items.slice(0, 2).map((i) => i.label) : ['Running', 'Completed'];
     const bars = seededSeries(seed, 6, 36);
     const activeIdx = Math.min(4, 2 + (seed % 3));
     const maxVal = Math.max(...bars, 1);
+    const isDarkTip = traits.has('dark_accent') || seed % 5 === 0;
 
     return (
       <div className={fill ? 'flex h-full flex-col justify-between gap-2' : 'space-y-2'}>
         {renderChromeTop()}
         <div className="relative rounded-lg border p-2.5" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>
-          <div className="flex h-16 items-end gap-2 px-1">
+          <div className="flex h-14 items-end gap-2 px-1">
             {bars.map((val, idx) => (
               <div key={idx} className="flex h-full flex-1 items-end">
                 <div
@@ -1012,25 +1169,50 @@ export const TremorOfficialVariantPreview: React.FC<{
             className="mt-2 rounded-lg border px-2.5 py-2 text-[10px] shadow-sm"
             style={{
               borderColor: theme.colors.borderStrong,
-              backgroundColor: seed % 4 === 0 ? theme.colors.text : theme.colors.surface,
-              color: seed % 4 === 0 ? theme.colors.canvas : theme.colors.text,
+              backgroundColor: isDarkTip ? theme.colors.text : theme.colors.surface,
+              color: isDarkTip ? theme.colors.canvas : theme.colors.text,
             }}
           >
             <div className="flex items-center justify-between border-b pb-1 font-semibold" style={{ borderColor: theme.colors.border }}>
               <span>{subtext || 'Oct 2024'}</span>
-              <span className="opacity-70">Hover</span>
+              <span className="opacity-75 tabular-nums">{items[0]?.value || meta.unitSpec?.sampleDisplay || 'Hover'}</span>
             </div>
-            <div className="mt-1.5 space-y-1">
-              {tipSeries.map((lbl, idx) => (
-                <div key={lbl} className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 truncate">
-                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: theme.chartPalette[idx % theme.chartPalette.length] }} />
-                    <span className="truncate">{lbl}</span>
-                  </span>
-                  <span className="font-bold tabular-nums">{(seed * 19 + idx * 47 + 84).toLocaleString()}</span>
-                </div>
-              ))}
+            <div className="mt-1.5 flex items-center gap-2.5">
+              {traits.has('progress_circle') && (
+                <TremorProgressCircle value={Math.min(95, 58 + (seed % 4) * 9)} size={34} strokeWidth={4} theme={theme} />
+              )}
+              {traits.has('donut') && (
+                <span
+                  className="h-7 w-7 shrink-0 rounded-full border-4"
+                  style={{ borderColor: `${theme.chartPalette[0]} ${theme.chartPalette[1]} ${theme.chartPalette[2]} ${theme.chartPalette[0]}` }}
+                />
+              )}
+              <div className="min-w-0 flex-1 space-y-1">
+                {tipSeries.map((lbl, idx) => (
+                  <div key={`${lbl}_${idx}`} className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 truncate">
+                      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: theme.chartPalette[idx % theme.chartPalette.length] }} />
+                      <span className="truncate">{lbl}</span>
+                    </span>
+                    <span className="font-bold tabular-nums">
+                      {items[idx]?.value || (idx === 0 ? meta.unitSpec?.sampleDisplay : undefined) || `${(seed * 19 + idx * 47 + 84).toLocaleString()}`}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
+            {traits.has('category_bar') && (
+              <div className="mt-1.5">
+                <TremorCategoryBar
+                  segments={[
+                    { label: tipSeries[0] || 'A', value: 58 },
+                    { label: tipSeries[1] || 'B', value: 42 },
+                  ]}
+                  markerPct={65}
+                  theme={theme}
+                />
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -1264,10 +1446,12 @@ export const TremorOfficialVariantPreview: React.FC<{
   const listCards = items.length
     ? items.slice(0, 3)
     : [
-        { label: heading, value: 'Active', delta: undefined },
+        { label: heading, value: meta.unitSpec?.sampleDisplay || 'Active', delta: undefined },
         { label: 'Workspace B', value: 'Configured', delta: undefined },
         { label: 'Workspace C', value: 'Synced', delta: undefined },
       ];
+  const isFilledIcon = traits.has('icon_filled') || traits.has('brand_cards');
+  const isOutlinedIcon = traits.has('icon_outlined');
 
   return (
     <div className={fill ? 'flex h-full flex-col justify-between gap-2' : 'space-y-2'}>
@@ -1282,19 +1466,36 @@ export const TremorOfficialVariantPreview: React.FC<{
           <div
             key={`${it.label}_${idx}`}
             className="flex flex-col justify-between rounded-lg border p-2.5 text-[11px]"
-            style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}
+            style={{
+              borderColor: theme.colors.border,
+              backgroundColor: traits.has('muted_card') ? theme.colors.surfaceMuted : theme.colors.canvas,
+            }}
           >
-            <div className="flex items-center gap-1.5">
-              {meta.categoryId === 'feature-sections' && (
-                <Sparkles className="h-3 w-3 shrink-0" style={{ color: theme.colors.primary }} />
+            <div className="flex items-center justify-between gap-1.5">
+              <div className="flex items-center gap-1.5 min-w-0">
+                {(meta.categoryId === 'feature-sections' || isFilledIcon || isOutlinedIcon) && (
+                  <span
+                    className="flex h-4 w-4 shrink-0 items-center justify-center rounded-md text-[9px] font-bold"
+                    style={{
+                      backgroundColor: isFilledIcon ? theme.chartPalette[idx % theme.chartPalette.length] : theme.colors.primarySoft,
+                      color: isFilledIcon ? '#fff' : theme.colors.primary,
+                      border: isOutlinedIcon ? `1px solid ${theme.colors.borderStrong}` : undefined,
+                    }}
+                  >
+                    {it.label[0]?.toUpperCase() || <Sparkles className="h-2.5 w-2.5" />}
+                  </span>
+                )}
+                <span className="font-semibold truncate" style={{ color: theme.colors.text }}>{it.label}</span>
+              </div>
+              {traits.has('action_menu') && (
+                <span className="text-[10px] opacity-60" style={{ color: theme.colors.textMuted }}>⋯</span>
               )}
-              <span className="font-semibold truncate" style={{ color: theme.colors.text }}>{it.label}</span>
             </div>
             {(it.value || it.delta) && (
-              <div className="mt-1 flex items-center justify-between gap-1 text-[10px]" style={{ color: theme.colors.textMuted }}>
-                <span className="truncate">{it.value || ''}</span>
+              <div className="mt-1.5 flex items-center justify-between gap-1 text-[10px]" style={{ color: theme.colors.textMuted }}>
+                <span className="font-semibold tabular-nums truncate" style={{ color: theme.colors.text }}>{it.value || ''}</span>
                 {it.delta && (
-                  <span className="rounded px-1 py-0.5 text-[9px] font-semibold" style={{ backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}>
+                  <span className="rounded px-1 py-0.5 text-[9px] font-semibold tabular-nums" style={{ backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}>
                     {it.delta}
                   </span>
                 )}

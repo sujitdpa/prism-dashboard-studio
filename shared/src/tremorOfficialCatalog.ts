@@ -1,6 +1,6 @@
 // Auto-generated from official MIT-licensed tremorlabs/tremor-blocks repository
 // Copyright (c) 2025 Tremor Labs, Inc. (MIT License — see /tremor-blocks/LICENSE.md)
-import type { TremorCatalogCategory } from './tremorCatalog.js';
+import type { TremorCatalogCategory, TremorUnitSpec } from './tremorCatalog.js';
 
 export interface OfficialTremorCategoryMeta {
   id: string;
@@ -41,6 +41,7 @@ export interface OfficialTremorBlockMeta {
   defaultW: number;
   defaultH: number;
   hasCharts: boolean;
+  unitSpec: TremorUnitSpec;
   variant?: OfficialTremorVariant;
 }
 
@@ -335,27 +336,42 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Filterbar",
     "prismCategory": "Controls",
     "previewBlockId": "filterbar_control",
-    "description": "Filterbar 1 (Free workspace, Pro workspace, Enterprise workspace) — filter select",
+    "description": "Filterbar 1 — Free workspace (223), Pro workspace (350) · Unit: Count (#) · select, dark accent",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
     "variant": {
       "traits": [
-        "select"
+        "select",
+        "dark_accent"
       ],
       "items": [
         {
           "label": "Free workspace",
-          "value": "free-workspace"
+          "value": "223",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
           "label": "Pro workspace",
-          "value": "pro-workspace"
+          "value": "350",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
-          "label": "Enterprise workspace"
+          "label": "Enterprise workspace",
+          "value": "477",
+          "delta": "-10.3%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "integer_count",
+      "label": "Count (#)",
+      "valueFormat": "integer",
+      "unit": "items",
+      "sampleDisplay": "1,248"
     }
   },
   {
@@ -365,29 +381,43 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Filterbar",
     "prismCategory": "Controls",
     "previewBlockId": "filterbar_control",
-    "description": "Filterbar 2 (Emma Callister, John Mayer, Lena Stone) — toggle switch, filter select",
+    "description": "Filterbar 2 — Emma Callister ($76K), John Mayer ($105.0K) · Unit: USD ($) · switch, select",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
     "variant": {
       "traits": [
         "switch",
-        "select"
+        "select",
+        "dark_accent"
       ],
       "items": [
         {
           "label": "Emma Callister",
-          "value": "emma-callister"
+          "value": "$76K",
+          "delta": "+5.4%",
+          "positive": true
         },
         {
           "label": "John Mayer",
-          "value": "john-mayer"
+          "value": "$105.0K",
+          "delta": "-8.9%",
+          "positive": false
         },
         {
           "label": "Lena Stone",
-          "value": "lena-stone"
+          "value": "$134K",
+          "delta": "+12.4%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -397,32 +427,47 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Filterbar",
     "prismCategory": "Controls",
     "previewBlockId": "filterbar_control",
-    "description": "Filterbar 3 (Line chart, Bar chart, Donut chart) — filter select",
+    "description": "Filterbar 3 — Line chart (71.3%), Bar chart (90.3%) · Unit: Percent (%) · select, donut",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
     "variant": {
       "traits": [
-        "select"
+        "select",
+        "donut"
       ],
       "items": [
         {
           "label": "Line chart",
-          "value": "line-chart"
+          "value": "71.3%",
+          "delta": "-7.5%",
+          "positive": false
         },
         {
           "label": "Bar chart",
-          "value": "bar-chart"
+          "value": "90.3%",
+          "delta": "+11.0%",
+          "positive": true
         },
         {
           "label": "Donut chart",
-          "value": "donut-chart"
+          "value": "45.3%",
+          "delta": "+1.9%",
+          "positive": true
         },
         {
           "label": "Scatter chart",
-          "value": "scatter-chart"
+          "value": "64.3%",
+          "delta": "-5.4%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -432,17 +477,30 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Filterbar",
     "prismCategory": "Controls",
     "previewBlockId": "filterbar_control",
-    "description": "Filterbar 4 (Today)",
+    "description": "Filterbar 4 — Today (94.0K) · Unit: Volume (K/M) · dark accent, muted card",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
     "variant": {
-      "traits": [],
+      "traits": [
+        "dark_accent",
+        "muted_card",
+        "input"
+      ],
       "items": [
         {
-          "label": "Today"
+          "label": "Today",
+          "value": "94.0K",
+          "delta": "+9.6%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "compact_count",
+      "label": "Volume (K/M)",
+      "valueFormat": "compact",
+      "sampleDisplay": "184.2K"
     }
   },
   {
@@ -452,28 +510,44 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Filterbar",
     "prismCategory": "Controls",
     "previewBlockId": "filterbar_control",
-    "description": "Filterbar 5 (Week to Date, Month to Date, Year to Date) — filter select",
+    "description": "Filterbar 5 — Week to Date (163 ms), Month to Date (194 ms) · Unit: Latency (ms) · select, dark accent",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
     "variant": {
       "traits": [
-        "select"
+        "select",
+        "dark_accent",
+        "muted_card",
+        "input"
       ],
       "items": [
         {
           "label": "Week to Date",
-          "value": "week-to-date"
+          "value": "163 ms",
+          "delta": "+11.7%",
+          "positive": true
         },
         {
           "label": "Month to Date",
-          "value": "month-to-date"
+          "value": "194 ms",
+          "delta": "-2.6%",
+          "positive": false
         },
         {
           "label": "Year to Date",
-          "value": "year-to-date"
+          "value": "225 ms",
+          "delta": "+6.1%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_ms",
+      "label": "Latency (ms)",
+      "valueFormat": "duration",
+      "unit": "ms",
+      "sampleDisplay": "142 ms"
     }
   },
   {
@@ -483,26 +557,49 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Filterbar",
     "prismCategory": "Controls",
     "previewBlockId": "filterbar_control",
-    "description": "Filterbar 6 (test_workspace_us_west_01, live_workspace_frankfurt_02, live_workspace_zurich_01)",
+    "description": "Filterbar 6 — test_workspace_us_west_01 (€90.0K), live_workspace_frankfurt_02 (€113.0K) · Unit: EUR (€) · sort chevrons, action menu",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
     "variant": {
-      "traits": [],
+      "traits": [
+        "sort_chevrons",
+        "action_menu",
+        "dark_accent"
+      ],
       "items": [
         {
-          "label": "test_workspace_us_west_01"
+          "label": "test_workspace_us_west_01",
+          "value": "€90.0K",
+          "delta": "-1.2%",
+          "positive": false
         },
         {
-          "label": "live_workspace_frankfurt_02"
+          "label": "live_workspace_frankfurt_02",
+          "value": "€113.0K",
+          "delta": "+4.7%",
+          "positive": true
         },
         {
-          "label": "live_workspace_zurich_01"
+          "label": "live_workspace_zurich_01",
+          "value": "€136.0K",
+          "delta": "+8.2%",
+          "positive": true
         },
         {
-          "label": "ecommerce_analytics_api"
+          "label": "ecommerce_analytics_api",
+          "value": "€159.0K",
+          "delta": "-11.7%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_eur",
+      "label": "EUR (€)",
+      "valueFormat": "currency",
+      "unit": "EUR",
+      "sampleDisplay": "€84.2K"
     }
   },
   {
@@ -512,12 +609,45 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Filterbar",
     "prismCategory": "Controls",
     "previewBlockId": "filterbar_control",
-    "description": "Filterbar 7",
+    "description": "Filterbar 7 — Vector Index (365 GB), Object Bucket (436 GB) · Unit: Storage (GB) · bulk checkbox, action menu",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
     "variant": {
-      "traits": []
+      "traits": [
+        "bulk_checkbox",
+        "action_menu",
+        "dark_accent",
+        "muted_card",
+        "input"
+      ],
+      "items": [
+        {
+          "label": "Vector Index",
+          "value": "365 GB",
+          "delta": "+3.6%",
+          "positive": true
+        },
+        {
+          "label": "Object Bucket",
+          "value": "436 GB",
+          "delta": "-5.4%",
+          "positive": false
+        },
+        {
+          "label": "Audit Logs",
+          "value": "507 GB",
+          "delta": "+7.2%",
+          "positive": true
+        }
+      ]
+    },
+    "unitSpec": {
+      "kind": "storage_gb",
+      "label": "Storage (GB)",
+      "valueFormat": "compact",
+      "unit": "GB",
+      "sampleDisplay": "428 GB"
     }
   },
   {
@@ -527,29 +657,50 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Filterbar",
     "prismCategory": "Controls",
     "previewBlockId": "filterbar_control",
-    "description": "Filterbar 8 (alphabetical, Reverse alphabetical, Created at)",
+    "description": "Filterbar 8 — alphabetical (2,308 req/s), Reverse alphabetical (2,727 req/s) · Unit: Rate (req/s) · action menu, dark accent",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
     "variant": {
-      "traits": [],
+      "traits": [
+        "action_menu",
+        "dark_accent",
+        "muted_card",
+        "input"
+      ],
       "items": [
         {
           "label": "alphabetical",
-          "value": "alphabetical"
+          "value": "2,308 req/s",
+          "delta": "+5.4%",
+          "positive": true
         },
         {
-          "label": "Reverse alphabetical"
+          "label": "Reverse alphabetical",
+          "value": "2,727 req/s",
+          "delta": "-8.9%",
+          "positive": false
         },
         {
           "label": "Created at",
-          "value": "created-at"
+          "value": "3,146 req/s",
+          "delta": "+12.4%",
+          "positive": true
         },
         {
           "label": "Last day",
-          "value": "last-day"
+          "value": "3,565 req/s",
+          "delta": "+3.3%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "throughput_rps",
+      "label": "Rate (req/s)",
+      "valueFormat": "integer",
+      "unit": "req/s",
+      "sampleDisplay": "3,840 req/s"
     }
   },
   {
@@ -559,12 +710,45 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Filterbar",
     "prismCategory": "Controls",
     "previewBlockId": "filterbar_control",
-    "description": "Filterbar 9",
+    "description": "Filterbar 9 — API Gateway SLA (99.73%), Auth Cluster (99.86%) · Unit: Uptime SLA (%) · bulk checkbox, action menu",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
     "variant": {
-      "traits": []
+      "traits": [
+        "bulk_checkbox",
+        "action_menu",
+        "dark_accent",
+        "muted_card",
+        "input"
+      ],
+      "items": [
+        {
+          "label": "API Gateway SLA",
+          "value": "99.73%",
+          "delta": "+9.6%",
+          "positive": true
+        },
+        {
+          "label": "Auth Cluster",
+          "value": "99.86%",
+          "delta": "+1.8%",
+          "positive": true
+        },
+        {
+          "label": "Edge CDN",
+          "value": "99.10%",
+          "delta": "+3.6%",
+          "positive": true
+        }
+      ]
+    },
+    "unitSpec": {
+      "kind": "sla_uptime",
+      "label": "Uptime SLA (%)",
+      "valueFormat": "percent",
+      "unit": "sla",
+      "sampleDisplay": "99.98%"
     }
   },
   {
@@ -574,32 +758,52 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Filterbar",
     "prismCategory": "Controls",
     "previewBlockId": "filterbar_control",
-    "description": "Filterbar 10 (Last day, Last 15 days, Last 30 days) — date picker",
+    "description": "Filterbar 10 — Last day (64 pts), Last 15 days (73 pts) · Unit: Score (/100) · date picker, sort chevrons",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
     "variant": {
       "traits": [
-        "date_picker"
+        "date_picker",
+        "sort_chevrons",
+        "action_menu",
+        "dark_accent",
+        "muted_card",
+        "input"
       ],
       "items": [
         {
           "label": "Last day",
-          "value": "last-day"
+          "value": "64 pts",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
           "label": "Last 15 days",
-          "value": "last-15-days"
+          "value": "73 pts",
+          "delta": "+13.1%",
+          "positive": true
         },
         {
           "label": "Last 30 days",
-          "value": "last-30-days"
+          "value": "82 pts",
+          "delta": "-4.0%",
+          "positive": false
         },
         {
           "label": "Last 60 days",
-          "value": "last-60-days"
+          "value": "91 pts",
+          "delta": "+7.5%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "score_pts",
+      "label": "Score (/100)",
+      "valueFormat": "integer",
+      "unit": "pts",
+      "sampleDisplay": "86 pts"
     }
   },
   {
@@ -609,7 +813,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Filterbar",
     "prismCategory": "Controls",
     "previewBlockId": "filterbar_control",
-    "description": "Filterbar 11 (Switzerland, Germany, Austria) — filter select, date picker",
+    "description": "Filterbar 11 — Switzerland (2.7x), Germany (3.4x) · Unit: Multiplier (x) · select, multi col",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
@@ -617,26 +821,42 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "select",
         "multi_col",
-        "date_picker"
+        "date_picker",
+        "dark_accent"
       ],
       "items": [
         {
           "label": "Switzerland",
-          "value": "switzerland"
+          "value": "2.7x",
+          "delta": "+11.7%",
+          "positive": true
         },
         {
           "label": "Germany",
-          "value": "germany"
+          "value": "3.4x",
+          "delta": "-2.6%",
+          "positive": false
         },
         {
           "label": "Austria",
-          "value": "austria"
+          "value": "4.1x",
+          "delta": "+6.1%",
+          "positive": true
         },
         {
           "label": "Italy",
-          "value": "italy"
+          "value": "4.8x",
+          "delta": "+9.6%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "multiplier_x",
+      "label": "Multiplier (x)",
+      "valueFormat": "number",
+      "unit": "x",
+      "sampleDisplay": "3.4x"
     }
   },
   {
@@ -646,7 +866,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Filterbar",
     "prismCategory": "Controls",
     "previewBlockId": "filterbar_control",
-    "description": "Filterbar 12 (Address, Product_id, Amount) — filter select, date picker",
+    "description": "Filterbar 12 — Address (£175.0K), Product_id (£204.0K) · Unit: GBP (£) · select, multi col",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
@@ -655,26 +875,45 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "select",
         "input",
         "multi_col",
-        "date_picker"
+        "date_picker",
+        "dark_accent",
+        "muted_card",
+        "action_button",
+        "icon_outlined"
       ],
       "items": [
         {
           "label": "Address",
-          "value": "address"
+          "value": "£175.0K",
+          "delta": "-1.2%",
+          "positive": false
         },
         {
           "label": "Product_id",
-          "value": "product_id"
+          "value": "£204.0K",
+          "delta": "+4.7%",
+          "positive": true
         },
         {
           "label": "Amount",
-          "value": "amount"
+          "value": "£233.0K",
+          "delta": "+8.2%",
+          "positive": true
         },
         {
           "label": "Status",
-          "value": "status"
+          "value": "£22.0K",
+          "delta": "-11.7%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_gbp",
+      "label": "GBP (£)",
+      "valueFormat": "currency",
+      "unit": "GBP",
+      "sampleDisplay": "£64.5K"
     }
   },
   {
@@ -684,7 +923,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Filterbar",
     "prismCategory": "Controls",
     "previewBlockId": "filterbar_control",
-    "description": "Filterbar 13 (Booking amount, Transaction ID, Acquisition costs) — filter select, date picker",
+    "description": "Filterbar 13 — Booking amount (2.1m), Transaction ID (3.2m) · Unit: Duration (m/h) · select, multi col",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
@@ -693,25 +932,43 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "select",
         "input",
         "multi_col",
-        "date_picker"
+        "date_picker",
+        "dark_accent",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "Booking amount",
-          "value": "booking-amount"
+          "value": "2.1m",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
           "label": "Transaction ID",
-          "value": "transaction-id"
+          "value": "3.2m",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
-          "label": "Acquisition costs"
+          "label": "Acquisition costs",
+          "value": "4.3m",
+          "delta": "-10.3%",
+          "positive": false
         },
         {
           "label": "Number of guests",
-          "value": "number-of-guests"
+          "value": "5.4m",
+          "delta": "+1.2%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_time",
+      "label": "Duration (m/h)",
+      "valueFormat": "duration",
+      "sampleDisplay": "4.2m"
     }
   },
   {
@@ -721,28 +978,44 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Filterbar",
     "prismCategory": "Controls",
     "previewBlockId": "filterbar_control",
-    "description": "Filterbar 14 (Developer, Designer, Manager) — filter select",
+    "description": "Filterbar 14 — Developer (10 seats), Designer (21 seats) · Unit: Seats (#) · select, sort chevrons",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
     "variant": {
       "traits": [
-        "select"
+        "select",
+        "sort_chevrons",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "Developer",
-          "value": "Developer"
+          "value": "10 seats",
+          "delta": "+5.4%",
+          "positive": true
         },
         {
           "label": "Designer",
-          "value": "Designer"
+          "value": "21 seats",
+          "delta": "-8.9%",
+          "positive": false
         },
         {
           "label": "Manager",
-          "value": "Manager"
+          "value": "32 seats",
+          "delta": "+12.4%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "seats_quota",
+      "label": "Seats (#)",
+      "valueFormat": "integer",
+      "unit": "seats",
+      "sampleDisplay": "18 seats"
     }
   },
   {
@@ -752,33 +1025,51 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Filterbar",
     "prismCategory": "Controls",
     "previewBlockId": "filterbar_control",
-    "description": "Filterbar 15 (Greater than, Less than, Equal to) — filter select",
+    "description": "Filterbar 15 — Greater than ($297K), Less than ($326.0K) · Unit: USD ($) · select, sort chevrons",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
     "variant": {
       "traits": [
         "select",
-        "input"
+        "input",
+        "sort_chevrons",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "Greater than",
-          "value": "greater-than"
+          "value": "$297K",
+          "delta": "-7.5%",
+          "positive": false
         },
         {
           "label": "Less than",
-          "value": "less-than"
+          "value": "$326.0K",
+          "delta": "+11.0%",
+          "positive": true
         },
         {
           "label": "Equal to",
-          "value": "equal-to"
+          "value": "$355K",
+          "delta": "+1.9%",
+          "positive": true
         },
         {
           "label": "Between",
-          "value": "is-between"
+          "value": "$384.0K",
+          "delta": "-5.4%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -788,32 +1079,50 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Filterbar",
     "prismCategory": "Controls",
     "previewBlockId": "filterbar_control",
-    "description": "Filterbar 16 (Engineering, Marketing, Sales) — row checkboxes",
+    "description": "Filterbar 16 — Engineering (48.7%), Marketing (67.7%) · Unit: Percent (%) · checkbox, sort chevrons",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
     "variant": {
       "traits": [
-        "checkbox"
+        "checkbox",
+        "sort_chevrons",
+        "bulk_checkbox",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "Engineering",
-          "value": "Engineering"
+          "value": "48.7%",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
           "label": "Marketing",
-          "value": "Marketing"
+          "value": "67.7%",
+          "delta": "+13.1%",
+          "positive": true
         },
         {
           "label": "Sales",
-          "value": "Sales"
+          "value": "86.7%",
+          "delta": "-4.0%",
+          "positive": false
         },
         {
           "label": "Human Resources",
-          "value": "Human Resources"
+          "value": "41.7%",
+          "delta": "+7.5%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -823,7 +1132,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "File Upload",
     "prismCategory": "Controls",
     "previewBlockId": "file_upload_dropzone",
-    "description": "Set up your first workspace (Workspace name)",
+    "description": "Set up your first workspace — Workspace name (2.2m) · Unit: Duration (m/h)",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -831,13 +1140,23 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Set up your first workspace",
       "subtext": "You are only allowed to upload CSV, XLSX or XLS files.",
       "traits": [
-        "input"
+        "input",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Workspace name"
+          "label": "Workspace name",
+          "value": "2.2m",
+          "delta": "+3.3%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_time",
+      "label": "Duration (m/h)",
+      "valueFormat": "duration",
+      "sampleDisplay": "4.2m"
     }
   },
   {
@@ -847,7 +1166,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "File Upload",
     "prismCategory": "Controls",
     "previewBlockId": "file_upload_dropzone",
-    "description": "Set up your first cloud storage (Bucket name, Visibility, File(s) upload) — filter select, summary breakdown",
+    "description": "Set up your first cloud storage — Bucket name (306), Visibility (433) · Unit: Count (#) · select, summary list",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -856,22 +1175,45 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "select",
         "input",
-        "summary_list"
+        "summary_list",
+        "row_actions",
+        "select_native",
+        "dark_accent",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Bucket name"
+          "label": "Bucket name",
+          "value": "306",
+          "delta": "+5.4%",
+          "positive": true
         },
         {
-          "label": "Visibility"
+          "label": "Visibility",
+          "value": "433",
+          "delta": "-8.9%",
+          "positive": false
         },
         {
-          "label": "File(s) upload"
+          "label": "File(s) upload",
+          "value": "560",
+          "delta": "+12.4%",
+          "positive": true
         },
         {
-          "label": "Upload"
+          "label": "Upload",
+          "value": "687",
+          "delta": "+3.3%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "integer_count",
+      "label": "Count (#)",
+      "valueFormat": "integer",
+      "unit": "items",
+      "sampleDisplay": "1,248"
     }
   },
   {
@@ -881,7 +1223,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "File Upload",
     "prismCategory": "Controls",
     "previewBlockId": "file_upload_dropzone",
-    "description": "File Upload (Upload) — ProgressBar, badges",
+    "description": "File Upload — Upload (29 seats) · Unit: Seats (#) · progress bar, badge",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -890,13 +1232,26 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Drag and drop or",
       "traits": [
         "progress_bar",
-        "badge"
+        "badge",
+        "dark_accent",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Upload"
+          "label": "Upload",
+          "value": "29 seats",
+          "delta": "-7.5%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "seats_quota",
+      "label": "Seats (#)",
+      "valueFormat": "integer",
+      "unit": "seats",
+      "sampleDisplay": "18 seats"
     }
   },
   {
@@ -906,7 +1261,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "File Upload",
     "prismCategory": "Controls",
     "previewBlockId": "file_upload_dropzone",
-    "description": "File Upload (Upload) — badges",
+    "description": "File Upload — Upload ($110K) · Unit: USD ($) · badge, dark accent",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -914,13 +1269,26 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "File Upload",
       "subtext": "Drag and drop or",
       "traits": [
-        "badge"
+        "badge",
+        "dark_accent",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Upload"
+          "label": "Upload",
+          "value": "$110K",
+          "delta": "+9.6%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -930,7 +1298,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "File Upload",
     "prismCategory": "Controls",
     "previewBlockId": "file_upload_dropzone",
-    "description": "File Upload — ProgressBar, summary breakdown",
+    "description": "File Upload — Conversion Rate (33.5%), Net Retention (52.5%) · Unit: Percent (%) · progress bar, summary list",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -939,8 +1307,35 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Drag and drop or",
       "traits": [
         "progress_bar",
-        "summary_list"
+        "summary_list",
+        "row_actions"
+      ],
+      "items": [
+        {
+          "label": "Conversion Rate",
+          "value": "33.5%",
+          "delta": "+7.2%",
+          "positive": true
+        },
+        {
+          "label": "Net Retention",
+          "value": "52.5%",
+          "delta": "+9.0%",
+          "positive": true
+        },
+        {
+          "label": "Gross Margin",
+          "value": "71.5%",
+          "delta": "+10.8%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -950,7 +1345,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "File Upload",
     "prismCategory": "Controls",
     "previewBlockId": "file_upload_dropzone",
-    "description": "File Upload (Upload) — badges (Layout #06)",
+    "description": "File Upload — Upload (186 ms) · Unit: Latency (ms) · badge, muted card",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -958,13 +1353,25 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "File Upload",
       "subtext": "Drag and drop or",
       "traits": [
-        "badge"
+        "badge",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Upload"
+          "label": "Upload",
+          "value": "186 ms",
+          "delta": "-1.2%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_ms",
+      "label": "Latency (ms)",
+      "valueFormat": "duration",
+      "unit": "ms",
+      "sampleDisplay": "142 ms"
     }
   },
   {
@@ -974,7 +1381,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "File Upload",
     "prismCategory": "Controls",
     "previewBlockId": "file_upload_dropzone",
-    "description": "File Upload (Upload) — ProgressBar, badges (Layout #07)",
+    "description": "File Upload — Upload (151.0K) · Unit: Volume (K/M) · progress bar, badge",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -983,13 +1390,25 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Drag and drop or",
       "traits": [
         "progress_bar",
-        "badge"
+        "badge",
+        "dark_accent",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Upload"
+          "label": "Upload",
+          "value": "151.0K",
+          "delta": "+3.3%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "compact_count",
+      "label": "Volume (K/M)",
+      "valueFormat": "compact",
+      "sampleDisplay": "184.2K"
     }
   },
   {
@@ -999,36 +1418,45 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Table Actions",
     "prismCategory": "Tables",
     "previewBlockId": "table_actions_pagination",
-    "description": "Table Action 1 (sales_by_day_api, marketing_campaign, sales_campaign)",
+    "description": "Table Action 1 — sales_by_day_api ($59K), marketing_campaign ($88.0K) · Unit: USD ($) · table, sort chevrons",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
     "variant": {
       "traits": [
-        "table"
+        "table",
+        "sort_chevrons",
+        "muted_card"
       ],
       "items": [
         {
           "label": "sales_by_day_api",
-          "value": "99%",
+          "value": "$59K",
           "delta": "live"
         },
         {
           "label": "marketing_campaign",
-          "value": "80%",
+          "value": "$88.0K",
           "delta": "live"
         },
         {
           "label": "sales_campaign",
-          "value": "80%",
+          "value": "$117K",
           "delta": "live"
         },
         {
           "label": "development_env",
-          "value": "60%",
+          "value": "$146.0K",
           "delta": "live"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -1038,36 +1466,45 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Table Actions",
     "prismCategory": "Tables",
     "previewBlockId": "table_actions_pagination",
-    "description": "Table Action 2 (sales_by_day_api, marketing_campaign, sales_campaign)",
+    "description": "Table Action 2 — sales_by_day_api ($76K), marketing_campaign ($105.0K) · Unit: USD ($) · table, sort arrows",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
     "variant": {
       "traits": [
-        "table"
+        "table",
+        "sort_arrows",
+        "muted_card"
       ],
       "items": [
         {
           "label": "sales_by_day_api",
-          "value": "99%",
+          "value": "$76K",
           "delta": "live"
         },
         {
           "label": "marketing_campaign",
-          "value": "80%",
+          "value": "$105.0K",
           "delta": "live"
         },
         {
           "label": "sales_campaign",
-          "value": "80%",
+          "value": "$134K",
           "delta": "live"
         },
         {
           "label": "development_env",
-          "value": "60%",
+          "value": "$163.0K",
           "delta": "live"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -1077,13 +1514,15 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Table Actions",
     "prismCategory": "Tables",
     "previewBlockId": "table_actions_pagination",
-    "description": "Table Action 3 (sales_by_day_api, marketing_campaign, sales_campaign)",
+    "description": "Table Action 3 — sales_by_day_api (99%), marketing_campaign (80%) · Unit: Percent (%) · table, sort triangles",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
     "variant": {
       "traits": [
-        "table"
+        "table",
+        "sort_triangles",
+        "muted_card"
       ],
       "items": [
         {
@@ -1107,6 +1546,12 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
           "delta": "live"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -1116,7 +1561,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Table Actions",
     "prismCategory": "Tables",
     "previewBlockId": "table_actions_pagination",
-    "description": "Table Action 4 (sales_by_day_api, marketing_campaign, sales_campaign) — filter select, row checkboxes",
+    "description": "Table Action 4 — sales_by_day_api (140 ms), marketing_campaign (171 ms) · Unit: Latency (ms) · select, checkbox",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
@@ -1124,33 +1569,42 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "select",
         "checkbox",
-        "table"
+        "table",
+        "bulk_checkbox",
+        "muted_card"
       ],
       "items": [
         {
           "label": "sales_by_day_api",
-          "value": "99%",
+          "value": "140 ms",
           "delta": "live"
         },
         {
           "label": "marketing_campaign",
-          "value": "80%",
+          "value": "171 ms",
           "delta": "live"
         },
         {
           "label": "sales_campaign",
-          "value": "80%",
+          "value": "202 ms",
           "delta": "live"
         },
         {
           "label": "development_env",
-          "value": "60%",
+          "value": "233 ms",
           "delta": "live"
         }
       ],
       "columns": [
-        ""
+        "Name"
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_ms",
+      "label": "Latency (ms)",
+      "valueFormat": "duration",
+      "unit": "ms",
+      "sampleDisplay": "142 ms"
     }
   },
   {
@@ -1160,7 +1614,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Table Actions",
     "prismCategory": "Tables",
     "previewBlockId": "table_actions_pagination",
-    "description": "Table Action 5 (sales_by_day_api, marketing_campaign, sales_campaign) — filter select, row checkboxes",
+    "description": "Table Action 5 — sales_by_day_api (113.0K), marketing_campaign (150.0K) · Unit: Volume (K/M) · select, checkbox",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
@@ -1168,35 +1622,43 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "select",
         "checkbox",
-        "table"
+        "table",
+        "bulk_checkbox",
+        "muted_card"
       ],
       "items": [
         {
           "label": "sales_by_day_api",
-          "value": "99%",
+          "value": "113.0K",
           "delta": "live"
         },
         {
           "label": "marketing_campaign",
-          "value": "80%",
+          "value": "150.0K",
           "delta": "live"
         },
         {
           "label": "sales_campaign",
-          "value": "80%",
+          "value": "187.0K",
           "delta": "live"
         },
         {
           "label": "development_env",
-          "value": "60%",
+          "value": "224.0K",
           "delta": "live"
         }
       ],
       "columns": [
-        "",
-        "",
-        ""
+        "Name",
+        "Col 2",
+        "Col 3"
       ]
+    },
+    "unitSpec": {
+      "kind": "compact_count",
+      "label": "Volume (K/M)",
+      "valueFormat": "compact",
+      "sampleDisplay": "184.2K"
     }
   },
   {
@@ -1206,7 +1668,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Table Actions",
     "prismCategory": "Tables",
     "previewBlockId": "table_actions_pagination",
-    "description": "Table Action 6 (sales_by_day_api, marketing_campaign, sales_campaign) — filter select, row checkboxes",
+    "description": "Table Action 6 — sales_by_day_api (€90.0K), marketing_campaign (€113.0K) · Unit: EUR (€) · select, checkbox",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
@@ -1214,35 +1676,45 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "select",
         "checkbox",
-        "table"
+        "table",
+        "bulk_checkbox",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "sales_by_day_api",
-          "value": "99%",
+          "value": "€90.0K",
           "delta": "live"
         },
         {
           "label": "marketing_campaign",
-          "value": "80%",
+          "value": "€113.0K",
           "delta": "live"
         },
         {
           "label": "sales_campaign",
-          "value": "80%",
+          "value": "€136.0K",
           "delta": "live"
         },
         {
           "label": "development_env",
-          "value": "60%",
+          "value": "€159.0K",
           "delta": "live"
         }
       ],
       "columns": [
-        "",
-        "",
-        ""
+        "Name",
+        "Col 2",
+        "Col 3"
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_eur",
+      "label": "EUR (€)",
+      "valueFormat": "currency",
+      "unit": "EUR",
+      "sampleDisplay": "€84.2K"
     }
   },
   {
@@ -1252,7 +1724,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Table Actions",
     "prismCategory": "Tables",
     "previewBlockId": "table_actions_pagination",
-    "description": "Table Action 7 (sales_by_day_api, marketing_campaign, sales_campaign) — filter select, row checkboxes",
+    "description": "Table Action 7 — sales_by_day_api (2,097 req/s), marketing_campaign (2,516 req/s) · Unit: Rate (req/s) · select, checkbox",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
@@ -1260,35 +1732,45 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "select",
         "checkbox",
-        "table"
+        "table",
+        "bulk_checkbox",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "sales_by_day_api",
-          "value": "99%",
+          "value": "2,097 req/s",
           "delta": "live"
         },
         {
           "label": "marketing_campaign",
-          "value": "80%",
+          "value": "2,516 req/s",
           "delta": "live"
         },
         {
           "label": "sales_campaign",
-          "value": "80%",
+          "value": "2,935 req/s",
           "delta": "live"
         },
         {
           "label": "development_env",
-          "value": "60%",
+          "value": "3,354 req/s",
           "delta": "live"
         }
       ],
       "columns": [
-        "",
-        "",
-        ""
+        "Name",
+        "Col 2",
+        "Col 3"
       ]
+    },
+    "unitSpec": {
+      "kind": "throughput_rps",
+      "label": "Rate (req/s)",
+      "valueFormat": "integer",
+      "unit": "req/s",
+      "sampleDisplay": "3,840 req/s"
     }
   },
   {
@@ -1298,7 +1780,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Table Actions",
     "prismCategory": "Tables",
     "previewBlockId": "table_actions_pagination",
-    "description": "Table Action 8 (sales_by_day_api, marketing_campaign, sales_campaign) — filter select, row checkboxes",
+    "description": "Table Action 8 — sales_by_day_api (408 GB), marketing_campaign (479 GB) · Unit: Storage (GB) · select, checkbox",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
@@ -1306,35 +1788,45 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "select",
         "checkbox",
-        "table"
+        "table",
+        "bulk_checkbox",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "sales_by_day_api",
-          "value": "99%",
+          "value": "408 GB",
           "delta": "live"
         },
         {
           "label": "marketing_campaign",
-          "value": "80%",
+          "value": "479 GB",
           "delta": "live"
         },
         {
           "label": "sales_campaign",
-          "value": "80%",
+          "value": "550 GB",
           "delta": "live"
         },
         {
           "label": "development_env",
-          "value": "60%",
+          "value": "621 GB",
           "delta": "live"
         }
       ],
       "columns": [
-        "",
-        "",
-        ""
+        "Name",
+        "Col 2",
+        "Col 3"
       ]
+    },
+    "unitSpec": {
+      "kind": "storage_gb",
+      "label": "Storage (GB)",
+      "valueFormat": "compact",
+      "unit": "GB",
+      "sampleDisplay": "428 GB"
     }
   },
   {
@@ -1344,7 +1836,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Table Actions",
     "prismCategory": "Tables",
     "previewBlockId": "table_actions_pagination",
-    "description": "Table Action 9 (sales_by_day_api, marketing_campaign, sales_campaign) — badges, filter select, row checkboxes",
+    "description": "Table Action 9 — sales_by_day_api (99.73%), marketing_campaign (99.86%) · Unit: Uptime SLA (%) · select, checkbox",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
@@ -1353,35 +1845,45 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "select",
         "checkbox",
         "table",
-        "badge"
+        "badge",
+        "bulk_checkbox",
+        "row_actions",
+        "muted_card"
       ],
       "items": [
         {
           "label": "sales_by_day_api",
-          "value": "99%",
+          "value": "99.73%",
           "delta": "live"
         },
         {
           "label": "marketing_campaign",
-          "value": "80%",
+          "value": "99.86%",
           "delta": "live"
         },
         {
           "label": "sales_campaign",
-          "value": "80%",
+          "value": "99.10%",
           "delta": "live"
         },
         {
           "label": "development_env",
-          "value": "60%",
+          "value": "99.23%",
           "delta": "live"
         }
       ],
       "columns": [
-        "",
-        "",
-        ""
+        "Name",
+        "Col 2",
+        "Col 3"
       ]
+    },
+    "unitSpec": {
+      "kind": "sla_uptime",
+      "label": "Uptime SLA (%)",
+      "valueFormat": "percent",
+      "unit": "sla",
+      "sampleDisplay": "99.98%"
     }
   },
   {
@@ -1391,7 +1893,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Table Actions",
     "prismCategory": "Tables",
     "previewBlockId": "table_actions_pagination",
-    "description": "Table Action 10 (sales_by_day_api, marketing_campaign, sales_campaign) — badges, filter select, row checkboxes",
+    "description": "Table Action 10 — sales_by_day_api (64 pts), marketing_campaign (73 pts) · Unit: Score (/100) · select, checkbox",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
@@ -1401,35 +1903,44 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "select",
         "checkbox",
         "table",
-        "badge"
+        "badge",
+        "bulk_checkbox",
+        "muted_card"
       ],
       "items": [
         {
           "label": "sales_by_day_api",
-          "value": "99%",
+          "value": "64 pts",
           "delta": "live"
         },
         {
           "label": "marketing_campaign",
-          "value": "80%",
+          "value": "73 pts",
           "delta": "live"
         },
         {
           "label": "sales_campaign",
-          "value": "80%",
+          "value": "82 pts",
           "delta": "live"
         },
         {
           "label": "development_env",
-          "value": "60%",
+          "value": "91 pts",
           "delta": "live"
         }
       ],
       "columns": [
-        "",
-        "",
-        ""
+        "Name",
+        "Col 2",
+        "Col 3"
       ]
+    },
+    "unitSpec": {
+      "kind": "score_pts",
+      "label": "Score (/100)",
+      "valueFormat": "integer",
+      "unit": "pts",
+      "sampleDisplay": "86 pts"
     }
   },
   {
@@ -1439,7 +1950,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Table Actions",
     "prismCategory": "Tables",
     "previewBlockId": "table_actions_pagination",
-    "description": "Table Action 11 (All)",
+    "description": "Table Action 11 — All (2.7x) · Unit: Multiplier (x) · radio, table",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
@@ -1452,12 +1963,21 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "All",
-          "value": "0"
+          "value": "2.7x",
+          "delta": "+11.7%",
+          "positive": true
         }
       ],
       "columns": [
-        ""
+        "Name"
       ]
+    },
+    "unitSpec": {
+      "kind": "multiplier_x",
+      "label": "Multiplier (x)",
+      "valueFormat": "number",
+      "unit": "x",
+      "sampleDisplay": "3.4x"
     }
   },
   {
@@ -1467,41 +1987,51 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Table Pagination",
     "prismCategory": "Tables",
     "previewBlockId": "table_actions_pagination",
-    "description": "Pagination 1 (sales_by_day_api, marketing_campaign, sales_campaign) — badges",
+    "description": "ARR Run Rate Ledger — ARR Run Rate ($59K), Net Revenue ($88.0K) · Unit: USD ($) · table, badge",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
     "variant": {
-      "subtext": "Page",
+      "subtext": "Page 1 of 12 · Pill controls",
       "traits": [
         "table",
-        "badge"
+        "badge",
+        "action_button"
       ],
       "items": [
         {
-          "label": "sales_by_day_api",
-          "value": "99%",
-          "delta": "live"
+          "label": "ARR Run Rate",
+          "value": "$59K",
+          "delta": "+4.8%",
+          "positive": true
         },
         {
-          "label": "marketing_campaign",
-          "value": "80%",
-          "delta": "live"
+          "label": "Net Revenue",
+          "value": "$88.0K",
+          "delta": "+6.6%",
+          "positive": true
         },
         {
-          "label": "sales_campaign",
-          "value": "80%",
-          "delta": "live"
-        },
-        {
-          "label": "development_env",
-          "value": "60%",
-          "delta": "live"
+          "label": "Gross Profit",
+          "value": "$117K",
+          "delta": "+8.4%",
+          "positive": true
         }
       ],
       "columns": [
-        ""
-      ]
+        "Entity",
+        "USD",
+        "Delta",
+        "Status"
+      ],
+      "heading": "ARR Run Rate Ledger"
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -1511,41 +2041,51 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Table Pagination",
     "prismCategory": "Tables",
     "previewBlockId": "table_actions_pagination",
-    "description": "Pagination 2 (sales_by_day_api, marketing_campaign, sales_campaign) — badges",
+    "description": "Daily Active Users Ledger — Daily Active Users (56.0K), Events Ingested (93.0K) · Unit: Volume (K/M) · table, badge",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
     "variant": {
-      "subtext": "Page",
+      "subtext": "Page 2 / 12 · Squared controls",
       "traits": [
         "table",
-        "badge"
+        "badge",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "sales_by_day_api",
-          "value": "99%",
-          "delta": "live"
+          "label": "Daily Active Users",
+          "value": "56.0K",
+          "delta": "+7.8%",
+          "positive": true
         },
         {
-          "label": "marketing_campaign",
-          "value": "80%",
-          "delta": "live"
+          "label": "Events Ingested",
+          "value": "93.0K",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
-          "label": "sales_campaign",
-          "value": "80%",
-          "delta": "live"
-        },
-        {
-          "label": "development_env",
-          "value": "60%",
-          "delta": "live"
+          "label": "Indexed Docs",
+          "value": "130.0K",
+          "delta": "-1.8%",
+          "positive": false
         }
       ],
       "columns": [
-        ""
-      ]
+        "Entity",
+        "Volume",
+        "Delta",
+        "Status"
+      ],
+      "heading": "Daily Active Users Ledger"
+    },
+    "unitSpec": {
+      "kind": "compact_count",
+      "label": "Volume (K/M)",
+      "valueFormat": "compact",
+      "sampleDisplay": "184.2K"
     }
   },
   {
@@ -1555,41 +2095,52 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Table Pagination",
     "prismCategory": "Tables",
     "previewBlockId": "table_actions_pagination",
-    "description": "Pagination 3 (sales_by_day_api, marketing_campaign, sales_campaign) — badges",
+    "description": "EMEA Billings Ledger — EMEA Billings (€57.0K), DACH Subscriptions (€80.0K) · Unit: EUR (€) · table, badge",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
     "variant": {
-      "subtext": "Showing",
+      "subtext": "Showing 1–8 of 88 · Pill pager",
       "traits": [
         "table",
-        "badge"
+        "badge",
+        "row_count_pager",
+        "action_button"
       ],
       "items": [
         {
-          "label": "sales_by_day_api",
-          "value": "99%",
-          "delta": "live"
+          "label": "EMEA Billings",
+          "value": "€57.0K",
+          "delta": "+10.8%",
+          "positive": true
         },
         {
-          "label": "marketing_campaign",
-          "value": "80%",
-          "delta": "live"
+          "label": "DACH Subscriptions",
+          "value": "€80.0K",
+          "delta": "-3.0%",
+          "positive": false
         },
         {
-          "label": "sales_campaign",
-          "value": "80%",
-          "delta": "live"
-        },
-        {
-          "label": "development_env",
-          "value": "60%",
-          "delta": "live"
+          "label": "EU Expansion",
+          "value": "€103.0K",
+          "delta": "+4.8%",
+          "positive": true
         }
       ],
       "columns": [
-        ""
-      ]
+        "Entity",
+        "EUR",
+        "Delta",
+        "Status"
+      ],
+      "heading": "EMEA Billings Ledger"
+    },
+    "unitSpec": {
+      "kind": "currency_eur",
+      "label": "EUR (€)",
+      "valueFormat": "currency",
+      "unit": "EUR",
+      "sampleDisplay": "€84.2K"
     }
   },
   {
@@ -1599,41 +2150,54 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Table Pagination",
     "prismCategory": "Tables",
     "previewBlockId": "table_actions_pagination",
-    "description": "Pagination 4 (sales_by_day_api, marketing_campaign, sales_campaign) — badges",
+    "description": "Ingest Rate Ledger — Ingest Rate (1,464 req/s), GraphQL Queries (1,883 req/s) · Unit: Rate (req/s) · table, badge",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
     "variant": {
-      "subtext": "Page",
+      "subtext": "First / Prev / Next / Last · Double arrows",
       "traits": [
         "table",
-        "badge"
+        "badge",
+        "double_arrows",
+        "numbered_pages",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "sales_by_day_api",
-          "value": "99%",
-          "delta": "live"
+          "label": "Ingest Rate",
+          "value": "1,464 req/s",
+          "delta": "-4.2%",
+          "positive": false
         },
         {
-          "label": "marketing_campaign",
-          "value": "80%",
-          "delta": "live"
+          "label": "GraphQL Queries",
+          "value": "1,883 req/s",
+          "delta": "+6.0%",
+          "positive": true
         },
         {
-          "label": "sales_campaign",
-          "value": "80%",
-          "delta": "live"
-        },
-        {
-          "label": "development_env",
-          "value": "60%",
-          "delta": "live"
+          "label": "Edge Cache Hits",
+          "value": "2,302 req/s",
+          "delta": "+7.8%",
+          "positive": true
         }
       ],
       "columns": [
-        ""
-      ]
+        "Entity",
+        "Rate",
+        "Delta",
+        "Status"
+      ],
+      "heading": "Ingest Rate Ledger"
+    },
+    "unitSpec": {
+      "kind": "throughput_rps",
+      "label": "Rate (req/s)",
+      "valueFormat": "integer",
+      "unit": "req/s",
+      "sampleDisplay": "3,840 req/s"
     }
   },
   {
@@ -1643,41 +2207,52 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Table Pagination",
     "prismCategory": "Tables",
     "previewBlockId": "table_actions_pagination",
-    "description": "Pagination 5 (sales_by_day_api, marketing_campaign, sales_campaign) — badges",
+    "description": "Vector Index Ledger — Vector Index (279 GB), Object Bucket (350 GB) · Unit: Storage (GB) · table, badge",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
     "variant": {
-      "subtext": "Page of",
+      "subtext": "Pages 1 · 2 · 3 … 12 · Pill buttons",
       "traits": [
         "table",
-        "badge"
+        "badge",
+        "numbered_pages",
+        "action_button"
       ],
       "items": [
         {
-          "label": "sales_by_day_api",
-          "value": "99%",
-          "delta": "live"
+          "label": "Vector Index",
+          "value": "279 GB",
+          "delta": "+7.2%",
+          "positive": true
         },
         {
-          "label": "marketing_campaign",
-          "value": "80%",
-          "delta": "live"
+          "label": "Object Bucket",
+          "value": "350 GB",
+          "delta": "+9.0%",
+          "positive": true
         },
         {
-          "label": "sales_campaign",
-          "value": "80%",
-          "delta": "live"
-        },
-        {
-          "label": "development_env",
-          "value": "60%",
-          "delta": "live"
+          "label": "Audit Logs",
+          "value": "421 GB",
+          "delta": "+10.8%",
+          "positive": true
         }
       ],
       "columns": [
-        ""
-      ]
+        "Entity",
+        "Storage",
+        "Delta",
+        "Status"
+      ],
+      "heading": "Vector Index Ledger"
+    },
+    "unitSpec": {
+      "kind": "storage_gb",
+      "label": "Storage (GB)",
+      "valueFormat": "compact",
+      "unit": "GB",
+      "sampleDisplay": "428 GB"
     }
   },
   {
@@ -1687,41 +2262,53 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Table Pagination",
     "prismCategory": "Tables",
     "previewBlockId": "table_actions_pagination",
-    "description": "Pagination 6 (sales_by_day_api, marketing_campaign, sales_campaign) — badges",
+    "description": "API Gateway SLA Ledger — API Gateway SLA (99.52%), Auth Cluster (99.65%) · Unit: Uptime SLA (%) · table, badge",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
     "variant": {
-      "subtext": "Page of",
+      "subtext": "Pages 1 · 2 · 3 … 12 · Bordered bar",
       "traits": [
         "table",
-        "badge"
+        "badge",
+        "numbered_pages",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "sales_by_day_api",
-          "value": "99%",
-          "delta": "live"
+          "label": "API Gateway SLA",
+          "value": "99.52%",
+          "delta": "+10.2%",
+          "positive": true
         },
         {
-          "label": "marketing_campaign",
-          "value": "80%",
-          "delta": "live"
+          "label": "Auth Cluster",
+          "value": "99.65%",
+          "delta": "+2.4%",
+          "positive": true
         },
         {
-          "label": "sales_campaign",
-          "value": "80%",
-          "delta": "live"
-        },
-        {
-          "label": "development_env",
-          "value": "60%",
-          "delta": "live"
+          "label": "Edge CDN",
+          "value": "99.78%",
+          "delta": "-4.2%",
+          "positive": false
         }
       ],
       "columns": [
-        ""
-      ]
+        "Entity",
+        "Uptime",
+        "Delta",
+        "Status"
+      ],
+      "heading": "API Gateway SLA Ledger"
+    },
+    "unitSpec": {
+      "kind": "sla_uptime",
+      "label": "Uptime SLA (%)",
+      "valueFormat": "percent",
+      "unit": "sla",
+      "sampleDisplay": "99.98%"
     }
   },
   {
@@ -1731,41 +2318,53 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Table Pagination",
     "prismCategory": "Tables",
     "previewBlockId": "table_actions_pagination",
-    "description": "Pagination 7 (sales_by_day_api, marketing_campaign, sales_campaign) — badges",
+    "description": "Lighthouse Perf Ledger — Lighthouse Perf (67 pts), NPS Benchmark (76 pts) · Unit: Score (/100) · table, badge",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
     "variant": {
-      "subtext": "Page of",
+      "subtext": "Compact stepper · 22 rows/page",
       "traits": [
         "table",
-        "badge"
+        "badge",
+        "numbered_pages",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "sales_by_day_api",
-          "value": "99%",
-          "delta": "live"
+          "label": "Lighthouse Perf",
+          "value": "67 pts",
+          "delta": "+3.6%",
+          "positive": true
         },
         {
-          "label": "marketing_campaign",
-          "value": "80%",
-          "delta": "live"
+          "label": "NPS Benchmark",
+          "value": "76 pts",
+          "delta": "-5.4%",
+          "positive": false
         },
         {
-          "label": "sales_campaign",
-          "value": "80%",
-          "delta": "live"
-        },
-        {
-          "label": "development_env",
-          "value": "60%",
-          "delta": "live"
+          "label": "Security Posture",
+          "value": "85 pts",
+          "delta": "+7.2%",
+          "positive": true
         }
       ],
       "columns": [
-        ""
-      ]
+        "Entity",
+        "Score",
+        "Delta",
+        "Status"
+      ],
+      "heading": "Lighthouse Perf Ledger"
+    },
+    "unitSpec": {
+      "kind": "score_pts",
+      "label": "Score (/100)",
+      "valueFormat": "integer",
+      "unit": "pts",
+      "sampleDisplay": "86 pts"
     }
   },
   {
@@ -1775,41 +2374,53 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Table Pagination",
     "prismCategory": "Tables",
     "previewBlockId": "table_actions_pagination",
-    "description": "Pagination 8 (sales_by_day_api, marketing_campaign, sales_campaign) — badges",
+    "description": "LTV / CAC Ratio Ledger — LTV / CAC Ratio (5.4x), Cache Speedup (1.9x) · Unit: Multiplier (x) · table, badge",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
     "variant": {
-      "subtext": "Page of",
+      "subtext": "Full ledger footer · 240 total records",
       "traits": [
         "table",
-        "badge"
+        "badge",
+        "numbered_pages",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "sales_by_day_api",
-          "value": "99%",
-          "delta": "live"
+          "label": "LTV / CAC Ratio",
+          "value": "5.4x",
+          "delta": "-6.6%",
+          "positive": false
         },
         {
-          "label": "marketing_campaign",
-          "value": "80%",
-          "delta": "live"
+          "label": "Cache Speedup",
+          "value": "1.9x",
+          "delta": "+8.4%",
+          "positive": true
         },
         {
-          "label": "sales_campaign",
-          "value": "80%",
-          "delta": "live"
-        },
-        {
-          "label": "development_env",
-          "value": "60%",
-          "delta": "live"
+          "label": "ROAS Efficiency",
+          "value": "2.6x",
+          "delta": "+10.2%",
+          "positive": true
         }
       ],
       "columns": [
-        ""
-      ]
+        "Entity",
+        "Multiplier",
+        "Delta",
+        "Status"
+      ],
+      "heading": "LTV / CAC Ratio Ledger"
+    },
+    "unitSpec": {
+      "kind": "multiplier_x",
+      "label": "Multiplier (x)",
+      "valueFormat": "number",
+      "unit": "x",
+      "sampleDisplay": "3.4x"
     }
   },
   {
@@ -1819,7 +2430,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Logins",
     "prismCategory": "Layout",
     "previewBlockId": "logins_preview",
-    "description": "Log in or create account (Email, Sign in, john@company.com)",
+    "description": "Log in or create account — Email (Step 1), Sign in (Step 2) · Unit: Workflow / UI",
     "defaultW": 5,
     "defaultH": 5,
     "hasCharts": false,
@@ -1827,19 +2438,35 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Log in or create account",
       "subtext": "By signing in, you agree to our",
       "traits": [
-        "input"
+        "input",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Email"
+          "label": "Email",
+          "value": "Step 1",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
-          "label": "Sign in"
+          "label": "Sign in",
+          "value": "Step 2",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
-          "label": "john@company.com"
+          "label": "john@company.com",
+          "value": "Step 3",
+          "delta": "-10.3%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Workflow / UI",
+      "valueFormat": "integer",
+      "sampleDisplay": "Interactive"
     }
   },
   {
@@ -1849,7 +2476,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Logins",
     "prismCategory": "Layout",
     "previewBlockId": "logins_preview",
-    "description": "Log in or create account (Email, Password, Sign in)",
+    "description": "Log in or create account — Email (Step 1), Password (Step 2) · Unit: Workflow / UI",
     "defaultW": 5,
     "defaultH": 5,
     "hasCharts": false,
@@ -1857,22 +2484,41 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Log in or create account",
       "subtext": "By signing in, you agree to our",
       "traits": [
-        "input"
+        "input",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Email"
+          "label": "Email",
+          "value": "Step 1",
+          "delta": "+5.4%",
+          "positive": true
         },
         {
-          "label": "Password"
+          "label": "Password",
+          "value": "Step 2",
+          "delta": "-8.9%",
+          "positive": false
         },
         {
-          "label": "Sign in"
+          "label": "Sign in",
+          "value": "Step 3",
+          "delta": "+12.4%",
+          "positive": true
         },
         {
-          "label": "john@company.com"
+          "label": "john@company.com",
+          "value": "Step 4",
+          "delta": "+3.3%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Workflow / UI",
+      "valueFormat": "integer",
+      "sampleDisplay": "Interactive"
     }
   },
   {
@@ -1882,7 +2528,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Logins",
     "prismCategory": "Layout",
     "previewBlockId": "logins_preview",
-    "description": "Welcome Back (Email, Password, Sign in)",
+    "description": "Welcome Back — Email (Step 1), Password (Step 2) · Unit: Workflow / UI",
     "defaultW": 5,
     "defaultH": 5,
     "hasCharts": false,
@@ -1890,22 +2536,41 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Welcome Back",
       "subtext": "Enter your credentials to access your account.",
       "traits": [
-        "input"
+        "input",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Email"
+          "label": "Email",
+          "value": "Step 1",
+          "delta": "-7.5%",
+          "positive": false
         },
         {
-          "label": "Password"
+          "label": "Password",
+          "value": "Step 2",
+          "delta": "+11.0%",
+          "positive": true
         },
         {
-          "label": "Sign in"
+          "label": "Sign in",
+          "value": "Step 3",
+          "delta": "+1.9%",
+          "positive": true
         },
         {
-          "label": "john@company.com"
+          "label": "john@company.com",
+          "value": "Step 4",
+          "delta": "-5.4%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Workflow / UI",
+      "valueFormat": "integer",
+      "sampleDisplay": "Interactive"
     }
   },
   {
@@ -1915,7 +2580,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Logins",
     "prismCategory": "Layout",
     "previewBlockId": "logins_preview",
-    "description": "Sign in to your account (Email, Password, Sign in)",
+    "description": "Sign in to your account — Email (Step 1), Password (Step 2) · Unit: Workflow / UI · donut",
     "defaultW": 5,
     "defaultH": 5,
     "hasCharts": false,
@@ -1923,22 +2588,42 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Sign in to your account",
       "subtext": "Company",
       "traits": [
-        "input"
+        "input",
+        "donut",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Email"
+          "label": "Email",
+          "value": "Step 1",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
-          "label": "Password"
+          "label": "Password",
+          "value": "Step 2",
+          "delta": "+13.1%",
+          "positive": true
         },
         {
-          "label": "Sign in"
+          "label": "Sign in",
+          "value": "Step 3",
+          "delta": "-4.0%",
+          "positive": false
         },
         {
-          "label": "john@company.com"
+          "label": "john@company.com",
+          "value": "Step 4",
+          "delta": "+7.5%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Workflow / UI",
+      "valueFormat": "integer",
+      "sampleDisplay": "Interactive"
     }
   },
   {
@@ -1948,7 +2633,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Logins",
     "prismCategory": "Layout",
     "previewBlockId": "logins_preview",
-    "description": "Create new account for workspace (Name, Email, Password) — row checkboxes",
+    "description": "Create new account for workspace — Name (Step 1), Email (Step 2) · Unit: Workflow / UI · checkbox, bulk checkbox",
     "defaultW": 5,
     "defaultH": 5,
     "hasCharts": false,
@@ -1957,22 +2642,43 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "By signing in, you agree to our",
       "traits": [
         "input",
-        "checkbox"
+        "checkbox",
+        "bulk_checkbox",
+        "donut",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Name"
+          "label": "Name",
+          "value": "Step 1",
+          "delta": "+11.7%",
+          "positive": true
         },
         {
-          "label": "Email"
+          "label": "Email",
+          "value": "Step 2",
+          "delta": "-2.6%",
+          "positive": false
         },
         {
-          "label": "Password"
+          "label": "Password",
+          "value": "Step 3",
+          "delta": "+6.1%",
+          "positive": true
         },
         {
-          "label": "Confirm password"
+          "label": "Confirm password",
+          "value": "Step 4",
+          "delta": "+9.6%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Workflow / UI",
+      "valueFormat": "integer",
+      "sampleDisplay": "Interactive"
     }
   },
   {
@@ -1982,7 +2688,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Logins",
     "prismCategory": "Layout",
     "previewBlockId": "logins_preview",
-    "description": "Sign in to your account (Email, Password, Sign in) — action footer",
+    "description": "Sign in to your account — Email (Step 1), Password (Step 2) · Unit: Workflow / UI · footer link, donut",
     "defaultW": 5,
     "defaultH": 5,
     "hasCharts": false,
@@ -1991,22 +2697,42 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Company",
       "traits": [
         "input",
-        "footer_link"
+        "footer_link",
+        "donut",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Email"
+          "label": "Email",
+          "value": "Step 1",
+          "delta": "-1.2%",
+          "positive": false
         },
         {
-          "label": "Password"
+          "label": "Password",
+          "value": "Step 2",
+          "delta": "+4.7%",
+          "positive": true
         },
         {
-          "label": "Sign in"
+          "label": "Sign in",
+          "value": "Step 3",
+          "delta": "+8.2%",
+          "positive": true
         },
         {
-          "label": "john@company.com"
+          "label": "john@company.com",
+          "value": "Step 4",
+          "delta": "-11.7%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Workflow / UI",
+      "valueFormat": "integer",
+      "sampleDisplay": "Interactive"
     }
   },
   {
@@ -2016,7 +2742,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Logins",
     "prismCategory": "Layout",
     "previewBlockId": "logins_preview",
-    "description": "Sign in to Platform (Continue with Email) — badges",
+    "description": "Sign in to Platform — Continue with Email (Step 1) · Unit: Workflow / UI · badge, dark accent",
     "defaultW": 5,
     "defaultH": 5,
     "hasCharts": false,
@@ -2024,13 +2750,25 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Sign in to Platform",
       "subtext": "By signing in, you agree to our",
       "traits": [
-        "badge"
+        "badge",
+        "dark_accent",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Continue with Email"
+          "label": "Continue with Email",
+          "value": "Step 1",
+          "delta": "+3.3%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Workflow / UI",
+      "valueFormat": "integer",
+      "sampleDisplay": "Interactive"
     }
   },
   {
@@ -2040,7 +2778,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Logins",
     "prismCategory": "Layout",
     "previewBlockId": "logins_preview",
-    "description": "Sign in to Platform (Email, Password, Continue)",
+    "description": "Sign in to Platform — Email (Step 1), Password (Step 2) · Unit: Workflow / UI",
     "defaultW": 5,
     "defaultH": 5,
     "hasCharts": false,
@@ -2048,22 +2786,41 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Sign in to Platform",
       "subtext": "Do not have an account?",
       "traits": [
-        "input"
+        "input",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Email"
+          "label": "Email",
+          "value": "Step 1",
+          "delta": "+5.4%",
+          "positive": true
         },
         {
-          "label": "Password"
+          "label": "Password",
+          "value": "Step 2",
+          "delta": "-8.9%",
+          "positive": false
         },
         {
-          "label": "Continue"
+          "label": "Continue",
+          "value": "Step 3",
+          "delta": "+12.4%",
+          "positive": true
         },
         {
-          "label": "Sign in with SSO"
+          "label": "Sign in with SSO",
+          "value": "Step 4",
+          "delta": "+3.3%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Workflow / UI",
+      "valueFormat": "integer",
+      "sampleDisplay": "Interactive"
     }
   },
   {
@@ -2073,7 +2830,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Logins",
     "prismCategory": "Layout",
     "previewBlockId": "logins_preview",
-    "description": "Get started now (Email, Password, Continue)",
+    "description": "Get started now — Email (Step 1), Password (Step 2) · Unit: Workflow / UI",
     "defaultW": 5,
     "defaultH": 5,
     "hasCharts": false,
@@ -2081,22 +2838,41 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Get started now",
       "subtext": "Enter your credentials to access your account",
       "traits": [
-        "input"
+        "input",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Email"
+          "label": "Email",
+          "value": "Step 1",
+          "delta": "-7.5%",
+          "positive": false
         },
         {
-          "label": "Password"
+          "label": "Password",
+          "value": "Step 2",
+          "delta": "+11.0%",
+          "positive": true
         },
         {
-          "label": "Continue"
+          "label": "Continue",
+          "value": "Step 3",
+          "delta": "+1.9%",
+          "positive": true
         },
         {
-          "label": "john@company.com"
+          "label": "john@company.com",
+          "value": "Step 4",
+          "delta": "-5.4%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Workflow / UI",
+      "valueFormat": "integer",
+      "sampleDisplay": "Interactive"
     }
   },
   {
@@ -2106,7 +2882,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Logins",
     "prismCategory": "Layout",
     "previewBlockId": "logins_preview",
-    "description": "Get started now (Email, Password, Continue) (Layout #10)",
+    "description": "Get started now — Email (Step 1), Password (Step 2) · Unit: Workflow / UI · multi col",
     "defaultW": 5,
     "defaultH": 5,
     "hasCharts": false,
@@ -2115,22 +2891,41 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Enter your credentials to access your account",
       "traits": [
         "input",
-        "multi_col"
+        "multi_col",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Email"
+          "label": "Email",
+          "value": "Step 1",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
-          "label": "Password"
+          "label": "Password",
+          "value": "Step 2",
+          "delta": "+13.1%",
+          "positive": true
         },
         {
-          "label": "Continue"
+          "label": "Continue",
+          "value": "Step 3",
+          "delta": "-4.0%",
+          "positive": false
         },
         {
-          "label": "john@company.com"
+          "label": "john@company.com",
+          "value": "Step 4",
+          "delta": "+7.5%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Workflow / UI",
+      "valueFormat": "integer",
+      "sampleDisplay": "Interactive"
     }
   },
   {
@@ -2140,14 +2935,41 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Spark Charts",
     "prismCategory": "Charts",
     "previewBlockId": "spark_chart_grid",
-    "description": "Spark Chart 1 — SparkChart",
+    "description": "Spark Chart 1 — Active Workspaces (223), Open Tickets (350) · Unit: Count (#) · spark",
     "defaultW": 6,
     "defaultH": 3,
     "hasCharts": true,
     "variant": {
       "traits": [
         "spark"
+      ],
+      "items": [
+        {
+          "label": "Active Workspaces",
+          "value": "223",
+          "delta": "+4.8%",
+          "positive": true
+        },
+        {
+          "label": "Open Tickets",
+          "value": "350",
+          "delta": "+6.6%",
+          "positive": true
+        },
+        {
+          "label": "Merged PRs",
+          "value": "477",
+          "delta": "+8.4%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "integer_count",
+      "label": "Count (#)",
+      "valueFormat": "integer",
+      "unit": "items",
+      "sampleDisplay": "1,248"
     }
   },
   {
@@ -2157,7 +2979,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Spark Charts",
     "prismCategory": "Charts",
     "previewBlockId": "spark_chart_grid",
-    "description": "Spark Chart 2 — SparkChart, summary breakdown",
+    "description": "Spark Chart 2 — Admin Seats (22 seats), Creator Licenses (33 seats) · Unit: Seats (#) · spark, summary list",
     "defaultW": 6,
     "defaultH": 3,
     "hasCharts": true,
@@ -2166,7 +2988,34 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "spark",
         "summary_list"
+      ],
+      "items": [
+        {
+          "label": "Admin Seats",
+          "value": "22 seats",
+          "delta": "+7.8%",
+          "positive": true
+        },
+        {
+          "label": "Creator Licenses",
+          "value": "33 seats",
+          "delta": "+9.6%",
+          "positive": true
+        },
+        {
+          "label": "Viewer Seats",
+          "value": "44 seats",
+          "delta": "-1.8%",
+          "positive": false
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "seats_quota",
+      "label": "Seats (#)",
+      "valueFormat": "integer",
+      "unit": "seats",
+      "sampleDisplay": "18 seats"
     }
   },
   {
@@ -2176,7 +3025,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Spark Charts",
     "prismCategory": "Charts",
     "previewBlockId": "spark_chart_grid",
-    "description": "Spark Chart 3 — tabs: /Trending/Watchlist, SparkChart, summary breakdown",
+    "description": "Spark Chart 3 — ARR Run Rate ($93K), Net Revenue ($122.0K) · Unit: USD ($) · tabs, spark",
     "defaultW": 6,
     "defaultH": 3,
     "hasCharts": true,
@@ -2191,7 +3040,34 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "tabs": [
         "Trending",
         "Watchlist"
+      ],
+      "items": [
+        {
+          "label": "ARR Run Rate",
+          "value": "$93K",
+          "delta": "+10.8%",
+          "positive": true
+        },
+        {
+          "label": "Net Revenue",
+          "value": "$122.0K",
+          "delta": "-3.0%",
+          "positive": false
+        },
+        {
+          "label": "Gross Profit",
+          "value": "$151K",
+          "delta": "+4.8%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -2201,7 +3077,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Spark Charts",
     "prismCategory": "Charts",
     "previewBlockId": "spark_chart_grid",
-    "description": "Spark Chart 4 (Monthly active users, Monthly sessions, Monthly user growth) — SparkChart",
+    "description": "Spark Chart 4 — Monthly active users (84.4%), Monthly sessions (39.4%) · Unit: Percent (%) · spark, multi col",
     "defaultW": 6,
     "defaultH": 3,
     "hasCharts": true,
@@ -2213,17 +3089,29 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Monthly active users",
-          "value": "341"
+          "value": "84.4%",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
           "label": "Monthly sessions",
-          "value": "1,530"
+          "value": "39.4%",
+          "delta": "+13.1%",
+          "positive": true
         },
         {
           "label": "Monthly user growth",
-          "value": "4.9%"
+          "value": "4.9%",
+          "delta": "-4.0%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -2233,7 +3121,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Spark Charts",
     "prismCategory": "Charts",
     "previewBlockId": "spark_chart_grid",
-    "description": "Spark Chart 5 (Doorbell, Inc., Solid Bit Holding, Off Running AG) — SparkChart",
+    "description": "Spark Chart 5 — Doorbell, Inc. (163 ms), Solid Bit Holding (194 ms) · Unit: Latency (ms) · spark, multi col",
     "defaultW": 6,
     "defaultH": 3,
     "hasCharts": true,
@@ -2246,19 +3134,29 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         {
           "label": "Doorbell, Inc.",
           "delta": "+2.3%",
-          "positive": true
+          "positive": true,
+          "value": "163 ms"
         },
         {
           "label": "Solid Bit Holding",
           "delta": "-0.9%",
-          "positive": false
+          "positive": false,
+          "value": "194 ms"
         },
         {
           "label": "Off Running AG",
           "delta": "+4.1%",
-          "positive": true
+          "positive": true,
+          "value": "225 ms"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_ms",
+      "label": "Latency (ms)",
+      "valueFormat": "duration",
+      "unit": "ms",
+      "sampleDisplay": "142 ms"
     }
   },
   {
@@ -2268,7 +3166,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Spark Charts",
     "prismCategory": "Charts",
     "previewBlockId": "spark_chart_grid",
-    "description": "Spark Chart 6 (Dow Jones, SMI, S&P 500) — SparkChart",
+    "description": "Spark Chart 6 — Dow Jones (132.0K), SMI (169.0K) · Unit: Volume (K/M) · spark, multi col",
     "defaultW": 6,
     "defaultH": 3,
     "hasCharts": true,
@@ -2281,19 +3179,28 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         {
           "label": "Dow Jones",
           "delta": "-3.2%",
-          "positive": false
+          "positive": false,
+          "value": "132.0K"
         },
         {
           "label": "SMI",
           "delta": "+4.1%",
-          "positive": true
+          "positive": true,
+          "value": "169.0K"
         },
         {
           "label": "S&P 500",
           "delta": "-6.9%",
-          "positive": false
+          "positive": false,
+          "value": "206.0K"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "compact_count",
+      "label": "Volume (K/M)",
+      "valueFormat": "compact",
+      "sampleDisplay": "184.2K"
     }
   },
   {
@@ -2303,33 +3210,49 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Bar Lists",
     "prismCategory": "Breakdown",
     "previewBlockId": "ranked_bar_list",
-    "description": "Bar List 1 (/home, /blocks, /components) — BarList",
+    "description": "Bar List 1 — /home (1.9x), /blocks (2.6x) · Unit: Multiplier (x) · bar list",
     "defaultW": 5,
     "defaultH": 5,
     "hasCharts": false,
     "variant": {
       "subtext": "Top pages",
       "traits": [
-        "bar_list"
+        "bar_list",
+        "action_button"
       ],
       "items": [
         {
           "label": "/home",
-          "value": "2019"
+          "value": "1.9x",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
           "label": "/blocks",
-          "value": "1053"
+          "value": "2.6x",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
           "label": "/components",
-          "value": "997"
+          "value": "3.3x",
+          "delta": "-10.3%",
+          "positive": false
         },
         {
           "label": "/docs/getting-started/installation",
-          "value": "982"
+          "value": "4.0x",
+          "delta": "+1.2%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "multiplier_x",
+      "label": "Multiplier (x)",
+      "valueFormat": "number",
+      "unit": "x",
+      "sampleDisplay": "3.4x"
     }
   },
   {
@@ -2339,7 +3262,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Bar Lists",
     "prismCategory": "Breakdown",
     "previewBlockId": "ranked_bar_list",
-    "description": "Pages (/home, /blocks, /components) — BarList",
+    "description": "Pages — /home (£45.0K), /blocks (£74.0K) · Unit: GBP (£) · bar list, status pill",
     "defaultW": 5,
     "defaultH": 5,
     "hasCharts": false,
@@ -2349,26 +3272,44 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "input",
         "bar_list",
-        "status_pill"
+        "status_pill",
+        "dialog_trigger",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "/home",
-          "value": "2019"
+          "value": "£45.0K",
+          "delta": "+5.4%",
+          "positive": true
         },
         {
           "label": "/blocks",
-          "value": "1053"
+          "value": "£74.0K",
+          "delta": "-8.9%",
+          "positive": false
         },
         {
           "label": "/components",
-          "value": "997"
+          "value": "£103.0K",
+          "delta": "+12.4%",
+          "positive": true
         },
         {
           "label": "/docs/getting-started/installation",
-          "value": "982"
+          "value": "£132.0K",
+          "delta": "+3.3%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_gbp",
+      "label": "GBP (£)",
+      "valueFormat": "currency",
+      "unit": "GBP",
+      "sampleDisplay": "£64.5K"
     }
   },
   {
@@ -2378,7 +3319,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Bar Lists",
     "prismCategory": "Breakdown",
     "previewBlockId": "category_bar",
-    "description": "Top 5 pages (/home, /blocks, /components) — BarList",
+    "description": "Top 5 pages — /home (3.6m), /blocks (4.7m) · Unit: Duration (m/h) · bar list, status pill",
     "defaultW": 5,
     "defaultH": 5,
     "hasCharts": false,
@@ -2388,26 +3329,43 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "input",
         "bar_list",
-        "status_pill"
+        "status_pill",
+        "dialog_trigger",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "/home",
-          "value": "2019"
+          "value": "3.6m",
+          "delta": "-7.5%",
+          "positive": false
         },
         {
           "label": "/blocks",
-          "value": "1053"
+          "value": "4.7m",
+          "delta": "+11.0%",
+          "positive": true
         },
         {
           "label": "/components",
-          "value": "997"
+          "value": "5.8m",
+          "delta": "+1.9%",
+          "positive": true
         },
         {
           "label": "/docs/getting-started/installation",
-          "value": "982"
+          "value": "6.9m",
+          "delta": "-5.4%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_time",
+      "label": "Duration (m/h)",
+      "valueFormat": "duration",
+      "sampleDisplay": "4.2m"
     }
   },
   {
@@ -2417,7 +3375,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Bar Lists",
     "prismCategory": "Breakdown",
     "previewBlockId": "ranked_bar_list",
-    "description": "Order overview (ID-2340, ID-2344, ID-1385) — ProgressBar, summary breakdown",
+    "description": "Order overview — ID-2340 (472), ID-2344 (599) · Unit: Count (#) · progress bar, summary list",
     "defaultW": 5,
     "defaultH": 5,
     "hasCharts": false,
@@ -2427,22 +3385,44 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "input",
         "progress_bar",
-        "summary_list"
+        "summary_list",
+        "dialog_trigger",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "ID-2340"
+          "label": "ID-2340",
+          "value": "472",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
-          "label": "ID-2344"
+          "label": "ID-2344",
+          "value": "599",
+          "delta": "+13.1%",
+          "positive": true
         },
         {
-          "label": "ID-1385"
+          "label": "ID-1385",
+          "value": "726",
+          "delta": "-4.0%",
+          "positive": false
         },
         {
-          "label": "ID-1393"
+          "label": "ID-1393",
+          "value": "853",
+          "delta": "+7.5%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "integer_count",
+      "label": "Count (#)",
+      "valueFormat": "integer",
+      "unit": "items",
+      "sampleDisplay": "1,248"
     }
   },
   {
@@ -2452,7 +3432,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Bar Lists",
     "prismCategory": "Breakdown",
     "previewBlockId": "ranked_bar_list",
-    "description": "Order overview (ID-2340, ID-2344, ID-1385) — ProgressBar, summary breakdown (Layout #05)",
+    "description": "Order overview — ID-2340 (43 seats), ID-2344 (54 seats) · Unit: Seats (#) · progress bar, summary list",
     "defaultW": 5,
     "defaultH": 5,
     "hasCharts": false,
@@ -2462,22 +3442,44 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "input",
         "progress_bar",
-        "summary_list"
+        "summary_list",
+        "dialog_trigger",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "ID-2340"
+          "label": "ID-2340",
+          "value": "43 seats",
+          "delta": "+11.7%",
+          "positive": true
         },
         {
-          "label": "ID-2344"
+          "label": "ID-2344",
+          "value": "54 seats",
+          "delta": "-2.6%",
+          "positive": false
         },
         {
-          "label": "ID-1385"
+          "label": "ID-1385",
+          "value": "17 seats",
+          "delta": "+6.1%",
+          "positive": true
         },
         {
-          "label": "ID-1393"
+          "label": "ID-1393",
+          "value": "28 seats",
+          "delta": "+9.6%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "seats_quota",
+      "label": "Seats (#)",
+      "valueFormat": "integer",
+      "unit": "seats",
+      "sampleDisplay": "18 seats"
     }
   },
   {
@@ -2487,7 +3489,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Bar Lists",
     "prismCategory": "Breakdown",
     "previewBlockId": "category_bar",
-    "description": "Bar List 6 (United States of America, India, Germany) — tabs: /Country/City, BarList",
+    "description": "Bar List 6 — United States of America ($144K), India ($173.0K) · Unit: USD ($) · tabs, bar list",
     "defaultW": 5,
     "defaultH": 5,
     "hasCharts": false,
@@ -2500,25 +3502,40 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "United States of America",
-          "value": "2422"
+          "value": "$144K",
+          "delta": "-1.2%",
+          "positive": false
         },
         {
           "label": "India",
-          "value": "1560"
+          "value": "$173.0K",
+          "delta": "+4.7%",
+          "positive": true
         },
         {
           "label": "Germany",
-          "value": "680"
+          "value": "$202K",
+          "delta": "+8.2%",
+          "positive": true
         },
         {
           "label": "Brazil",
-          "value": "580"
+          "value": "$231.0K",
+          "delta": "-11.7%",
+          "positive": false
         }
       ],
       "tabs": [
         "Country",
         "City"
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -2528,7 +3545,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Bar Lists",
     "prismCategory": "Breakdown",
     "previewBlockId": "ranked_bar_list",
-    "description": "Visitors (United States of America, India, Germany) — BarList, badges",
+    "description": "Visitors — United States of America (59.7%), India (78.7%) · Unit: Percent (%) · bar list, badge",
     "defaultW": 5,
     "defaultH": 5,
     "hasCharts": false,
@@ -2536,26 +3553,41 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Visitors",
       "traits": [
         "bar_list",
-        "badge"
+        "badge",
+        "muted_card"
       ],
       "items": [
         {
           "label": "United States of America",
-          "value": "5422"
+          "value": "59.7%",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
           "label": "India",
-          "value": "3560"
+          "value": "78.7%",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
           "label": "Germany",
-          "value": "680"
+          "value": "33.7%",
+          "delta": "-10.3%",
+          "positive": false
         },
         {
           "label": "Brazil",
-          "value": "580"
+          "value": "52.7%",
+          "delta": "+1.2%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -2565,7 +3597,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Status Monitoring",
     "prismCategory": "Monitoring",
     "previewBlockId": "uptime_tracker",
-    "description": "Lena's Website — badges",
+    "description": "Lena's Website — Daily Active Users (37.0K), Events Ingested (74.0K) · Unit: Volume (K/M) · tracker, badge",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -2574,8 +3606,35 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "example.com",
       "traits": [
         "tracker",
-        "badge"
+        "badge",
+        "bulk_checkbox"
+      ],
+      "items": [
+        {
+          "label": "Daily Active Users",
+          "value": "37.0K",
+          "delta": "+4.8%",
+          "positive": true
+        },
+        {
+          "label": "Events Ingested",
+          "value": "74.0K",
+          "delta": "+6.6%",
+          "positive": true
+        },
+        {
+          "label": "Indexed Docs",
+          "value": "111.0K",
+          "delta": "+8.4%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "compact_count",
+      "label": "Volume (K/M)",
+      "valueFormat": "compact",
+      "sampleDisplay": "184.2K"
     }
   },
   {
@@ -2585,7 +3644,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Status Monitoring",
     "prismCategory": "Monitoring",
     "previewBlockId": "incident_sla_card",
-    "description": "Lena's Website — badges (Layout #02)",
+    "description": "Lena's Website — EMEA Billings (€46.0K), DACH Subscriptions (€69.0K) · Unit: EUR (€) · tracker, badge",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -2594,8 +3653,39 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "example.com",
       "traits": [
         "tracker",
-        "badge"
+        "badge",
+        "sort_chevrons",
+        "pill_pager",
+        "bulk_checkbox",
+        "muted_card"
+      ],
+      "items": [
+        {
+          "label": "EMEA Billings",
+          "value": "€46.0K",
+          "delta": "+7.8%",
+          "positive": true
+        },
+        {
+          "label": "DACH Subscriptions",
+          "value": "€69.0K",
+          "delta": "+9.6%",
+          "positive": true
+        },
+        {
+          "label": "EU Expansion",
+          "value": "€92.0K",
+          "delta": "-1.8%",
+          "positive": false
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_eur",
+      "label": "EUR (€)",
+      "valueFormat": "currency",
+      "unit": "EUR",
+      "sampleDisplay": "€84.2K"
     }
   },
   {
@@ -2605,7 +3695,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Status Monitoring",
     "prismCategory": "Monitoring",
     "previewBlockId": "uptime_tracker",
-    "description": "Scanned databases: — badges, action footer",
+    "description": "Scanned databases — Ingest Rate (1,253 req/s), GraphQL Queries (1,672 req/s) · Unit: Rate (req/s) · tracker, badge",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -2614,8 +3704,36 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "tracker",
         "badge",
-        "footer_link"
+        "footer_link",
+        "pill_pager"
+      ],
+      "items": [
+        {
+          "label": "Ingest Rate",
+          "value": "1,253 req/s",
+          "delta": "+10.8%",
+          "positive": true
+        },
+        {
+          "label": "GraphQL Queries",
+          "value": "1,672 req/s",
+          "delta": "-3.0%",
+          "positive": false
+        },
+        {
+          "label": "Edge Cache Hits",
+          "value": "2,091 req/s",
+          "delta": "+4.8%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "throughput_rps",
+      "label": "Rate (req/s)",
+      "valueFormat": "integer",
+      "unit": "req/s",
+      "sampleDisplay": "3,840 req/s"
     }
   },
   {
@@ -2625,7 +3743,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Status Monitoring",
     "prismCategory": "Monitoring",
     "previewBlockId": "incident_sla_card",
-    "description": "Lena's Website — badges, summary breakdown",
+    "description": "Lena's Website — Vector Index (236 GB), Object Bucket (307 GB) · Unit: Storage (GB) · tracker, badge",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -2635,8 +3753,37 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "tracker",
         "badge",
-        "summary_list"
+        "summary_list",
+        "bulk_checkbox",
+        "muted_card"
+      ],
+      "items": [
+        {
+          "label": "Vector Index",
+          "value": "236 GB",
+          "delta": "-4.2%",
+          "positive": false
+        },
+        {
+          "label": "Object Bucket",
+          "value": "307 GB",
+          "delta": "+6.0%",
+          "positive": true
+        },
+        {
+          "label": "Audit Logs",
+          "value": "378 GB",
+          "delta": "+7.8%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "storage_gb",
+      "label": "Storage (GB)",
+      "valueFormat": "compact",
+      "unit": "GB",
+      "sampleDisplay": "428 GB"
     }
   },
   {
@@ -2646,7 +3793,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Status Monitoring",
     "prismCategory": "Monitoring",
     "previewBlockId": "uptime_tracker",
-    "description": "Lena's Website — badges (Layout #05)",
+    "description": "Lena's Website — API Gateway SLA (99.45%), Auth Cluster (99.58%) · Unit: Uptime SLA (%) · accordion, tracker",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -2656,8 +3803,37 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "accordion",
         "tracker",
-        "badge"
+        "badge",
+        "bulk_checkbox",
+        "muted_card"
+      ],
+      "items": [
+        {
+          "label": "API Gateway SLA",
+          "value": "99.45%",
+          "delta": "+7.2%",
+          "positive": true
+        },
+        {
+          "label": "Auth Cluster",
+          "value": "99.58%",
+          "delta": "+9.0%",
+          "positive": true
+        },
+        {
+          "label": "Edge CDN",
+          "value": "99.71%",
+          "delta": "+10.8%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "sla_uptime",
+      "label": "Uptime SLA (%)",
+      "valueFormat": "percent",
+      "unit": "sla",
+      "sampleDisplay": "99.98%"
     }
   },
   {
@@ -2667,7 +3843,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Status Monitoring",
     "prismCategory": "Monitoring",
     "previewBlockId": "incident_sla_card",
-    "description": "Emma's Online-Shop — left accent stripe",
+    "description": "Emma's Online-Shop — Lighthouse Perf (92 pts), NPS Benchmark (65 pts) · Unit: Score (/100) · tracker, accent bar",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -2675,8 +3851,37 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Emma's Online-Shop",
       "traits": [
         "tracker",
-        "accent_bar"
+        "accent_bar",
+        "bulk_checkbox",
+        "icon_filled"
+      ],
+      "items": [
+        {
+          "label": "Lighthouse Perf",
+          "value": "92 pts",
+          "delta": "+10.2%",
+          "positive": true
+        },
+        {
+          "label": "NPS Benchmark",
+          "value": "65 pts",
+          "delta": "+2.4%",
+          "positive": true
+        },
+        {
+          "label": "Security Posture",
+          "value": "74 pts",
+          "delta": "-4.2%",
+          "positive": false
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "score_pts",
+      "label": "Score (/100)",
+      "valueFormat": "integer",
+      "unit": "pts",
+      "sampleDisplay": "86 pts"
     }
   },
   {
@@ -2686,7 +3891,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Status Monitoring",
     "prismCategory": "Monitoring",
     "previewBlockId": "uptime_tracker",
-    "description": "Platform status",
+    "description": "Platform status — LTV / CAC Ratio (4.9x), Cache Speedup (1.4x) · Unit: Multiplier (x) · accordion, tracker",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -2695,8 +3900,36 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Last updated on Dec 27 at 03:12am PST",
       "traits": [
         "accordion",
-        "tracker"
+        "tracker",
+        "bulk_checkbox"
+      ],
+      "items": [
+        {
+          "label": "LTV / CAC Ratio",
+          "value": "4.9x",
+          "delta": "+3.6%",
+          "positive": true
+        },
+        {
+          "label": "Cache Speedup",
+          "value": "1.4x",
+          "delta": "-5.4%",
+          "positive": false
+        },
+        {
+          "label": "ROAS Efficiency",
+          "value": "2.1x",
+          "delta": "+7.2%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "multiplier_x",
+      "label": "Multiplier (x)",
+      "valueFormat": "number",
+      "unit": "x",
+      "sampleDisplay": "3.4x"
     }
   },
   {
@@ -2706,7 +3939,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Status Monitoring",
     "prismCategory": "Monitoring",
     "previewBlockId": "incident_sla_card",
-    "description": "All services are online",
+    "description": "All services are online — UK Enterprise (£123.0K), London Pipeline (£152.0K) · Unit: GBP (£) · tracker, bulk checkbox",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -2714,8 +3947,36 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "All services are online",
       "subtext": "{tooltip === 'Operational' ? (",
       "traits": [
-        "tracker"
+        "tracker",
+        "bulk_checkbox"
+      ],
+      "items": [
+        {
+          "label": "UK Enterprise",
+          "value": "£123.0K",
+          "delta": "-6.6%",
+          "positive": false
+        },
+        {
+          "label": "London Pipeline",
+          "value": "£152.0K",
+          "delta": "+8.4%",
+          "positive": true
+        },
+        {
+          "label": "Fintech GMV",
+          "value": "£181.0K",
+          "delta": "+10.2%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_gbp",
+      "label": "GBP (£)",
+      "valueFormat": "currency",
+      "unit": "GBP",
+      "sampleDisplay": "£64.5K"
     }
   },
   {
@@ -2725,7 +3986,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Status Monitoring",
     "prismCategory": "Monitoring",
     "previewBlockId": "uptime_tracker",
-    "description": "All services are online — left accent stripe",
+    "description": "All services are online — Median MTTR (7.8m), Onboarding Time (8.9m) · Unit: Duration (m/h) · tracker, accent bar",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -2733,8 +3994,35 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "All services are online",
       "traits": [
         "tracker",
-        "accent_bar"
+        "accent_bar",
+        "bulk_checkbox"
+      ],
+      "items": [
+        {
+          "label": "Median MTTR",
+          "value": "7.8m",
+          "delta": "+9.6%",
+          "positive": true
+        },
+        {
+          "label": "Onboarding Time",
+          "value": "8.9m",
+          "delta": "+1.8%",
+          "positive": true
+        },
+        {
+          "label": "Avg Session",
+          "value": "1.5m",
+          "delta": "+3.6%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_time",
+      "label": "Duration (m/h)",
+      "valueFormat": "duration",
+      "sampleDisplay": "4.2m"
     }
   },
   {
@@ -2744,7 +4032,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Status Monitoring",
     "prismCategory": "Monitoring",
     "previewBlockId": "incident_sla_card",
-    "description": "All services are online — action footer, left accent stripe",
+    "description": "All services are online — Active Workspaces (970), Open Tickets (1,097) · Unit: Count (#) · tracker, accent bar",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -2753,8 +4041,36 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "tracker",
         "accent_bar",
-        "footer_link"
+        "footer_link",
+        "bulk_checkbox"
+      ],
+      "items": [
+        {
+          "label": "Active Workspaces",
+          "value": "970",
+          "delta": "+3.0%",
+          "positive": true
+        },
+        {
+          "label": "Open Tickets",
+          "value": "1,097",
+          "delta": "+4.8%",
+          "positive": true
+        },
+        {
+          "label": "Merged PRs",
+          "value": "1,224",
+          "delta": "-6.6%",
+          "positive": false
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "integer_count",
+      "label": "Count (#)",
+      "valueFormat": "integer",
+      "unit": "items",
+      "sampleDisplay": "1,248"
     }
   },
   {
@@ -2764,7 +4080,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Badges",
     "prismCategory": "Controls",
     "previewBlockId": "badges_showcase",
-    "description": "Outlined trend delta badges (9.3%, 1.9%, 0.6%) — compact ring style",
+    "description": "Badge 1 — 9.3%, 1.9% · Unit: Percent (%) · badge, trend arrow",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": false,
@@ -2772,7 +4088,8 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "badge",
         "trend_arrow",
-        "outline"
+        "outline",
+        "sort_triangles"
       ],
       "items": [
         {
@@ -2787,6 +4104,12 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
           "label": "0.6%"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -2796,7 +4119,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Badges",
     "prismCategory": "Controls",
     "previewBlockId": "badges_showcase",
-    "description": "Tinted solid trend badges (9.3%, 1.9%, 0.6%) — soft fill",
+    "description": "Badge 2 — 9.3%, 1.9% · Unit: Percent (%) · badge, trend arrow",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": false,
@@ -2804,7 +4127,9 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "badge",
         "trend_arrow",
-        "soft_fill"
+        "soft_fill",
+        "sort_arrows",
+        "muted_card"
       ],
       "items": [
         {
@@ -2819,6 +4144,12 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
           "label": "0.6%"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -2828,7 +4159,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Badges",
     "prismCategory": "Controls",
     "previewBlockId": "badges_showcase",
-    "description": "Ringed tinted trend badges (9.3%, 1.9%, 0.6%) — bordered fill",
+    "description": "Badge 3 — 9.3%, 1.9% · Unit: Percent (%) · badge, trend arrow",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": false,
@@ -2836,7 +4167,9 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "badge",
         "trend_arrow",
-        "ring_fill"
+        "ring_fill",
+        "sort_arrows",
+        "muted_card"
       ],
       "items": [
         {
@@ -2851,6 +4184,12 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
           "label": "0.6%"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -2860,7 +4199,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Badges",
     "prismCategory": "Controls",
     "previewBlockId": "badges_showcase",
-    "description": "Split icon-box delta badges (13.3%, 1.9%, 0.6%) — boxed trend icon",
+    "description": "Badge 4 — 13.3%, 1.9% · Unit: Percent (%) · badge, trend arrow",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": false,
@@ -2868,7 +4207,9 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "badge",
         "trend_arrow",
-        "split_icon"
+        "split_icon",
+        "sort_arrows",
+        "dark_accent"
       ],
       "items": [
         {
@@ -2883,6 +4224,12 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
           "label": "0.6%"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -2892,7 +4239,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Badges",
     "prismCategory": "Controls",
     "previewBlockId": "badges_showcase",
-    "description": "Status-and-delta pill badges (In progress +5.1%, Obsolete -0.6%)",
+    "description": "Badge 5 — In progress (+5.1%), Obsolete (-0.6%) · Unit: Percent (%) · badge, pill",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": false,
@@ -2900,7 +4247,9 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "badge",
         "pill",
-        "status_pair"
+        "status_pair",
+        "pill_pager",
+        "dark_accent"
       ],
       "items": [
         {
@@ -2914,6 +4263,12 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
           "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -2923,7 +4278,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Badges",
     "prismCategory": "Controls",
     "previewBlockId": "badges_showcase",
-    "description": "Dismissible squared filter tags (Department: Sales ×) — rounded-md",
+    "description": "Badge 6 — Department (Sales), Region (EU) · Unit: Filter Tag · badge, removable",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": false,
@@ -2931,7 +4286,8 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "badge",
         "removable",
-        "split_key"
+        "split_key",
+        "dark_accent"
       ],
       "items": [
         {
@@ -2943,6 +4299,12 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
           "value": "EU"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Filter Tag",
+      "valueFormat": "integer",
+      "sampleDisplay": "Dept: Sales"
     }
   },
   {
@@ -2952,7 +4314,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Badges",
     "prismCategory": "Controls",
     "previewBlockId": "badges_showcase",
-    "description": "Dismissible pill filter tags (Department: Sales ×) — rounded-full",
+    "description": "Badge 7 — Department (Sales), Tier (Pro) · Unit: Filter Pill · badge, pill",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": false,
@@ -2961,7 +4323,9 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "badge",
         "pill",
         "removable",
-        "split_key"
+        "split_key",
+        "pill_pager",
+        "dark_accent"
       ],
       "items": [
         {
@@ -2973,6 +4337,12 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
           "value": "Pro"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Filter Pill",
+      "valueFormat": "integer",
+      "sampleDisplay": "Tier: Pro"
     }
   },
   {
@@ -2982,7 +4352,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Badges",
     "prismCategory": "Controls",
     "previewBlockId": "badges_showcase",
-    "description": "Security & verification split badges (Protection, Audit, Access)",
+    "description": "Badge 8 — Protection (Active), 2FA (Enabled) · Unit: Uptime SLA (%) · badge, pill",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": false,
@@ -2990,7 +4360,9 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "badge",
         "pill",
-        "icon_split"
+        "icon_split",
+        "bulk_checkbox",
+        "dark_accent"
       ],
       "items": [
         {
@@ -3004,6 +4376,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
           "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "sla_uptime",
+      "label": "Uptime SLA (%)",
+      "valueFormat": "percent",
+      "unit": "sla",
+      "sampleDisplay": "99.98%"
     }
   },
   {
@@ -3013,7 +4392,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Badges",
     "prismCategory": "Controls",
     "previewBlockId": "badges_showcase",
-    "description": "User avatar pill chips (John Doe, Elena Rostova)",
+    "description": "Badge 9 — John Doe, Elena Rostova · Unit: Member Chip · badge, pill",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": false,
@@ -3021,7 +4400,8 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "badge",
         "pill",
-        "avatar"
+        "avatar",
+        "pill_pager"
       ],
       "items": [
         {
@@ -3031,6 +4411,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
           "label": "Elena Rostova"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "seats_quota",
+      "label": "Member Chip",
+      "valueFormat": "integer",
+      "unit": "seats",
+      "sampleDisplay": "John Doe"
     }
   },
   {
@@ -3040,7 +4427,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Badges",
     "prismCategory": "Controls",
     "previewBlockId": "badges_showcase",
-    "description": "Removable user avatar chips (John Doe ×, Elena Rostova ×)",
+    "description": "Badge 10 — John Doe, Elena Rostova · Unit: Removable Chip · badge, pill",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": false,
@@ -3049,7 +4436,8 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "badge",
         "pill",
         "avatar",
-        "removable"
+        "removable",
+        "pill_pager"
       ],
       "items": [
         {
@@ -3059,6 +4447,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
           "label": "Elena Rostova"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "seats_quota",
+      "label": "Removable Chip",
+      "valueFormat": "integer",
+      "unit": "seats",
+      "sampleDisplay": "Elena R. ×"
     }
   },
   {
@@ -3068,7 +4463,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Badges",
     "prismCategory": "Controls",
     "previewBlockId": "badges_showcase",
-    "description": "High-contrast split status badges (Major incident | Updates, Operational)",
+    "description": "Badge 11 — Major incident (Updates), Operational (Live) · Unit: Uptime SLA (%) · badge, solid split",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": false,
@@ -3089,6 +4484,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
           "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "sla_uptime",
+      "label": "Uptime SLA (%)",
+      "valueFormat": "percent",
+      "unit": "sla",
+      "sampleDisplay": "99.98%"
     }
   },
   {
@@ -3098,7 +4500,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Badges",
     "prismCategory": "Controls",
     "previewBlockId": "badges_showcase",
-    "description": "Gradient glow accent tags (Deploy, Preview, Ship)",
+    "description": "Badge 12 — Deploy, Preview · Unit: Multiplier (x) · badge, gradient glow",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": false,
@@ -3118,6 +4520,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
           "label": "Ship"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "multiplier_x",
+      "label": "Multiplier (x)",
+      "valueFormat": "number",
+      "unit": "x",
+      "sampleDisplay": "3.4x"
     }
   },
   {
@@ -3127,7 +4536,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Badges",
     "prismCategory": "Controls",
     "previewBlockId": "badges_showcase",
-    "description": "Elevated icon action chips (Create, Share, Stack)",
+    "description": "Create — Create, Share · Unit: Count (#) · badge, elevated chip",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": false,
@@ -3148,6 +4557,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
           "label": "Stack"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "integer_count",
+      "label": "Count (#)",
+      "valueFormat": "integer",
+      "unit": "items",
+      "sampleDisplay": "1,248"
     }
   },
   {
@@ -3157,14 +4573,41 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Empty States",
     "prismCategory": "Narrative",
     "previewBlockId": "empty_state_card",
-    "description": "Total API requests",
+    "description": "Total API requests — Active Workspaces (223), Open Tickets (350) · Unit: Count (#)",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
     "variant": {
       "heading": "Total API requests",
       "subtext": "No data to show",
-      "traits": []
+      "traits": [],
+      "items": [
+        {
+          "label": "Active Workspaces",
+          "value": "223",
+          "delta": "+4.8%",
+          "positive": true
+        },
+        {
+          "label": "Open Tickets",
+          "value": "350",
+          "delta": "+6.6%",
+          "positive": true
+        },
+        {
+          "label": "Merged PRs",
+          "value": "477",
+          "delta": "+8.4%",
+          "positive": true
+        }
+      ]
+    },
+    "unitSpec": {
+      "kind": "integer_count",
+      "label": "Count (#)",
+      "valueFormat": "integer",
+      "unit": "items",
+      "sampleDisplay": "1,248"
     }
   },
   {
@@ -3174,14 +4617,43 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Empty States",
     "prismCategory": "Narrative",
     "previewBlockId": "empty_state_card",
-    "description": "Total API requests (Layout #02)",
+    "description": "Total API requests — p95 Read Latency (94 ms), Auth Token TTFT (125 ms) · Unit: Latency (ms) · muted card",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
     "variant": {
       "heading": "Total API requests",
       "subtext": "No data to show",
-      "traits": []
+      "traits": [
+        "muted_card"
+      ],
+      "items": [
+        {
+          "label": "p95 Read Latency",
+          "value": "94 ms",
+          "delta": "+7.8%",
+          "positive": true
+        },
+        {
+          "label": "Auth Token TTFT",
+          "value": "125 ms",
+          "delta": "+9.6%",
+          "positive": true
+        },
+        {
+          "label": "DB Query p99",
+          "value": "156 ms",
+          "delta": "-1.8%",
+          "positive": false
+        }
+      ]
+    },
+    "unitSpec": {
+      "kind": "duration_ms",
+      "label": "Latency (ms)",
+      "valueFormat": "duration",
+      "unit": "ms",
+      "sampleDisplay": "142 ms"
     }
   },
   {
@@ -3191,14 +4663,43 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Empty States",
     "prismCategory": "Narrative",
     "previewBlockId": "empty_state_card",
-    "description": "Total API requests (Layout #03)",
+    "description": "Total API requests — ARR Run Rate ($93K), Net Revenue ($122.0K) · Unit: USD ($)",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
     "variant": {
       "heading": "Total API requests",
       "subtext": "No data available",
-      "traits": []
+      "traits": [
+        "action_button"
+      ],
+      "items": [
+        {
+          "label": "ARR Run Rate",
+          "value": "$93K",
+          "delta": "+10.8%",
+          "positive": true
+        },
+        {
+          "label": "Net Revenue",
+          "value": "$122.0K",
+          "delta": "-3.0%",
+          "positive": false
+        },
+        {
+          "label": "Gross Profit",
+          "value": "$151K",
+          "delta": "+4.8%",
+          "positive": true
+        }
+      ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -3208,7 +4709,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Empty States",
     "prismCategory": "Narrative",
     "previewBlockId": "progress_circle_goal",
-    "description": "Capacity (Storage used, Members, API requests) — ProgressCircle",
+    "description": "Capacity — Storage used (94.0K), Members (131.0K) · Unit: Volume (K/M) · progress circle, multi col",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -3217,22 +4718,36 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "No activity measured yet.",
       "traits": [
         "progress_circle",
-        "multi_col"
+        "multi_col",
+        "dark_accent",
+        "muted_card"
       ],
       "items": [
         {
           "label": "Storage used",
-          "value": "0/10GB"
+          "value": "94.0K",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
           "label": "Members",
-          "value": "0/50"
+          "value": "131.0K",
+          "delta": "+13.1%",
+          "positive": true
         },
         {
           "label": "API requests",
-          "value": "0/100K"
+          "value": "168.0K",
+          "delta": "-4.0%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "compact_count",
+      "label": "Volume (K/M)",
+      "valueFormat": "compact",
+      "sampleDisplay": "184.2K"
     }
   },
   {
@@ -3242,7 +4757,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Empty States",
     "prismCategory": "Narrative",
     "previewBlockId": "progress_circle_goal",
-    "description": "Overview (Storage, API requests, Web analytics) — ProgressCircle, action footer",
+    "description": "Overview — Storage (279 GB), API requests (350 GB) · Unit: Storage (GB) · progress circle, footer link",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -3251,22 +4766,36 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "progress_circle",
         "footer_link",
-        "multi_col"
+        "multi_col",
+        "action_button"
       ],
       "items": [
         {
           "label": "Storage",
-          "value": "0"
+          "value": "279 GB",
+          "delta": "+11.7%",
+          "positive": true
         },
         {
           "label": "API requests",
-          "value": "0"
+          "value": "350 GB",
+          "delta": "-2.6%",
+          "positive": false
         },
         {
           "label": "Web analytics",
-          "value": "0"
+          "value": "421 GB",
+          "delta": "+6.1%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "storage_gb",
+      "label": "Storage (GB)",
+      "valueFormat": "compact",
+      "unit": "GB",
+      "sampleDisplay": "428 GB"
     }
   },
   {
@@ -3276,7 +4805,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Empty States",
     "prismCategory": "Narrative",
     "previewBlockId": "empty_state_card",
-    "description": "Requests (Successful requests, Errors, Online shop) — tabs: /Ratio/Successful requests, action footer",
+    "description": "Requests — Successful requests (46.6%), Errors (65.6%) · Unit: Percent (%) · tabs, footer link",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -3284,24 +4813,33 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Requests",
       "traits": [
         "tabs",
-        "footer_link"
+        "footer_link",
+        "muted_card"
       ],
       "items": [
         {
           "label": "Successful requests",
-          "value": "--"
+          "value": "46.6%",
+          "delta": "-1.2%",
+          "positive": false
         },
         {
           "label": "Errors",
-          "value": "--"
+          "value": "65.6%",
+          "delta": "+4.7%",
+          "positive": true
         },
         {
           "label": "Online shop",
-          "value": "--"
+          "value": "84.6%",
+          "delta": "+8.2%",
+          "positive": true
         },
         {
           "label": "Blog",
-          "value": "--"
+          "value": "39.6%",
+          "delta": "-11.7%",
+          "positive": false
         }
       ],
       "tabs": [
@@ -3309,6 +4847,12 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Successful requests",
         "Errors"
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -3318,23 +4862,37 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Empty States",
     "prismCategory": "Narrative",
     "previewBlockId": "empty_state_card",
-    "description": "Sales and profit overview (Sales, Profit)",
+    "description": "Sales and profit overview — Sales (99.59%), Profit (99.72%) · Unit: Uptime SLA (%) · muted card",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
     "variant": {
       "heading": "Sales and profit overview",
-      "traits": [],
+      "traits": [
+        "muted_card",
+        "action_button"
+      ],
       "items": [
         {
           "label": "Sales",
-          "value": "--"
+          "value": "99.59%",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
           "label": "Profit",
-          "value": "--"
+          "value": "99.72%",
+          "delta": "+6.8%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "sla_uptime",
+      "label": "Uptime SLA (%)",
+      "valueFormat": "percent",
+      "unit": "sla",
+      "sampleDisplay": "99.98%"
     }
   },
   {
@@ -3344,7 +4902,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Empty States",
     "prismCategory": "Narrative",
     "previewBlockId": "stacked_area_card",
-    "description": "Revenue and profit overview (Profit vs Revenue) — left accent stripe",
+    "description": "Revenue and profit overview — Lighthouse Perf (78 pts), NPS Benchmark (87 pts) · Unit: Score (/100) · area, accent bar",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -3358,7 +4916,34 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "series": [
         "Profit",
         "Revenue"
+      ],
+      "items": [
+        {
+          "label": "Lighthouse Perf",
+          "value": "78 pts",
+          "delta": "-6.6%",
+          "positive": false
+        },
+        {
+          "label": "NPS Benchmark",
+          "value": "87 pts",
+          "delta": "+8.4%",
+          "positive": true
+        },
+        {
+          "label": "Security Posture",
+          "value": "96 pts",
+          "delta": "+10.2%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "score_pts",
+      "label": "Score (/100)",
+      "valueFormat": "integer",
+      "unit": "pts",
+      "sampleDisplay": "86 pts"
     }
   },
   {
@@ -3368,7 +4953,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Empty States",
     "prismCategory": "Narrative",
     "previewBlockId": "empty_state_card",
-    "description": "Dashboard (Enable Analytics) — tabs: Overview/Detail, action footer",
+    "description": "Dashboard — Enable Analytics (2,519 req/s) · Unit: Rate (req/s) · tabs, footer link",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -3377,17 +4962,29 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "View and analyze current stats about your business",
       "traits": [
         "tabs",
-        "footer_link"
+        "footer_link",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Enable Analytics"
+          "label": "Enable Analytics",
+          "value": "2,519 req/s",
+          "delta": "-7.5%",
+          "positive": false
         }
       ],
       "tabs": [
         "Overview",
         "Detail"
       ]
+    },
+    "unitSpec": {
+      "kind": "throughput_rps",
+      "label": "Rate (req/s)",
+      "valueFormat": "integer",
+      "unit": "req/s",
+      "sampleDisplay": "3,840 req/s"
     }
   },
   {
@@ -3397,7 +4994,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Empty States",
     "prismCategory": "Narrative",
     "previewBlockId": "empty_state_card",
-    "description": "Dashboard — tabs: Overview/Detail, summary breakdown",
+    "description": "Dashboard — Admin Seats (30 seats), Creator Licenses (41 seats) · Unit: Seats (#) · tabs, summary list",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -3407,12 +5004,40 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "tabs",
         "summary_list",
-        "multi_col"
+        "multi_col",
+        "action_button"
       ],
       "tabs": [
         "Overview",
         "Detail"
+      ],
+      "items": [
+        {
+          "label": "Admin Seats",
+          "value": "30 seats",
+          "delta": "+3.0%",
+          "positive": true
+        },
+        {
+          "label": "Creator Licenses",
+          "value": "41 seats",
+          "delta": "+4.8%",
+          "positive": true
+        },
+        {
+          "label": "Viewer Seats",
+          "value": "52 seats",
+          "delta": "-6.6%",
+          "positive": false
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "seats_quota",
+      "label": "Seats (#)",
+      "valueFormat": "integer",
+      "unit": "seats",
+      "sampleDisplay": "18 seats"
     }
   },
   {
@@ -3422,7 +5047,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Banners",
     "prismCategory": "Narrative",
     "previewBlockId": "announcement_banner",
-    "description": "Welcome to your workspace (Get started) — inline callout",
+    "description": "Welcome to your workspace — Get started (99.17%) · Unit: Uptime SLA (%) · callout",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
@@ -3430,13 +5055,24 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Welcome to your workspace",
       "subtext": "Start with our step-by-step guide to configure the workspace to your",
       "traits": [
-        "callout"
+        "callout",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Get started"
+          "label": "Get started",
+          "value": "99.17%",
+          "delta": "+3.3%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "sla_uptime",
+      "label": "Uptime SLA (%)",
+      "valueFormat": "percent",
+      "unit": "sla",
+      "sampleDisplay": "99.98%"
     }
   },
   {
@@ -3446,7 +5082,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Banners",
     "prismCategory": "Narrative",
     "previewBlockId": "announcement_banner",
-    "description": "Welcome to your workspace (Get started) — inline callout (Layout #02)",
+    "description": "Welcome to your workspace — Get started (94 ms) · Unit: Latency (ms) · callout, dark accent",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
@@ -3454,13 +5090,26 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Welcome to your workspace",
       "subtext": "Start with our step-by-step guide to configure the workspace to",
       "traits": [
-        "callout"
+        "callout",
+        "dark_accent",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Get started"
+          "label": "Get started",
+          "value": "94 ms",
+          "delta": "+5.4%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_ms",
+      "label": "Latency (ms)",
+      "valueFormat": "duration",
+      "unit": "ms",
+      "sampleDisplay": "142 ms"
     }
   },
   {
@@ -3470,7 +5119,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Banners",
     "prismCategory": "Narrative",
     "previewBlockId": "announcement_banner",
-    "description": "Welcome to your workspace (How it works, Get started, Examples gallery) — inline callout",
+    "description": "Welcome to your workspace — How it works (193 GB), Get started (264 GB) · Unit: Storage (GB) · callout, multi col",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
@@ -3479,19 +5128,36 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Follow the steps below or browse our developer documentation to start",
       "traits": [
         "callout",
-        "multi_col"
+        "multi_col",
+        "action_button"
       ],
       "items": [
         {
-          "label": "How it works"
+          "label": "How it works",
+          "value": "193 GB",
+          "delta": "-7.5%",
+          "positive": false
         },
         {
-          "label": "Get started"
+          "label": "Get started",
+          "value": "264 GB",
+          "delta": "+11.0%",
+          "positive": true
         },
         {
-          "label": "Examples gallery"
+          "label": "Examples gallery",
+          "value": "335 GB",
+          "delta": "+1.9%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "storage_gb",
+      "label": "Storage (GB)",
+      "valueFormat": "compact",
+      "unit": "GB",
+      "sampleDisplay": "428 GB"
     }
   },
   {
@@ -3501,7 +5167,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Banners",
     "prismCategory": "Narrative",
     "previewBlockId": "announcement_banner",
-    "description": "Welcome to your workspace (How it works, Get started, Examples gallery) — inline callout (Layout #04)",
+    "description": "Welcome to your workspace — How it works (84.4%), Get started (39.4%) · Unit: Percent (%) · callout, multi col",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
@@ -3510,19 +5176,37 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Follow the steps below or browse our developer documentation to start",
       "traits": [
         "callout",
-        "multi_col"
+        "multi_col",
+        "dark_accent",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "How it works"
+          "label": "How it works",
+          "value": "84.4%",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
-          "label": "Get started"
+          "label": "Get started",
+          "value": "39.4%",
+          "delta": "+13.1%",
+          "positive": true
         },
         {
-          "label": "Examples gallery"
+          "label": "Examples gallery",
+          "value": "58.4%",
+          "delta": "-4.0%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -3532,7 +5216,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Banners",
     "prismCategory": "Narrative",
     "previewBlockId": "announcement_banner",
-    "description": "Create your first dashboard (Connect data, Add metrics, Create report) — inline callout",
+    "description": "Create your first dashboard — Connect data (5.0m), Add metrics (6.1m) · Unit: Duration (m/h) · callout, multi col",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
@@ -3541,19 +5225,35 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Set up your first dashboard. Connect to a data source, create metrics",
       "traits": [
         "callout",
-        "multi_col"
+        "multi_col",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Connect data"
+          "label": "Connect data",
+          "value": "5.0m",
+          "delta": "+11.7%",
+          "positive": true
         },
         {
-          "label": "Add metrics"
+          "label": "Add metrics",
+          "value": "6.1m",
+          "delta": "-2.6%",
+          "positive": false
         },
         {
-          "label": "Create report"
+          "label": "Create report",
+          "value": "7.2m",
+          "delta": "+6.1%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_time",
+      "label": "Duration (m/h)",
+      "valueFormat": "duration",
+      "sampleDisplay": "4.2m"
     }
   },
   {
@@ -3563,7 +5263,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Tables",
     "prismCategory": "Tables",
     "previewBlockId": "compact_billing_table",
-    "description": "Workspaces (sales_by_day_api, marketing_campaign, sales_campaign)",
+    "description": "Workspaces — sales_by_day_api ($59K), marketing_campaign ($88.0K) · Unit: USD ($) · table, status pill",
     "defaultW": 12,
     "defaultH": 5,
     "hasCharts": false,
@@ -3572,27 +5272,28 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Overview of all registered workspaces within your organization.",
       "traits": [
         "table",
-        "status_pill"
+        "status_pill",
+        "action_button"
       ],
       "items": [
         {
           "label": "sales_by_day_api",
-          "value": "99%",
+          "value": "$59K",
           "delta": "live"
         },
         {
           "label": "marketing_campaign",
-          "value": "80%",
+          "value": "$88.0K",
           "delta": "live"
         },
         {
           "label": "sales_campaign",
-          "value": "80%",
+          "value": "$117K",
           "delta": "live"
         },
         {
           "label": "development_env",
-          "value": "60%",
+          "value": "$146.0K",
           "delta": "live"
         }
       ],
@@ -3603,6 +5304,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Region",
         "Capacity"
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -3612,7 +5320,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Tables",
     "prismCategory": "Tables",
     "previewBlockId": "compact_billing_table",
-    "description": "Workspaces (sales_by_day_api, marketing_campaign, test_environment)",
+    "description": "Workspaces — sales_by_day_api (99.24%), marketing_campaign (99.37%) · Unit: Uptime SLA (%) · table, status pill",
     "defaultW": 12,
     "defaultH": 5,
     "hasCharts": false,
@@ -3621,27 +5329,29 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Overview of all registered workspaces within your organization.",
       "traits": [
         "table",
-        "status_pill"
+        "status_pill",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "sales_by_day_api",
-          "value": "99%",
+          "value": "99.24%",
           "delta": "Live"
         },
         {
           "label": "marketing_campaign",
-          "value": "80%",
+          "value": "99.37%",
           "delta": "Live"
         },
         {
           "label": "test_environment",
-          "value": "40%",
+          "value": "99.50%",
           "delta": "Inactive"
         },
         {
           "label": "sales_campaign",
-          "value": "80%",
+          "value": "99.63%",
           "delta": "Live"
         }
       ],
@@ -3652,6 +5362,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Region",
         "Capacity"
       ]
+    },
+    "unitSpec": {
+      "kind": "sla_uptime",
+      "label": "Uptime SLA (%)",
+      "valueFormat": "percent",
+      "unit": "sla",
+      "sampleDisplay": "99.98%"
     }
   },
   {
@@ -3661,7 +5378,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Tables",
     "prismCategory": "Tables",
     "previewBlockId": "compact_billing_table",
-    "description": "Workspaces (sales_by_day_api, marketing_campaign, test_environment) (Layout #03)",
+    "description": "Workspaces — sales_by_day_api (95 pts), marketing_campaign (68 pts) · Unit: Score (/100) · table, status pill",
     "defaultW": 12,
     "defaultH": 5,
     "hasCharts": false,
@@ -3670,27 +5387,28 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Overview of all registered workspaces within your organization.",
       "traits": [
         "table",
-        "status_pill"
+        "status_pill",
+        "action_button"
       ],
       "items": [
         {
           "label": "sales_by_day_api",
-          "value": "31.1%",
+          "value": "95 pts",
           "delta": "Live"
         },
         {
           "label": "marketing_campaign",
-          "value": "81.3%",
+          "value": "68 pts",
           "delta": "Live"
         },
         {
           "label": "test_environment",
-          "value": "40.8%",
+          "value": "77 pts",
           "delta": "Inactive"
         },
         {
           "label": "sales_campaign",
-          "value": "51.4%",
+          "value": "86 pts",
           "delta": "Live"
         }
       ],
@@ -3701,6 +5419,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Region",
         "Capacity"
       ]
+    },
+    "unitSpec": {
+      "kind": "score_pts",
+      "label": "Score (/100)",
+      "valueFormat": "integer",
+      "unit": "pts",
+      "sampleDisplay": "86 pts"
     }
   },
   {
@@ -3710,7 +5435,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Tables",
     "prismCategory": "Tables",
     "previewBlockId": "compact_billing_table",
-    "description": "Workspaces (sales_by_day_api, marketing_campaign, test_environment) — badges",
+    "description": "Workspaces — sales_by_day_api (3.4x), marketing_campaign (4.1x) · Unit: Multiplier (x) · table, badge",
     "defaultW": 12,
     "defaultH": 5,
     "hasCharts": false,
@@ -3720,27 +5445,28 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "table",
         "badge",
-        "status_pill"
+        "status_pill",
+        "action_button"
       ],
       "items": [
         {
           "label": "sales_by_day_api",
-          "value": "99%",
+          "value": "3.4x",
           "delta": "Live"
         },
         {
           "label": "marketing_campaign",
-          "value": "80%",
+          "value": "4.1x",
           "delta": "Live"
         },
         {
           "label": "test_environment",
-          "value": "40%",
+          "value": "4.8x",
           "delta": "Inactive"
         },
         {
           "label": "sales_campaign",
-          "value": "80%",
+          "value": "5.5x",
           "delta": "Live"
         }
       ],
@@ -3751,6 +5477,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Region",
         "Capacity"
       ]
+    },
+    "unitSpec": {
+      "kind": "multiplier_x",
+      "label": "Multiplier (x)",
+      "valueFormat": "number",
+      "unit": "x",
+      "sampleDisplay": "3.4x"
     }
   },
   {
@@ -3760,7 +5493,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Tables",
     "prismCategory": "Tables",
     "previewBlockId": "compact_billing_table",
-    "description": "Workspaces (sales_by_day_api, marketing_campaign, test_environment) — ProgressCircle",
+    "description": "Workspaces — sales_by_day_api (£84.0K), marketing_campaign (£113.0K) · Unit: GBP (£) · progress circle, table",
     "defaultW": 12,
     "defaultH": 5,
     "hasCharts": false,
@@ -3770,27 +5503,28 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "progress_circle",
         "table",
-        "status_pill"
+        "status_pill",
+        "action_button"
       ],
       "items": [
         {
           "label": "sales_by_day_api",
-          "value": "31.1",
+          "value": "£84.0K",
           "delta": "Live"
         },
         {
           "label": "marketing_campaign",
-          "value": "81.3",
+          "value": "£113.0K",
           "delta": "Live"
         },
         {
           "label": "test_environment",
-          "value": "40.8",
+          "value": "£142.0K",
           "delta": "Inactive"
         },
         {
           "label": "sales_campaign",
-          "value": "51.4",
+          "value": "£171.0K",
           "delta": "Live"
         }
       ],
@@ -3801,6 +5535,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Region",
         "Capacity"
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_gbp",
+      "label": "GBP (£)",
+      "valueFormat": "currency",
+      "unit": "GBP",
+      "sampleDisplay": "£64.5K"
     }
   },
   {
@@ -3810,7 +5551,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Tables",
     "prismCategory": "Tables",
     "previewBlockId": "compact_billing_table",
-    "description": "Workspaces (sales_by_day_api, marketing_campaign, test_environment) (Layout #06)",
+    "description": "Workspaces — sales_by_day_api (5.7m), marketing_campaign (6.8m) · Unit: Duration (m/h) · table, status pill",
     "defaultW": 12,
     "defaultH": 5,
     "hasCharts": false,
@@ -3819,27 +5560,28 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Overview of all registered workspaces within your organization.",
       "traits": [
         "table",
-        "status_pill"
+        "status_pill",
+        "action_button"
       ],
       "items": [
         {
           "label": "sales_by_day_api",
-          "value": "31.1%",
+          "value": "5.7m",
           "delta": "Live"
         },
         {
           "label": "marketing_campaign",
-          "value": "81.3%",
+          "value": "6.8m",
           "delta": "Live"
         },
         {
           "label": "test_environment",
-          "value": "40.8%",
+          "value": "7.9m",
           "delta": "Inactive"
         },
         {
           "label": "sales_campaign",
-          "value": "51.4%",
+          "value": "9.0m",
           "delta": "Live"
         }
       ],
@@ -3850,6 +5592,12 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Region",
         "Capacity"
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_time",
+      "label": "Duration (m/h)",
+      "valueFormat": "duration",
+      "sampleDisplay": "4.2m"
     }
   },
   {
@@ -3859,7 +5607,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Tables",
     "prismCategory": "Tables",
     "previewBlockId": "compact_billing_table",
-    "description": "Workspaces (sales_by_day_api, marketing_campaign, test_environment) — filter select",
+    "description": "Workspaces — sales_by_day_api (721), marketing_campaign (848) · Unit: Count (#) · select, table",
     "defaultW": 12,
     "defaultH": 5,
     "hasCharts": false,
@@ -3869,27 +5617,29 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "select",
         "table",
-        "status_pill"
+        "status_pill",
+        "select_native",
+        "action_button"
       ],
       "items": [
         {
           "label": "sales_by_day_api",
-          "value": "31.1%",
+          "value": "721",
           "delta": "Live"
         },
         {
           "label": "marketing_campaign",
-          "value": "81.3%",
+          "value": "848",
           "delta": "Live"
         },
         {
           "label": "test_environment",
-          "value": "40.8%",
+          "value": "975",
           "delta": "Inactive"
         },
         {
           "label": "sales_campaign",
-          "value": "51.4%",
+          "value": "1,102",
           "delta": "Downtime"
         }
       ],
@@ -3900,6 +5650,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Region",
         "Capacity"
       ]
+    },
+    "unitSpec": {
+      "kind": "integer_count",
+      "label": "Count (#)",
+      "valueFormat": "integer",
+      "unit": "items",
+      "sampleDisplay": "1,248"
     }
   },
   {
@@ -3909,7 +5666,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Tables",
     "prismCategory": "Tables",
     "previewBlockId": "compact_billing_table",
-    "description": "Workspaces (sales_by_day_api, marketing_campaign, test_environment) — filter select (Layout #08)",
+    "description": "Workspaces — sales_by_day_api (16 seats), marketing_campaign (27 seats) · Unit: Seats (#) · select, table",
     "defaultW": 12,
     "defaultH": 5,
     "hasCharts": false,
@@ -3924,22 +5681,22 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "sales_by_day_api",
-          "value": "31.1%",
+          "value": "16 seats",
           "delta": "Live"
         },
         {
           "label": "marketing_campaign",
-          "value": "81.3%",
+          "value": "27 seats",
           "delta": "Live"
         },
         {
           "label": "test_environment",
-          "value": "40.8%",
+          "value": "38 seats",
           "delta": "Inactive"
         },
         {
           "label": "sales_campaign",
-          "value": "51.4%",
+          "value": "49 seats",
           "delta": "Downtime"
         }
       ],
@@ -3950,6 +5707,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Region",
         "Capacity"
       ]
+    },
+    "unitSpec": {
+      "kind": "seats_quota",
+      "label": "Seats (#)",
+      "valueFormat": "integer",
+      "unit": "seats",
+      "sampleDisplay": "18 seats"
     }
   },
   {
@@ -3959,7 +5723,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Tables",
     "prismCategory": "Tables",
     "previewBlockId": "compact_billing_table",
-    "description": "Workspaces (sales_by_day_api, marketing_campaign, test_environment) — SparkChart",
+    "description": "Workspaces — sales_by_day_api ($195K), marketing_campaign ($224.0K) · Unit: USD ($) · spark, table",
     "defaultW": 12,
     "defaultH": 5,
     "hasCharts": false,
@@ -3969,27 +5733,28 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "spark",
         "table",
-        "status_pill"
+        "status_pill",
+        "action_button"
       ],
       "items": [
         {
           "label": "sales_by_day_api",
-          "value": "31.1%",
+          "value": "$195K",
           "delta": "Live"
         },
         {
           "label": "marketing_campaign",
-          "value": "81.3%",
+          "value": "$224.0K",
           "delta": "Live"
         },
         {
           "label": "test_environment",
-          "value": "40.8%",
+          "value": "$253K",
           "delta": "Inactive"
         },
         {
           "label": "sales_campaign",
-          "value": "51.4%",
+          "value": "$282.0K",
           "delta": "Downtime"
         }
       ],
@@ -4000,6 +5765,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Region",
         "Capacity"
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -4009,12 +5781,38 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Tables",
     "prismCategory": "Tables",
     "previewBlockId": "compact_billing_table",
-    "description": "Table 10",
+    "description": "Table 10 — Conversion Rate (34.1%), Net Retention (53.1%) · Unit: Percent (%)",
     "defaultW": 12,
     "defaultH": 5,
     "hasCharts": false,
     "variant": {
-      "traits": []
+      "traits": [],
+      "items": [
+        {
+          "label": "Conversion Rate",
+          "value": "34.1%",
+          "delta": "+3.0%",
+          "positive": true
+        },
+        {
+          "label": "Net Retention",
+          "value": "53.1%",
+          "delta": "+4.8%",
+          "positive": true
+        },
+        {
+          "label": "Gross Margin",
+          "value": "72.1%",
+          "delta": "-6.6%",
+          "positive": false
+        }
+      ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -4024,7 +5822,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Tables",
     "prismCategory": "Tables",
     "previewBlockId": "compact_billing_table",
-    "description": "Cohort Retention [, Week]",
+    "description": "Cohort Retention — p95 Read Latency (61 ms), Auth Token TTFT (92 ms) · Unit: Latency (ms) · table, muted card",
     "defaultW": 12,
     "defaultH": 5,
     "hasCharts": false,
@@ -4032,12 +5830,40 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Cohort Retention",
       "subtext": "Track customer engagement patterns and analyze support trends across",
       "traits": [
-        "table"
+        "table",
+        "muted_card"
       ],
       "columns": [
-        "",
+        "Name",
         "Week"
+      ],
+      "items": [
+        {
+          "label": "p95 Read Latency",
+          "value": "61 ms",
+          "delta": "+6.0%",
+          "positive": true
+        },
+        {
+          "label": "Auth Token TTFT",
+          "value": "92 ms",
+          "delta": "-7.8%",
+          "positive": false
+        },
+        {
+          "label": "DB Query p99",
+          "value": "123 ms",
+          "delta": "+9.6%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_ms",
+      "label": "Latency (ms)",
+      "valueFormat": "duration",
+      "unit": "ms",
+      "sampleDisplay": "142 ms"
     }
   },
   {
@@ -4047,7 +5873,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "kpi_goal_card",
-    "description": "Kpi Card 1 (Unique visitors, Bounce rate, Visit duration)",
+    "description": "Kpi Card 1 — Unique visitors (1.9x), Bounce rate (2.6x) · Unit: USD ($) · multi col",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4058,23 +5884,30 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Unique visitors",
-          "value": "10,450",
+          "value": "1.9x",
           "delta": "-12.5%",
           "positive": false
         },
         {
           "label": "Bounce rate",
-          "value": "56.1%",
+          "value": "2.6x",
           "delta": "+1.8%",
           "positive": true
         },
         {
           "label": "Visit duration",
-          "value": "5.2min",
+          "value": "3.3x",
           "delta": "+19.7%",
           "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$4.86M"
     }
   },
   {
@@ -4084,7 +5917,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "kpi_goal_card",
-    "description": "KPI Card 2 (Daily active users, Weekly sessions, Duration) — badges",
+    "description": "KPI Card 2 — Daily active users (£45.0K), Weekly sessions (£74.0K) · Unit: GBP (£) · badge, multi col",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4096,23 +5929,30 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Daily active users",
-          "value": "3,450",
+          "value": "£45.0K",
           "delta": "+12.1%",
           "positive": true
         },
         {
           "label": "Weekly sessions",
-          "value": "1,342",
+          "value": "£74.0K",
           "delta": "-9.8%",
           "positive": false
         },
         {
           "label": "Duration",
-          "value": "5.2min",
+          "value": "£103.0K",
           "delta": "+7.7%",
           "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_gbp",
+      "label": "GBP (£)",
+      "valueFormat": "currency",
+      "unit": "GBP",
+      "sampleDisplay": "£64.5K"
     }
   },
   {
@@ -4122,7 +5962,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "kpi_goal_card",
-    "description": "KPI Card 3 (Recurring revenue, Total users, User growth)",
+    "description": "KPI Card 3 — Recurring revenue (3.6m), Total users (4.7m) · Unit: Duration (m/h) · multi col",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4133,23 +5973,29 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Recurring revenue",
-          "value": "$34.1K",
+          "value": "3.6m",
           "delta": "+6.1%",
           "positive": true
         },
         {
           "label": "Total users",
-          "value": "500.1K",
+          "value": "4.7m",
           "delta": "+19.2%",
           "positive": true
         },
         {
           "label": "User growth",
-          "value": "11.3%",
+          "value": "5.8m",
           "delta": "-1.2%",
           "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_time",
+      "label": "Duration (m/h)",
+      "valueFormat": "duration",
+      "sampleDisplay": "4.2m"
     }
   },
   {
@@ -4159,7 +6005,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "kpi_goal_card",
-    "description": "KPI Card 4 (Monthly recurring revenue, Users, User growth) — action footer",
+    "description": "KPI Card 4 — Monthly recurring revenue (472), Users (599) · Unit: Count (#) · footer link, multi col",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4171,23 +6017,30 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Monthly recurring revenue",
-          "value": "$34.1K",
+          "value": "472",
           "delta": "+6.1%",
           "positive": true
         },
         {
           "label": "Users",
-          "value": "500.1K",
+          "value": "599",
           "delta": "+19.2%",
           "positive": true
         },
         {
           "label": "User growth",
-          "value": "11.3%",
+          "value": "726",
           "delta": "-1.2%",
           "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "integer_count",
+      "label": "Count (#)",
+      "valueFormat": "integer",
+      "unit": "items",
+      "sampleDisplay": "1,248"
     }
   },
   {
@@ -4197,7 +6050,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "kpi_delta_bar_card",
-    "description": "KPI Card 5 (Monthly active users, Monthly sessions, Monthly page views) — prior-period delta",
+    "description": "KPI Card 5 — Monthly active users (43 seats), Monthly sessions (54 seats) · Unit: Seats (#) · prev stat, multi col",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4209,23 +6062,30 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Monthly active users",
-          "value": "340",
+          "value": "43 seats",
           "delta": "400",
           "positive": false
         },
         {
           "label": "Monthly sessions",
-          "value": "672",
+          "value": "54 seats",
           "delta": "350",
           "positive": true
         },
         {
           "label": "Monthly page views",
-          "value": "3,290",
+          "value": "17 seats",
           "delta": "3,012",
           "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "seats_quota",
+      "label": "Seats (#)",
+      "valueFormat": "integer",
+      "unit": "seats",
+      "sampleDisplay": "18 seats"
     }
   },
   {
@@ -4235,34 +6095,42 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "kpi_goal_card",
-    "description": "KPI Card 6 (Daily active users, Weekly sessions, Duration)",
+    "description": "KPI Card 6 — Daily active users ($144K), Weekly sessions ($173.0K) · Unit: USD ($) · multi col, sort triangles",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
     "variant": {
       "traits": [
-        "multi_col"
+        "multi_col",
+        "sort_triangles"
       ],
       "items": [
         {
           "label": "Daily active users",
-          "value": "3,450",
+          "value": "$144K",
           "delta": "12.1%",
           "positive": true
         },
         {
           "label": "Weekly sessions",
-          "value": "1,342",
+          "value": "$173.0K",
           "delta": "9.8%",
           "positive": false
         },
         {
           "label": "Duration",
-          "value": "5.2min",
+          "value": "$202K",
           "delta": "7.7%",
           "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -4272,7 +6140,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "kpi_delta_bar_card",
-    "description": "KPI Card 7 (Monthly active users, Monthly sessions, Monthly page views) — badges, prior-period delta",
+    "description": "KPI Card 7 — Monthly active users (59.7%), Monthly sessions (78.7%) · Unit: Percent (%) · badge, prev stat",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4285,23 +6153,29 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Monthly active users",
-          "value": "340",
+          "value": "59.7%",
           "delta": "400",
           "positive": false
         },
         {
           "label": "Monthly sessions",
-          "value": "672",
+          "value": "78.7%",
           "delta": "350",
           "positive": true
         },
         {
           "label": "Monthly page views",
-          "value": "3,290",
+          "value": "33.7%",
           "delta": "3,012",
           "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -4311,35 +6185,43 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "kpi_delta_bar_card",
-    "description": "KPI Card 8 (Monthly active users, Monthly sessions, Monthly page views) — prior-period delta",
+    "description": "KPI Card 8 — Monthly active users (232 ms), Monthly sessions (263 ms) · Unit: Latency (ms) · prev stat, multi col",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
     "variant": {
       "traits": [
         "prev_stat",
-        "multi_col"
+        "multi_col",
+        "sort_triangles"
       ],
       "items": [
         {
           "label": "Monthly active users",
-          "value": "340",
+          "value": "232 ms",
           "delta": "400",
           "positive": false
         },
         {
           "label": "Monthly sessions",
-          "value": "672",
+          "value": "263 ms",
           "delta": "350",
           "positive": true
         },
         {
           "label": "Monthly page views",
-          "value": "3,290",
+          "value": "54 ms",
           "delta": "3,012",
           "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_ms",
+      "label": "Latency (ms)",
+      "valueFormat": "duration",
+      "unit": "ms",
+      "sampleDisplay": "142 ms"
     }
   },
   {
@@ -4349,7 +6231,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "kpi_goal_card",
-    "description": "KPI Card 9 (Monthly active users, Monthly sessions, Monthly user growth) — left accent stripe",
+    "description": "KPI Card 9 — Monthly active users (189.0K), Monthly sessions (226.0K) · Unit: Volume (K/M) · accent bar, multi col",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4361,20 +6243,26 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Monthly active users",
-          "value": "996",
+          "value": "189.0K",
           "delta": "+1.3%"
         },
         {
           "label": "Monthly sessions",
-          "value": "1,672",
+          "value": "226.0K",
           "delta": "+9.1%"
         },
         {
           "label": "Monthly user growth",
-          "value": "5.1%",
+          "value": "263.0K",
           "delta": "-4.8%"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "compact_count",
+      "label": "Volume (K/M)",
+      "valueFormat": "compact",
+      "sampleDisplay": "184.2K"
     }
   },
   {
@@ -4384,7 +6272,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "kpi_marker_bar_card",
-    "description": "KPI Card 10 (Daily active users, Weekly sessions, Open issues)",
+    "description": "KPI Card 10 — Daily active users (€134.0K), Weekly sessions (€157.0K) · Unit: EUR (€) · status pill, multi col",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4396,22 +6284,29 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Daily active users",
-          "value": "345",
+          "value": "€134.0K",
           "delta": "within",
           "positive": true
         },
         {
           "label": "Weekly sessions",
-          "value": "254",
+          "value": "€157.0K",
           "delta": "critical",
           "positive": false
         },
         {
           "label": "Open issues",
-          "value": "34",
+          "value": "€180.0K",
           "delta": "observe"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_eur",
+      "label": "EUR (€)",
+      "valueFormat": "currency",
+      "unit": "EUR",
+      "sampleDisplay": "€84.2K"
     }
   },
   {
@@ -4421,7 +6316,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "kpi_marker_bar_card",
-    "description": "KPI Card 11 (Europe, North America, Asia)",
+    "description": "KPI Card 11 — Europe (2,941 req/s), North America (3,360 req/s) · Unit: Rate (req/s) · status pill, multi col",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4433,22 +6328,29 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Europe",
-          "value": "$10,023",
+          "value": "2,941 req/s",
           "delta": "observe"
         },
         {
           "label": "North America",
-          "value": "$14,092",
+          "value": "3,360 req/s",
           "delta": "within",
           "positive": true
         },
         {
           "label": "Asia",
-          "value": "$113,232",
+          "value": "3,779 req/s",
           "delta": "critical",
           "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "throughput_rps",
+      "label": "Rate (req/s)",
+      "valueFormat": "integer",
+      "unit": "req/s",
+      "sampleDisplay": "3,840 req/s"
     }
   },
   {
@@ -4458,7 +6360,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "progress_circle_goal",
-    "description": "Plan overview (Workspaces, Dashboards, Chart widgets) — ProgressCircle",
+    "description": "Plan overview — Workspaces (580 GB), Dashboards (651 GB) · Unit: Storage (GB) · progress circle, multi col",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4472,17 +6374,30 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Workspaces",
-          "value": "20"
+          "value": "580 GB",
+          "delta": "-1.2%",
+          "positive": false
         },
         {
           "label": "Dashboards",
-          "value": "10"
+          "value": "651 GB",
+          "delta": "+4.7%",
+          "positive": true
         },
         {
           "label": "Chart widgets",
-          "value": "0"
+          "value": "722 GB",
+          "delta": "+8.2%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "storage_gb",
+      "label": "Storage (GB)",
+      "valueFormat": "compact",
+      "unit": "GB",
+      "sampleDisplay": "428 GB"
     }
   },
   {
@@ -4492,7 +6407,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "progress_circle_goal",
-    "description": "KPI Card 13 (HR, Marketing, Finance) — ProgressCircle, action footer",
+    "description": "KPI Card 13 — HR (99.12%), Marketing (99.25%) · Unit: Uptime SLA (%) · progress circle, footer link",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4505,17 +6420,30 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "HR",
-          "value": "25"
+          "value": "99.12%",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
           "label": "Marketing",
-          "value": "55"
+          "value": "99.25%",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
           "label": "Finance",
-          "value": "85"
+          "value": "99.38%",
+          "delta": "-10.3%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "sla_uptime",
+      "label": "Uptime SLA (%)",
+      "valueFormat": "percent",
+      "unit": "sla",
+      "sampleDisplay": "99.98%"
     }
   },
   {
@@ -4525,7 +6453,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "revenue_area_card",
-    "description": "KPI Card 14 (Baer Limited, QuantData Holding, Not Normal, Inc.) — SparkChart",
+    "description": "KPI Card 14 — Baer Limited (72 pts), QuantData Holding (81 pts) · Unit: Score (/100) · spark, multi col",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4537,23 +6465,30 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Baer Limited",
-          "value": "$49.33",
+          "value": "72 pts",
           "delta": "-9.85",
           "positive": false
         },
         {
           "label": "QuantData Holding",
-          "value": "$129.10",
+          "value": "81 pts",
           "delta": "+12.10",
           "positive": true
         },
         {
           "label": "Not Normal, Inc.",
-          "value": "$89.80",
+          "value": "90 pts",
           "delta": "+7.50",
           "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "score_pts",
+      "label": "Score (/100)",
+      "valueFormat": "integer",
+      "unit": "pts",
+      "sampleDisplay": "86 pts"
     }
   },
   {
@@ -4563,7 +6498,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "progress_bar_quota",
-    "description": "KPI Card 15 (Requests, Credits, Storage) — ProgressBar",
+    "description": "KPI Card 15 — Requests (4.7x), Credits (5.4x) · Unit: Multiplier (x) · progress bar, multi col",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4575,20 +6510,27 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Requests",
-          "value": "996",
+          "value": "4.7x",
           "delta": "10,000"
         },
         {
           "label": "Credits",
-          "value": "$672",
+          "value": "5.4x",
           "delta": "$1,000"
         },
         {
           "label": "Storage",
-          "value": "1.85",
+          "value": "1.9x",
           "delta": "10GB"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "multiplier_x",
+      "label": "Multiplier (x)",
+      "valueFormat": "number",
+      "unit": "x",
+      "sampleDisplay": "3.4x"
     }
   },
   {
@@ -4598,7 +6540,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "progress_circle_goal",
-    "description": "Web vitals scores (Performance, Accessibility, SEO) — ProgressCircle",
+    "description": "Web vitals scores — Performance (£227.0K), Accessibility (£256.0K) · Unit: GBP (£) · progress circle, multi col",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4611,17 +6553,30 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Performance",
-          "value": "91"
+          "value": "£227.0K",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
           "label": "Accessibility",
-          "value": "65"
+          "value": "£256.0K",
+          "delta": "+13.1%",
+          "positive": true
         },
         {
           "label": "SEO",
-          "value": "43"
+          "value": "£45.0K",
+          "delta": "-4.0%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_gbp",
+      "label": "GBP (£)",
+      "valueFormat": "currency",
+      "unit": "GBP",
+      "sampleDisplay": "£64.5K"
     }
   },
   {
@@ -4631,7 +6586,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "revenue_area_card",
-    "description": "KPI Card 17 (Monthly users, Monthly sessions, Monthly churn (%)) — hover tooltip sync",
+    "description": "KPI Card 17 — Monthly users (4.9m), Monthly sessions (6.0m) · Unit: Duration (m/h) · area, multi col",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4643,15 +6598,30 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       ],
       "items": [
         {
-          "label": "Monthly users"
+          "label": "Monthly users",
+          "value": "4.9m",
+          "delta": "+11.7%",
+          "positive": true
         },
         {
-          "label": "Monthly sessions"
+          "label": "Monthly sessions",
+          "value": "6.0m",
+          "delta": "-2.6%",
+          "positive": false
         },
         {
-          "label": "Monthly churn (%)"
+          "label": "Monthly churn (%)",
+          "value": "7.1m",
+          "delta": "+6.1%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_time",
+      "label": "Duration (m/h)",
+      "valueFormat": "duration",
+      "sampleDisplay": "4.2m"
     }
   },
   {
@@ -4661,7 +6631,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "revenue_area_card",
-    "description": "KPI Card 18 (Monthly users, Monthly sessions, Monthly churn) — prior-period delta, hover tooltip sync",
+    "description": "KPI Card 18 — Monthly users (1,634), Monthly sessions (1,761) · Unit: Count (#) · area, prev stat",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4674,15 +6644,31 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       ],
       "items": [
         {
-          "label": "Monthly users"
+          "label": "Monthly users",
+          "value": "1,634",
+          "delta": "-1.2%",
+          "positive": false
         },
         {
-          "label": "Monthly sessions"
+          "label": "Monthly sessions",
+          "value": "1,761",
+          "delta": "+4.7%",
+          "positive": true
         },
         {
-          "label": "Monthly churn"
+          "label": "Monthly churn",
+          "value": "1,888",
+          "delta": "+8.2%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "integer_count",
+      "label": "Count (#)",
+      "valueFormat": "integer",
+      "unit": "items",
+      "sampleDisplay": "1,248"
     }
   },
   {
@@ -4692,7 +6678,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "revenue_area_card",
-    "description": "KPI Card 19 (Monthly users, Monthly sessions, Monthly revenue) — prior-period delta, hover tooltip sync",
+    "description": "KPI Card 19 — Monthly users (45 seats), Monthly sessions (8 seats) · Unit: Seats (#) · area, prev stat",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4705,15 +6691,31 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       ],
       "items": [
         {
-          "label": "Monthly users"
+          "label": "Monthly users",
+          "value": "45 seats",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
-          "label": "Monthly sessions"
+          "label": "Monthly sessions",
+          "value": "8 seats",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
-          "label": "Monthly revenue"
+          "label": "Monthly revenue",
+          "value": "19 seats",
+          "delta": "-10.3%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "seats_quota",
+      "label": "Seats (#)",
+      "valueFormat": "integer",
+      "unit": "seats",
+      "sampleDisplay": "18 seats"
     }
   },
   {
@@ -4723,7 +6725,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "kpi_goal_card",
-    "description": "KPI Card 20 — summary breakdown",
+    "description": "KPI Card 20 — ARR Run Rate ($382K), Net Revenue ($411.0K) · Unit: USD ($) · summary list, multi col",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4731,7 +6733,34 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "summary_list",
         "multi_col"
+      ],
+      "items": [
+        {
+          "label": "ARR Run Rate",
+          "value": "$382K",
+          "delta": "-4.2%",
+          "positive": false
+        },
+        {
+          "label": "Net Revenue",
+          "value": "$411.0K",
+          "delta": "+6.0%",
+          "positive": true
+        },
+        {
+          "label": "Gross Profit",
+          "value": "$440K",
+          "delta": "+7.8%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -4741,7 +6770,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "category_bar",
-    "description": "KPI Card 21 (Completion tokens, Prompt tokens) — CategoryBar, summary breakdown",
+    "description": "KPI Card 21 — Completion tokens (49.3%), Prompt tokens (68.3%) · Unit: Percent (%) · category bar, summary list",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4754,13 +6783,23 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Completion tokens",
-          "value": "136"
+          "value": "49.3%",
+          "delta": "-7.5%",
+          "positive": false
         },
         {
           "label": "Prompt tokens",
-          "value": "205"
+          "value": "68.3%",
+          "delta": "+11.0%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -4770,7 +6809,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "progress_bar_quota",
-    "description": "KPI Card 22 (Completion token, Prompt token) — ProgressBar",
+    "description": "KPI Card 22 — Completion token (74 ms), Prompt token (105 ms) · Unit: Latency (ms) · progress bar, multi col",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4782,13 +6821,24 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Completion token",
-          "value": "136"
+          "value": "74 ms",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
           "label": "Prompt token",
-          "value": "205"
+          "value": "105 ms",
+          "delta": "+13.1%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_ms",
+      "label": "Latency (ms)",
+      "valueFormat": "duration",
+      "unit": "ms",
+      "sampleDisplay": "142 ms"
     }
   },
   {
@@ -4798,7 +6848,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "category_bar",
-    "description": "Total sales (Direct sales, Retail stores, E-commerce) — CategoryBar",
+    "description": "Total sales — Direct sales (165.0K), Retail stores (202.0K) · Unit: Volume (K/M) · category bar, multi col",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4806,26 +6856,41 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Total sales",
       "traits": [
         "category_bar",
-        "multi_col"
+        "multi_col",
+        "muted_card"
       ],
       "items": [
         {
           "label": "Direct sales",
-          "value": "$100.5K"
+          "value": "165.0K",
+          "delta": "+11.7%",
+          "positive": true
         },
         {
           "label": "Retail stores",
-          "value": "$89.5K"
+          "value": "202.0K",
+          "delta": "-2.6%",
+          "positive": false
         },
         {
           "label": "E-commerce",
-          "value": "$61.2K"
+          "value": "239.0K",
+          "delta": "+6.1%",
+          "positive": true
         },
         {
           "label": "Wholesale",
-          "value": "$41.2K"
+          "value": "276.0K",
+          "delta": "+9.6%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "compact_count",
+      "label": "Volume (K/M)",
+      "valueFormat": "compact",
+      "sampleDisplay": "184.2K"
     }
   },
   {
@@ -4835,14 +6900,41 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "kpi_goal_card",
-    "description": "KPI Card 24",
+    "description": "KPI Card 24 — EMEA Billings (€288.0K), DACH Subscriptions (€311.0K) · Unit: EUR (€) · multi col",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
     "variant": {
       "traits": [
         "multi_col"
+      ],
+      "items": [
+        {
+          "label": "EMEA Billings",
+          "value": "€288.0K",
+          "delta": "-6.6%",
+          "positive": false
+        },
+        {
+          "label": "DACH Subscriptions",
+          "value": "€311.0K",
+          "delta": "+8.4%",
+          "positive": true
+        },
+        {
+          "label": "EU Expansion",
+          "value": "€24.0K",
+          "delta": "+10.2%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_eur",
+      "label": "EUR (€)",
+      "valueFormat": "currency",
+      "unit": "EUR",
+      "sampleDisplay": "€84.2K"
     }
   },
   {
@@ -4852,7 +6944,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "category_bar",
-    "description": "Current Tickets — CategoryBar, summary breakdown",
+    "description": "Current Tickets — Ingest Rate (1,095 req/s), GraphQL Queries (1,514 req/s) · Unit: Rate (req/s) · category bar, summary list",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4861,8 +6953,36 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "category_bar",
         "summary_list",
-        "multi_col"
+        "multi_col",
+        "muted_card"
+      ],
+      "items": [
+        {
+          "label": "Ingest Rate",
+          "value": "1,095 req/s",
+          "delta": "+9.6%",
+          "positive": true
+        },
+        {
+          "label": "GraphQL Queries",
+          "value": "1,514 req/s",
+          "delta": "+1.8%",
+          "positive": true
+        },
+        {
+          "label": "Edge Cache Hits",
+          "value": "1,933 req/s",
+          "delta": "+3.6%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "throughput_rps",
+      "label": "Rate (req/s)",
+      "valueFormat": "integer",
+      "unit": "req/s",
+      "sampleDisplay": "3,840 req/s"
     }
   },
   {
@@ -4872,7 +6992,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "progress_circle_goal",
-    "description": "SLA Performance — ProgressCircle",
+    "description": "SLA Performance — Vector Index (302 GB), Object Bucket (373 GB) · Unit: Storage (GB) · progress circle, multi col",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4881,7 +7001,34 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "progress_circle",
         "multi_col"
+      ],
+      "items": [
+        {
+          "label": "Vector Index",
+          "value": "302 GB",
+          "delta": "+3.0%",
+          "positive": true
+        },
+        {
+          "label": "Object Bucket",
+          "value": "373 GB",
+          "delta": "+4.8%",
+          "positive": true
+        },
+        {
+          "label": "Audit Logs",
+          "value": "444 GB",
+          "delta": "-6.6%",
+          "positive": false
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "storage_gb",
+      "label": "Storage (GB)",
+      "valueFormat": "compact",
+      "unit": "GB",
+      "sampleDisplay": "428 GB"
     }
   },
   {
@@ -4891,7 +7038,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "multi_line_chart",
-    "description": "Call Volume Trends (Today vs Yesterday)",
+    "description": "Call Volume Trends — API Gateway SLA (99.21%), Auth Cluster (99.34%) · Unit: Uptime SLA (%) · line, multi col",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4904,7 +7051,34 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "series": [
         "Today",
         "Yesterday"
+      ],
+      "items": [
+        {
+          "label": "API Gateway SLA",
+          "value": "99.21%",
+          "delta": "+6.0%",
+          "positive": true
+        },
+        {
+          "label": "Auth Cluster",
+          "value": "99.34%",
+          "delta": "-7.8%",
+          "positive": false
+        },
+        {
+          "label": "Edge CDN",
+          "value": "99.47%",
+          "delta": "+9.6%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "sla_uptime",
+      "label": "Uptime SLA (%)",
+      "valueFormat": "percent",
+      "unit": "sla",
+      "sampleDisplay": "99.98%"
     }
   },
   {
@@ -4914,7 +7088,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "kpi_goal_card",
-    "description": "KPI Card 28",
+    "description": "KPI Card 28 — Lighthouse Perf (82 pts), NPS Benchmark (91 pts) · Unit: Score (/100) · multi col",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4922,7 +7096,34 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Cohort Statistics",
       "traits": [
         "multi_col"
+      ],
+      "items": [
+        {
+          "label": "Lighthouse Perf",
+          "value": "82 pts",
+          "delta": "-9.0%",
+          "positive": false
+        },
+        {
+          "label": "NPS Benchmark",
+          "value": "91 pts",
+          "delta": "+10.8%",
+          "positive": true
+        },
+        {
+          "label": "Security Posture",
+          "value": "64 pts",
+          "delta": "+3.0%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "score_pts",
+      "label": "Score (/100)",
+      "valueFormat": "integer",
+      "unit": "pts",
+      "sampleDisplay": "86 pts"
     }
   },
   {
@@ -4932,7 +7133,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "KPI Cards",
     "prismCategory": "KPIs",
     "previewBlockId": "kpi_goal_card",
-    "description": "Overview (Lead-to-Quote Ratio, Project Load, Win Probability)",
+    "description": "Overview — Lead-to-Quote Ratio (3.3x), Project Load (4.0x) · Unit: Multiplier (x)",
     "defaultW": 4,
     "defaultH": 3,
     "hasCharts": true,
@@ -4942,17 +7143,30 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Lead-to-Quote Ratio",
-          "value": "59.8%"
+          "value": "3.3x",
+          "delta": "+11.7%",
+          "positive": true
         },
         {
           "label": "Project Load",
-          "value": "12.9%"
+          "value": "4.0x",
+          "delta": "-2.6%",
+          "positive": false
         },
         {
           "label": "Win Probability",
-          "value": "85.1%"
+          "value": "4.7x",
+          "delta": "+6.1%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "multiplier_x",
+      "label": "Multiplier (x)",
+      "valueFormat": "number",
+      "unit": "x",
+      "sampleDisplay": "3.4x"
     }
   },
   {
@@ -4962,7 +7176,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Page Shells",
     "prismCategory": "Layout",
     "previewBlockId": "page_shell_header",
-    "description": "Report (Today, Last 7 days, Last 4 weeks) — tabs: Overview/Detail, filter select",
+    "description": "Report — Today ($59K), Last 7 days ($88.0K) · Unit: USD ($) · tabs, select",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
@@ -4971,26 +7185,46 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "tabs",
         "select",
-        "multi_col"
+        "multi_col",
+        "muted_card"
       ],
       "items": [
         {
-          "label": "Today"
+          "label": "Today",
+          "value": "$59K",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
-          "label": "Last 7 days"
+          "label": "Last 7 days",
+          "value": "$88.0K",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
-          "label": "Last 4 weeks"
+          "label": "Last 4 weeks",
+          "value": "$117K",
+          "delta": "-10.3%",
+          "positive": false
         },
         {
-          "label": "Last 12 months"
+          "label": "Last 12 months",
+          "value": "$146.0K",
+          "delta": "+1.2%",
+          "positive": true
         }
       ],
       "tabs": [
         "Overview",
         "Detail"
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -5000,7 +7234,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Page Shells",
     "prismCategory": "Layout",
     "previewBlockId": "page_shell_header",
-    "description": "Report — filter select",
+    "description": "Report — Daily Active Users (56.0K), Events Ingested (93.0K) · Unit: Volume (K/M) · select, multi col",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
@@ -5008,8 +7242,36 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Report",
       "traits": [
         "select",
-        "multi_col"
+        "multi_col",
+        "select_native",
+        "muted_card"
+      ],
+      "items": [
+        {
+          "label": "Daily Active Users",
+          "value": "56.0K",
+          "delta": "+7.8%",
+          "positive": true
+        },
+        {
+          "label": "Events Ingested",
+          "value": "93.0K",
+          "delta": "+9.6%",
+          "positive": true
+        },
+        {
+          "label": "Indexed Docs",
+          "value": "130.0K",
+          "delta": "-1.8%",
+          "positive": false
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "compact_count",
+      "label": "Volume (K/M)",
+      "valueFormat": "compact",
+      "sampleDisplay": "184.2K"
     }
   },
   {
@@ -5019,7 +7281,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Page Shells",
     "prismCategory": "Layout",
     "previewBlockId": "page_shell_header",
-    "description": "Overview (Dashboard, Workspaces, Settings) — tabbed view, filter select",
+    "description": "Overview — Dashboard (99.31%), Workspaces (99.44%) · Unit: Uptime SLA (%) · tabs, select",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
@@ -5028,19 +7290,37 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "tabs",
         "select",
-        "multi_col"
+        "multi_col",
+        "select_native",
+        "muted_card"
       ],
       "items": [
         {
-          "label": "Dashboard"
+          "label": "Dashboard",
+          "value": "99.31%",
+          "delta": "-7.5%",
+          "positive": false
         },
         {
-          "label": "Workspaces"
+          "label": "Workspaces",
+          "value": "99.44%",
+          "delta": "+11.0%",
+          "positive": true
         },
         {
-          "label": "Settings"
+          "label": "Settings",
+          "value": "99.57%",
+          "delta": "+1.9%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "sla_uptime",
+      "label": "Uptime SLA (%)",
+      "valueFormat": "percent",
+      "unit": "sla",
+      "sampleDisplay": "99.98%"
     }
   },
   {
@@ -5050,7 +7330,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Page Shells",
     "prismCategory": "Layout",
     "previewBlockId": "page_shell_header",
-    "description": "Report (Report name)",
+    "description": "Report — Report name (140 ms) · Unit: Latency (ms) · accordion, multi col",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
@@ -5059,13 +7339,25 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "input",
         "accordion",
-        "multi_col"
+        "multi_col",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Report name"
+          "label": "Report name",
+          "value": "140 ms",
+          "delta": "+9.6%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_ms",
+      "label": "Latency (ms)",
+      "valueFormat": "duration",
+      "unit": "ms",
+      "sampleDisplay": "142 ms"
     }
   },
   {
@@ -5075,7 +7367,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Page Shells",
     "prismCategory": "Layout",
     "previewBlockId": "page_shell_header",
-    "description": "Report (Report name) (Layout #05)",
+    "description": "Report — Report name (€79.0K) · Unit: EUR (€) · accordion, multi col",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
@@ -5083,13 +7375,26 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Report",
       "traits": [
         "accordion",
-        "multi_col"
+        "multi_col",
+        "dark_accent",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Report name"
+          "label": "Report name",
+          "value": "€79.0K",
+          "delta": "+11.7%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_eur",
+      "label": "EUR (€)",
+      "valueFormat": "currency",
+      "unit": "EUR",
+      "sampleDisplay": "€84.2K"
     }
   },
   {
@@ -5099,7 +7404,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Page Shells",
     "prismCategory": "Layout",
     "previewBlockId": "page_shell_header",
-    "description": "Report (Report name) — filter select",
+    "description": "Report — Report name (92 pts) · Unit: Score (/100) · select, select native",
     "defaultW": 12,
     "defaultH": 3,
     "hasCharts": false,
@@ -5107,13 +7412,27 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Report",
       "subtext": "Explore and manage your reports",
       "traits": [
-        "select"
+        "select",
+        "select_native",
+        "dark_accent",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Report name"
+          "label": "Report name",
+          "value": "92 pts",
+          "delta": "-1.2%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "score_pts",
+      "label": "Score (/100)",
+      "valueFormat": "integer",
+      "unit": "pts",
+      "sampleDisplay": "86 pts"
     }
   },
   {
@@ -5123,7 +7442,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Donut Charts",
     "prismCategory": "Charts",
     "previewBlockId": "donut_chart_legend",
-    "description": "Total expenses by category (Travel, IT & equipment, Training & development) — summary breakdown",
+    "description": "Total expenses by category — Travel ($59K), IT & equipment ($88.0K) · Unit: USD ($) · donut, summary list",
     "defaultW": 5,
     "defaultH": 5,
     "hasCharts": true,
@@ -5136,25 +7455,32 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Travel",
-          "value": "6730",
+          "value": "$59K",
           "delta": "32.1%"
         },
         {
           "label": "IT & equipment",
-          "value": "4120",
+          "value": "$88.0K",
           "delta": "19.6%"
         },
         {
           "label": "Training & development",
-          "value": "3920",
+          "value": "$117K",
           "delta": "18.6%"
         },
         {
           "label": "Office supplies",
-          "value": "3210",
+          "value": "$146.0K",
           "delta": "15.3%"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -5164,7 +7490,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Donut Charts",
     "prismCategory": "Charts",
     "previewBlockId": "progress_circle_goal",
-    "description": "Sales potential realization ($) (Central Europe, North Europe, China) — ProgressCircle, summary breakdown",
+    "description": "Sales potential realization ($) — Central Europe (22 seats), North Europe (33 seats) · Unit: Seats (#) · progress circle, summary list",
     "defaultW": 5,
     "defaultH": 5,
     "hasCharts": true,
@@ -5172,26 +7498,42 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Sales potential realization ($)",
       "traits": [
         "progress_circle",
-        "summary_list"
+        "summary_list",
+        "muted_card"
       ],
       "items": [
         {
           "label": "Central Europe",
-          "value": "1.2/2M"
+          "value": "22 seats",
+          "delta": "+5.4%",
+          "positive": true
         },
         {
           "label": "North Europe",
-          "value": "2/2.8M"
+          "value": "33 seats",
+          "delta": "-8.9%",
+          "positive": false
         },
         {
           "label": "China",
-          "value": "3.1/4M"
+          "value": "44 seats",
+          "delta": "+12.4%",
+          "positive": true
         },
         {
           "label": "Japan",
-          "value": "2/2.8M"
+          "value": "55 seats",
+          "delta": "+3.3%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "seats_quota",
+      "label": "Seats (#)",
+      "valueFormat": "integer",
+      "unit": "seats",
+      "sampleDisplay": "18 seats"
     }
   },
   {
@@ -5201,7 +7543,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Donut Charts",
     "prismCategory": "Charts",
     "previewBlockId": "donut_chart_legend",
-    "description": "Expenses breakdown (Travel, IT & equipment, Training & development) — tabs: By , summary breakdown",
+    "description": "Expenses breakdown — Travel ($93K), IT & equipment ($122.0K) · Unit: USD ($) · tabs, donut",
     "defaultW": 5,
     "defaultH": 5,
     "hasCharts": true,
@@ -5215,28 +7557,35 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Travel",
-          "value": "6730",
+          "value": "$93K",
           "delta": "32.1%"
         },
         {
           "label": "IT & equipment",
-          "value": "4120",
+          "value": "$122.0K",
           "delta": "19.6%"
         },
         {
           "label": "Training & development",
-          "value": "3920",
+          "value": "$151K",
           "delta": "18.6%"
         },
         {
           "label": "Office supplies",
-          "value": "3210",
+          "value": "$180.0K",
           "delta": "15.3%"
         }
       ],
       "tabs": [
         "By category"
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -5246,7 +7595,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Donut Charts",
     "prismCategory": "Charts",
     "previewBlockId": "donut_chart_legend",
-    "description": "Expenses breakdown (Real estate, Stocks & ETFs, Bonds) — tabs: By , summary breakdown",
+    "description": "Expenses breakdown — Real estate (84.4%), Stocks & ETFs (39.4%) · Unit: Percent (%) · tabs, donut",
     "defaultW": 5,
     "defaultH": 5,
     "hasCharts": true,
@@ -5260,28 +7609,34 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Real estate",
-          "value": "2095920",
+          "value": "84.4%",
           "delta": "80.5%"
         },
         {
           "label": "Stocks & ETFs",
-          "value": "250120",
+          "value": "39.4%",
           "delta": "9.6%"
         },
         {
           "label": "Bonds",
-          "value": "140110",
+          "value": "58.4%",
           "delta": "5.4%"
         },
         {
           "label": "Metals",
-          "value": "72980",
+          "value": "77.4%",
           "delta": "2.8%"
         }
       ],
       "tabs": [
         "By category"
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -5291,7 +7646,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Donut Charts",
     "prismCategory": "Charts",
     "previewBlockId": "donut_chart_legend",
-    "description": "Asset allocation (Real estate, Stocks & ETFs, Bonds) — tabs: By , summary breakdown",
+    "description": "Asset allocation — Real estate (163 ms), Stocks & ETFs (194 ms) · Unit: Latency (ms) · tabs, donut",
     "defaultW": 5,
     "defaultH": 5,
     "hasCharts": true,
@@ -5300,33 +7655,41 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "tabs",
         "donut",
-        "summary_list"
+        "summary_list",
+        "muted_card"
       ],
       "items": [
         {
           "label": "Real estate",
-          "value": "2095920",
+          "value": "163 ms",
           "delta": "80.5%"
         },
         {
           "label": "Stocks & ETFs",
-          "value": "250120",
+          "value": "194 ms",
           "delta": "9.6%"
         },
         {
           "label": "Bonds",
-          "value": "140110",
+          "value": "225 ms",
           "delta": "5.4%"
         },
         {
           "label": "Metals",
-          "value": "72980",
+          "value": "256 ms",
           "delta": "2.8%"
         }
       ],
       "tabs": [
         "By category"
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_ms",
+      "label": "Latency (ms)",
+      "valueFormat": "duration",
+      "unit": "ms",
+      "sampleDisplay": "142 ms"
     }
   },
   {
@@ -5336,7 +7699,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Donut Charts",
     "prismCategory": "Charts",
     "previewBlockId": "donut_chart_legend",
-    "description": "Asset allocation (Real estate, Stocks & ETFs, Cash & cash equivalent) — summary breakdown, left accent stripe",
+    "description": "Asset allocation — Real estate (132.0K), Stocks & ETFs (169.0K) · Unit: Volume (K/M) · donut, accent bar",
     "defaultW": 5,
     "defaultH": 5,
     "hasCharts": true,
@@ -5351,20 +7714,26 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Real estate",
-          "value": "2095920",
+          "value": "132.0K",
           "delta": "84.3%"
         },
         {
           "label": "Stocks & ETFs",
-          "value": "250120",
+          "value": "169.0K",
           "delta": "10.1%"
         },
         {
           "label": "Cash & cash equivalent",
-          "value": "140110",
+          "value": "206.0K",
           "delta": "5.6%"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "compact_count",
+      "label": "Volume (K/M)",
+      "valueFormat": "compact",
+      "sampleDisplay": "184.2K"
     }
   },
   {
@@ -5374,7 +7743,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Donut Charts",
     "prismCategory": "Charts",
     "previewBlockId": "donut_chart_legend",
-    "description": "Asset allocation (Real estate, Stocks & ETFs, Metals) — summary breakdown",
+    "description": "Asset allocation — Real estate (€101.0K), Stocks & ETFs (€124.0K) · Unit: EUR (€) · donut, summary list",
     "defaultW": 5,
     "defaultH": 5,
     "hasCharts": true,
@@ -5384,25 +7753,33 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "donut",
         "summary_list",
-        "multi_col"
+        "multi_col",
+        "dark_accent"
       ],
       "items": [
         {
           "label": "Real estate",
-          "value": "2095920",
+          "value": "€101.0K",
           "delta": "84.3%"
         },
         {
           "label": "Stocks & ETFs",
-          "value": "250120",
+          "value": "€124.0K",
           "delta": "10.1%"
         },
         {
           "label": "Metals",
-          "value": "160720",
+          "value": "€147.0K",
           "delta": "10.1%"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_eur",
+      "label": "EUR (€)",
+      "valueFormat": "currency",
+      "unit": "EUR",
+      "sampleDisplay": "€84.2K"
     }
   },
   {
@@ -5412,7 +7789,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Grid Lists",
     "prismCategory": "Breakdown",
     "previewBlockId": "grid_list_workspaces",
-    "description": "Members (Alissia Stone, Emma Bern, Aaron McFlow) — summary breakdown",
+    "description": "Members — Alissia Stone (£32.0K), Emma Bern (£61.0K) · Unit: GBP (£) · summary list, multi col",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -5424,18 +7801,37 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       ],
       "items": [
         {
-          "label": "Alissia Stone"
+          "label": "Alissia Stone",
+          "value": "£32.0K",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
-          "label": "Emma Bern"
+          "label": "Emma Bern",
+          "value": "£61.0K",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
-          "label": "Aaron McFlow"
+          "label": "Aaron McFlow",
+          "value": "£90.0K",
+          "delta": "-10.3%",
+          "positive": false
         },
         {
-          "label": "Thomas Palstein"
+          "label": "Thomas Palstein",
+          "value": "£119.0K",
+          "delta": "+1.2%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_gbp",
+      "label": "GBP (£)",
+      "valueFormat": "currency",
+      "unit": "GBP",
+      "sampleDisplay": "£64.5K"
     }
   },
   {
@@ -5445,7 +7841,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Grid Lists",
     "prismCategory": "Breakdown",
     "previewBlockId": "grid_list_workspaces",
-    "description": "Members — summary breakdown",
+    "description": "Members — Median MTTR (2.9m), Onboarding Time (4.0m) · Unit: Duration (m/h) · summary list, multi col",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -5454,7 +7850,33 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "summary_list",
         "multi_col"
+      ],
+      "items": [
+        {
+          "label": "Median MTTR",
+          "value": "2.9m",
+          "delta": "+7.8%",
+          "positive": true
+        },
+        {
+          "label": "Onboarding Time",
+          "value": "4.0m",
+          "delta": "+9.6%",
+          "positive": true
+        },
+        {
+          "label": "Avg Session",
+          "value": "5.1m",
+          "delta": "-1.8%",
+          "positive": false
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_time",
+      "label": "Duration (m/h)",
+      "valueFormat": "duration",
+      "sampleDisplay": "4.2m"
     }
   },
   {
@@ -5464,7 +7886,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Grid Lists",
     "prismCategory": "Breakdown",
     "previewBlockId": "compact_billing_table",
-    "description": "Members [Name, Storage, Users, Last edited] — tabbed view, summary breakdown, embedded table",
+    "description": "Members — Active Workspaces (389), Open Tickets (516) · Unit: Count (#) · tabs, table",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -5474,15 +7896,43 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "tabs",
         "table",
         "summary_list",
-        "multi_col"
+        "multi_col",
+        "muted_card"
       ],
       "columns": [
         "Name",
         "Storage",
         "Users",
         "Last edited",
-        ""
+        "Col 5"
+      ],
+      "items": [
+        {
+          "label": "Active Workspaces",
+          "value": "389",
+          "delta": "+10.8%",
+          "positive": true
+        },
+        {
+          "label": "Open Tickets",
+          "value": "516",
+          "delta": "-3.0%",
+          "positive": false
+        },
+        {
+          "label": "Merged PRs",
+          "value": "643",
+          "delta": "+4.8%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "integer_count",
+      "label": "Count (#)",
+      "valueFormat": "integer",
+      "unit": "items",
+      "sampleDisplay": "1,248"
     }
   },
   {
@@ -5492,35 +7942,48 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Grid Lists",
     "prismCategory": "Breakdown",
     "previewBlockId": "grid_list_workspaces",
-    "description": "Integrations (Google Drive, Facebook Ads, Notion)",
+    "description": "Integrations — Google Drive (36 seats), Facebook Ads (47 seats) · Unit: Seats (#) · multi col, brand cards",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
     "variant": {
       "heading": "Integrations",
       "traits": [
-        "multi_col"
+        "multi_col",
+        "action_button",
+        "brand_cards"
       ],
       "items": [
         {
           "label": "Google Drive",
           "delta": "Connected",
-          "positive": true
+          "positive": true,
+          "value": "36 seats"
         },
         {
           "label": "Facebook Ads",
-          "delta": "Enable"
+          "delta": "Enable",
+          "value": "47 seats"
         },
         {
           "label": "Notion",
-          "delta": "Enable"
+          "delta": "Enable",
+          "value": "10 seats"
         },
         {
           "label": "Slack",
           "delta": "Connected",
-          "positive": true
+          "positive": true,
+          "value": "21 seats"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "seats_quota",
+      "label": "Seats (#)",
+      "valueFormat": "integer",
+      "unit": "seats",
+      "sampleDisplay": "18 seats"
     }
   },
   {
@@ -5530,35 +7993,48 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Grid Lists",
     "prismCategory": "Breakdown",
     "previewBlockId": "grid_list_workspaces",
-    "description": "Integrations (Google Drive, Facebook Ads, Notion) (Layout #05)",
+    "description": "Integrations — Google Drive ($127K), Facebook Ads ($156.0K) · Unit: USD ($) · multi col, brand cards",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
     "variant": {
       "heading": "Integrations",
       "traits": [
-        "multi_col"
+        "multi_col",
+        "action_button",
+        "brand_cards"
       ],
       "items": [
         {
           "label": "Google Drive",
           "delta": "Connected",
-          "positive": true
+          "positive": true,
+          "value": "$127K"
         },
         {
           "label": "Facebook Ads",
-          "delta": "Enable"
+          "delta": "Enable",
+          "value": "$156.0K"
         },
         {
           "label": "Notion",
-          "delta": "Enable"
+          "delta": "Enable",
+          "value": "$185K"
         },
         {
           "label": "Slack",
           "delta": "Connected",
-          "positive": true
+          "positive": true,
+          "value": "$214.0K"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -5568,33 +8044,45 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Grid Lists",
     "prismCategory": "Breakdown",
     "previewBlockId": "grid_list_workspaces",
-    "description": "Grid List 6 (total_sales_api, top_products_by_units_sold_api, top_channels_by_sales_api) — badges",
+    "description": "Grid List 6 — total_sales_api (46.6%), top_products_by_units_sold_api (65.6%) · Unit: Percent (%) · badge, multi col",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
     "variant": {
       "traits": [
         "badge",
-        "multi_col"
+        "multi_col",
+        "dark_accent",
+        "muted_card"
       ],
       "items": [
         {
           "label": "total_sales_api",
-          "delta": "live"
+          "delta": "live",
+          "value": "46.6%"
         },
         {
           "label": "top_products_by_units_sold_api",
-          "delta": "inactive"
+          "delta": "inactive",
+          "value": "65.6%"
         },
         {
           "label": "top_channels_by_sales_api",
-          "delta": "inactive"
+          "delta": "inactive",
+          "value": "84.6%"
         },
         {
           "label": "top_locations_by_sales_api",
-          "delta": "live"
+          "delta": "live",
+          "value": "39.6%"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -5604,7 +8092,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Grid Lists",
     "prismCategory": "Breakdown",
     "previewBlockId": "grid_list_workspaces",
-    "description": "Integrations (Google Drive, Facebook Ads, Notion) (Layout #07)",
+    "description": "Integrations — Google Drive (209 ms), Facebook Ads (240 ms) · Unit: Latency (ms) · multi col, muted card",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -5612,22 +8100,42 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Integrations",
       "subtext": "Installations",
       "traits": [
-        "multi_col"
+        "multi_col",
+        "muted_card"
       ],
       "items": [
         {
-          "label": "Google Drive"
+          "label": "Google Drive",
+          "value": "209 ms",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
-          "label": "Facebook Ads"
+          "label": "Facebook Ads",
+          "value": "240 ms",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
-          "label": "Notion"
+          "label": "Notion",
+          "value": "271 ms",
+          "delta": "-10.3%",
+          "positive": false
         },
         {
-          "label": "Slack"
+          "label": "Slack",
+          "value": "62 ms",
+          "delta": "+1.2%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_ms",
+      "label": "Latency (ms)",
+      "valueFormat": "duration",
+      "unit": "ms",
+      "sampleDisplay": "142 ms"
     }
   },
   {
@@ -5637,7 +8145,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Grid Lists",
     "prismCategory": "Breakdown",
     "previewBlockId": "grid_list_workspaces",
-    "description": "Integrations (Google Drive, Facebook Ads, Notion) — badges",
+    "description": "Integrations — Google Drive (170.0K), Facebook Ads (207.0K) · Unit: Volume (K/M) · badge, multi col",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -5646,26 +8154,37 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Installations",
       "traits": [
         "badge",
-        "multi_col"
+        "multi_col",
+        "muted_card"
       ],
       "items": [
         {
           "label": "Google Drive",
-          "delta": "live"
+          "delta": "live",
+          "value": "170.0K"
         },
         {
           "label": "Facebook Ads",
-          "delta": "live"
+          "delta": "live",
+          "value": "207.0K"
         },
         {
           "label": "Notion",
-          "delta": "live"
+          "delta": "live",
+          "value": "244.0K"
         },
         {
           "label": "Slack",
-          "delta": "live"
+          "delta": "live",
+          "value": "281.0K"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "compact_count",
+      "label": "Volume (K/M)",
+      "valueFormat": "compact",
+      "sampleDisplay": "184.2K"
     }
   },
   {
@@ -5675,7 +8194,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Grid Lists",
     "prismCategory": "Breakdown",
     "previewBlockId": "compact_billing_table",
-    "description": "Workspaces (Add workspace) — tabbed view, badges, summary breakdown",
+    "description": "Workspaces — Add workspace (€123.0K) · Unit: EUR (€) · tabs, table",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -5686,11 +8205,16 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "table",
         "badge",
         "summary_list",
-        "multi_col"
+        "multi_col",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Add workspace"
+          "label": "Add workspace",
+          "value": "€123.0K",
+          "delta": "-7.5%",
+          "positive": false
         }
       ],
       "columns": [
@@ -5700,6 +8224,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Requests/Limit",
         "Status"
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_eur",
+      "label": "EUR (€)",
+      "valueFormat": "currency",
+      "unit": "EUR",
+      "sampleDisplay": "€84.2K"
     }
   },
   {
@@ -5709,29 +8240,50 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Grid Lists",
     "prismCategory": "Breakdown",
     "previewBlockId": "grid_list_workspaces",
-    "description": "Most recent reports (Revenue – By employee and role, Active users – Today, Product Sales – Quarterly Report)",
+    "description": "Most recent reports — Revenue – By employee and role (2,730 req/s), Active users – Today (3,149 req/s) · Unit: Rate (req/s) · multi col, pill pager",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
     "variant": {
       "heading": "Most recent reports",
       "traits": [
-        "multi_col"
+        "multi_col",
+        "pill_pager",
+        "muted_card"
       ],
       "items": [
         {
-          "label": "Revenue – By employee and role"
+          "label": "Revenue – By employee and role",
+          "value": "2,730 req/s",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
-          "label": "Active users – Today"
+          "label": "Active users – Today",
+          "value": "3,149 req/s",
+          "delta": "+13.1%",
+          "positive": true
         },
         {
-          "label": "Product Sales – Quarterly Report"
+          "label": "Product Sales – Quarterly Report",
+          "value": "3,568 req/s",
+          "delta": "-4.0%",
+          "positive": false
         },
         {
-          "label": "Customer Feedback – Survey Results"
+          "label": "Customer Feedback – Survey Results",
+          "value": "3,987 req/s",
+          "delta": "+7.5%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "throughput_rps",
+      "label": "Rate (req/s)",
+      "valueFormat": "integer",
+      "unit": "req/s",
+      "sampleDisplay": "3,840 req/s"
     }
   },
   {
@@ -5741,29 +8293,50 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Grid Lists",
     "prismCategory": "Breakdown",
     "previewBlockId": "grid_list_workspaces",
-    "description": "Most recent reports (Revenue – By employee and role, Active users – Today, Product Sales – Quarterly Report) (Layout #11)",
+    "description": "Most recent reports — Revenue – By employee and role (537 GB), Active users – Today (608 GB) · Unit: Storage (GB) · multi col, pill pager",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
     "variant": {
       "heading": "Most recent reports",
       "traits": [
-        "multi_col"
+        "multi_col",
+        "pill_pager",
+        "muted_card"
       ],
       "items": [
         {
-          "label": "Revenue – By employee and role"
+          "label": "Revenue – By employee and role",
+          "value": "537 GB",
+          "delta": "+11.7%",
+          "positive": true
         },
         {
-          "label": "Active users – Today"
+          "label": "Active users – Today",
+          "value": "608 GB",
+          "delta": "-2.6%",
+          "positive": false
         },
         {
-          "label": "Product Sales – Quarterly Report"
+          "label": "Product Sales – Quarterly Report",
+          "value": "679 GB",
+          "delta": "+6.1%",
+          "positive": true
         },
         {
-          "label": "Customer Feedback – Survey Results"
+          "label": "Customer Feedback – Survey Results",
+          "value": "750 GB",
+          "delta": "+9.6%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "storage_gb",
+      "label": "Storage (GB)",
+      "valueFormat": "compact",
+      "unit": "GB",
+      "sampleDisplay": "428 GB"
     }
   },
   {
@@ -5773,7 +8346,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Grid Lists",
     "prismCategory": "Breakdown",
     "previewBlockId": "grid_list_workspaces",
-    "description": "Most recent reports (User A, User B, User C) — action footer",
+    "description": "Most recent reports — User A (99.94%), User B (99.18%) · Unit: Uptime SLA (%) · footer link, multi col",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -5781,22 +8354,43 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Most recent reports",
       "traits": [
         "footer_link",
-        "multi_col"
+        "multi_col",
+        "pill_pager",
+        "muted_card"
       ],
       "items": [
         {
-          "label": "User A"
+          "label": "User A",
+          "value": "99.94%",
+          "delta": "-1.2%",
+          "positive": false
         },
         {
-          "label": "User B"
+          "label": "User B",
+          "value": "99.18%",
+          "delta": "+4.7%",
+          "positive": true
         },
         {
-          "label": "User C"
+          "label": "User C",
+          "value": "99.31%",
+          "delta": "+8.2%",
+          "positive": true
         },
         {
-          "label": "User D"
+          "label": "User D",
+          "value": "99.44%",
+          "delta": "-11.7%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "sla_uptime",
+      "label": "Uptime SLA (%)",
+      "valueFormat": "percent",
+      "unit": "sla",
+      "sampleDisplay": "99.98%"
     }
   },
   {
@@ -5806,7 +8400,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Grid Lists",
     "prismCategory": "Breakdown",
     "previewBlockId": "progress_circle_goal",
-    "description": "Orders (Paris, France, Zurich, Switzerland, Frankfurt, Germany) — tabbed view, ProgressCircle, badges",
+    "description": "Orders — Paris, France (97 pts), Zurich, Switzerland (70 pts) · Unit: Score (/100) · tabs, progress circle",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -5817,22 +8411,43 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "tabs",
         "progress_circle",
         "badge",
-        "summary_list"
+        "summary_list",
+        "muted_card",
+        "icon_outlined"
       ],
       "items": [
         {
-          "label": "Paris, France"
+          "label": "Paris, France",
+          "value": "97 pts",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
-          "label": "Zurich, Switzerland"
+          "label": "Zurich, Switzerland",
+          "value": "70 pts",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
-          "label": "Frankfurt, Germany"
+          "label": "Frankfurt, Germany",
+          "value": "79 pts",
+          "delta": "-10.3%",
+          "positive": false
         },
         {
-          "label": "St. Gallen, Switzerland"
+          "label": "St. Gallen, Switzerland",
+          "value": "88 pts",
+          "delta": "+1.2%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "score_pts",
+      "label": "Score (/100)",
+      "valueFormat": "integer",
+      "unit": "pts",
+      "sampleDisplay": "86 pts"
     }
   },
   {
@@ -5842,7 +8457,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Grid Lists",
     "prismCategory": "Breakdown",
     "previewBlockId": "progress_circle_goal",
-    "description": "Orders (Paris, France, Zurich, Switzerland, Frankfurt, Germany) — tabbed view, ProgressCircle, badges (Layout #14)",
+    "description": "Orders — Paris, France (4.2x), Zurich, Switzerland (4.9x) · Unit: Multiplier (x) · tabs, progress circle",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -5853,22 +8468,44 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "tabs",
         "progress_circle",
         "badge",
-        "summary_list"
+        "summary_list",
+        "muted_card",
+        "icon_outlined",
+        "icon_filled"
       ],
       "items": [
         {
-          "label": "Paris, France"
+          "label": "Paris, France",
+          "value": "4.2x",
+          "delta": "+5.4%",
+          "positive": true
         },
         {
-          "label": "Zurich, Switzerland"
+          "label": "Zurich, Switzerland",
+          "value": "4.9x",
+          "delta": "-8.9%",
+          "positive": false
         },
         {
-          "label": "Frankfurt, Germany"
+          "label": "Frankfurt, Germany",
+          "value": "1.4x",
+          "delta": "+12.4%",
+          "positive": true
         },
         {
-          "label": "St. Gallen, Switzerland"
+          "label": "St. Gallen, Switzerland",
+          "value": "2.1x",
+          "delta": "+3.3%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "multiplier_x",
+      "label": "Multiplier (x)",
+      "valueFormat": "number",
+      "unit": "x",
+      "sampleDisplay": "3.4x"
     }
   },
   {
@@ -5878,7 +8515,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Grid Lists",
     "prismCategory": "Breakdown",
     "previewBlockId": "grid_list_workspaces",
-    "description": "Workspaces (users, storage, lastEdited) — tabbed view, badges, toggle switch",
+    "description": "Workspaces — users (£214.0K), storage (£243.0K) · Unit: GBP (£) · tabs, switch",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -5890,22 +8527,36 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "input",
         "badge",
         "summary_list",
-        "multi_col"
+        "multi_col",
+        "action_button"
       ],
       "items": [
         {
           "label": "users",
-          "value": "34"
+          "value": "£214.0K",
+          "delta": "-7.5%",
+          "positive": false
         },
         {
           "label": "storage",
-          "value": "5/10GB"
+          "value": "£243.0K",
+          "delta": "+11.0%",
+          "positive": true
         },
         {
           "label": "lastEdited",
-          "value": "1d ago"
+          "value": "£32.0K",
+          "delta": "+1.9%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_gbp",
+      "label": "GBP (£)",
+      "valueFormat": "currency",
+      "unit": "GBP",
+      "sampleDisplay": "£64.5K"
     }
   },
   {
@@ -5915,7 +8566,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Bar Charts",
     "prismCategory": "Charts",
     "previewBlockId": "grouped_bar_chart",
-    "description": "Sales overview (Show same period last year) — toggle switch",
+    "description": "Sales overview — Show same period last year ($59K) · Unit: USD ($) · switch, bar",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": true,
@@ -5927,9 +8578,19 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       ],
       "items": [
         {
-          "label": "Show same period last year"
+          "label": "Show same period last year",
+          "value": "$59K",
+          "delta": "+3.3%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -5939,7 +8600,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Bar Charts",
     "prismCategory": "Charts",
     "previewBlockId": "grouped_bar_chart",
-    "description": "Sales breakdown by regions (Europe, Asia, North America) — summary breakdown",
+    "description": "Sales breakdown by regions — Europe (2.9m), Asia (4.0m) · Unit: Duration (m/h) · bar, summary list",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": true,
@@ -5949,20 +8610,27 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "bar",
         "summary_list",
-        "multi_col"
+        "multi_col",
+        "stacked"
       ],
       "items": [
         {
           "label": "Europe",
-          "value": "$1.9M"
+          "value": "2.9m",
+          "delta": "+5.4%",
+          "positive": true
         },
         {
           "label": "Asia",
-          "value": "$4.1M"
+          "value": "4.0m",
+          "delta": "-8.9%",
+          "positive": false
         },
         {
           "label": "North America",
-          "value": "$10.1M"
+          "value": "5.1m",
+          "delta": "+12.4%",
+          "positive": true
         }
       ],
       "tabs": [
@@ -5975,6 +8643,12 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Asia",
         "North America"
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_time",
+      "label": "Duration (m/h)",
+      "valueFormat": "duration",
+      "sampleDisplay": "4.2m"
     }
   },
   {
@@ -5984,7 +8658,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Bar Charts",
     "prismCategory": "Charts",
     "previewBlockId": "grouped_bar_chart",
-    "description": "Sales overview (Last Year vs This Year) — summary breakdown",
+    "description": "Sales overview — Active Workspaces (389), Open Tickets (516) · Unit: Count (#) · bar, summary list",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": true,
@@ -5998,7 +8672,34 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "series": [
         "Last Year",
         "This Year"
+      ],
+      "items": [
+        {
+          "label": "Active Workspaces",
+          "value": "389",
+          "delta": "+10.8%",
+          "positive": true
+        },
+        {
+          "label": "Open Tickets",
+          "value": "516",
+          "delta": "-3.0%",
+          "positive": false
+        },
+        {
+          "label": "Merged PRs",
+          "value": "643",
+          "delta": "+4.8%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "integer_count",
+      "label": "Count (#)",
+      "valueFormat": "integer",
+      "unit": "items",
+      "sampleDisplay": "1,248"
     }
   },
   {
@@ -6008,7 +8709,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Bar Charts",
     "prismCategory": "Charts",
     "previewBlockId": "grouped_bar_chart",
-    "description": "Online payments (Successful, Refunded, Fraudulent) — tabbed view, summary breakdown",
+    "description": "Online payments — Successful (36 seats), Refunded (47 seats) · Unit: Seats (#) · tabs, bar",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": true,
@@ -6017,20 +8718,28 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "tabs",
         "bar",
-        "summary_list"
+        "summary_list",
+        "muted_card",
+        "stacked"
       ],
       "items": [
         {
           "label": "Successful",
-          "value": "263"
+          "value": "36 seats",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
           "label": "Refunded",
-          "value": "18"
+          "value": "47 seats",
+          "delta": "+13.1%",
+          "positive": true
         },
         {
           "label": "Fraudulent",
-          "value": "10"
+          "value": "10 seats",
+          "delta": "-4.0%",
+          "positive": false
         }
       ],
       "series": [
@@ -6038,6 +8747,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Refunded",
         "Fraudulent"
       ]
+    },
+    "unitSpec": {
+      "kind": "seats_quota",
+      "label": "Seats (#)",
+      "valueFormat": "integer",
+      "unit": "seats",
+      "sampleDisplay": "18 seats"
     }
   },
   {
@@ -6047,7 +8763,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Bar Charts",
     "prismCategory": "Charts",
     "previewBlockId": "grouped_bar_chart",
-    "description": "Online payments (Successful, Refunded, Fraudulent) — tabs: , summary breakdown",
+    "description": "Online payments — Successful ($127K), Refunded ($156.0K) · Unit: USD ($) · tabs, bar",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": true,
@@ -6056,20 +8772,27 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "tabs",
         "bar",
-        "summary_list"
+        "summary_list",
+        "stacked"
       ],
       "items": [
         {
           "label": "Successful",
-          "value": "263"
+          "value": "$127K",
+          "delta": "+11.7%",
+          "positive": true
         },
         {
           "label": "Refunded",
-          "value": "18"
+          "value": "$156.0K",
+          "delta": "-2.6%",
+          "positive": false
         },
         {
           "label": "Fraudulent",
-          "value": "10"
+          "value": "$185K",
+          "delta": "+6.1%",
+          "positive": true
         }
       ],
       "series": [
@@ -6077,6 +8800,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Refunded",
         "Fraudulent"
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -6086,7 +8816,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Bar Charts",
     "prismCategory": "Charts",
     "previewBlockId": "grouped_bar_chart",
-    "description": "Sales breakdown by regions (Europe, Asia, North America)",
+    "description": "Sales breakdown by regions — Europe (46.6%), Asia (65.6%) · Unit: Percent (%) · radio, bar",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": true,
@@ -6101,15 +8831,21 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Europe",
-          "value": "$0.7M"
+          "value": "46.6%",
+          "delta": "-1.2%",
+          "positive": false
         },
         {
           "label": "Asia",
-          "value": "$0.6M"
+          "value": "65.6%",
+          "delta": "+4.7%",
+          "positive": true
         },
         {
           "label": "North America",
-          "value": "$0.7M"
+          "value": "84.6%",
+          "delta": "+8.2%",
+          "positive": true
         }
       ],
       "tabs": [
@@ -6120,6 +8856,12 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "series": [
         "Sales"
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -6129,7 +8871,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Bar Charts",
     "prismCategory": "Charts",
     "previewBlockId": "grouped_bar_chart",
-    "description": "Average BPM",
+    "description": "Average BPM — p95 Read Latency (209 ms), Auth Token TTFT (240 ms) · Unit: Latency (ms) · bar",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": true,
@@ -6137,7 +8879,34 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Average BPM",
       "traits": [
         "bar"
+      ],
+      "items": [
+        {
+          "label": "p95 Read Latency",
+          "value": "209 ms",
+          "delta": "+3.6%",
+          "positive": true
+        },
+        {
+          "label": "Auth Token TTFT",
+          "value": "240 ms",
+          "delta": "-5.4%",
+          "positive": false
+        },
+        {
+          "label": "DB Query p99",
+          "value": "271 ms",
+          "delta": "+7.2%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_ms",
+      "label": "Latency (ms)",
+      "valueFormat": "duration",
+      "unit": "ms",
+      "sampleDisplay": "142 ms"
     }
   },
   {
@@ -6147,7 +8916,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Bar Charts",
     "prismCategory": "Charts",
     "previewBlockId": "grouped_bar_chart",
-    "description": "Requests (Successful requests, Errors) — summary breakdown, action footer",
+    "description": "Requests — Successful requests (170.0K), Errors (207.0K) · Unit: Volume (K/M) · bar, footer link",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": true,
@@ -6156,22 +8925,33 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "bar",
         "footer_link",
-        "summary_list"
+        "summary_list",
+        "stacked"
       ],
       "items": [
         {
           "label": "Successful requests",
-          "value": "23450"
+          "value": "170.0K",
+          "delta": "+5.4%",
+          "positive": true
         },
         {
           "label": "Errors",
-          "value": "1397"
+          "value": "207.0K",
+          "delta": "-8.9%",
+          "positive": false
         }
       ],
       "series": [
         "Successful requests",
         "Errors"
       ]
+    },
+    "unitSpec": {
+      "kind": "compact_count",
+      "label": "Volume (K/M)",
+      "valueFormat": "compact",
+      "sampleDisplay": "184.2K"
     }
   },
   {
@@ -6181,7 +8961,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Bar Charts",
     "prismCategory": "Charts",
     "previewBlockId": "grouped_bar_chart",
-    "description": "Requests (Successful requests, Errors, Online shop) — tabs: /Ratio/Successful requests, summary breakdown, action footer",
+    "description": "Requests — Successful requests (€123.0K), Errors (€146.0K) · Unit: EUR (€) · tabs, bar",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": true,
@@ -6192,24 +8972,33 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "tabs",
         "bar",
         "footer_link",
-        "summary_list"
+        "summary_list",
+        "stacked"
       ],
       "items": [
         {
           "label": "Successful requests",
-          "value": "23450"
+          "value": "€123.0K",
+          "delta": "-7.5%",
+          "positive": false
         },
         {
           "label": "Errors",
-          "value": "1397"
+          "value": "€146.0K",
+          "delta": "+11.0%",
+          "positive": true
         },
         {
           "label": "Online shop",
-          "value": "23450"
+          "value": "€169.0K",
+          "delta": "+1.9%",
+          "positive": true
         },
         {
           "label": "Blog",
-          "value": "1397"
+          "value": "€192.0K",
+          "delta": "-5.4%",
+          "positive": false
         }
       ],
       "tabs": [
@@ -6217,6 +9006,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Successful requests",
         "Errors"
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_eur",
+      "label": "EUR (€)",
+      "valueFormat": "currency",
+      "unit": "EUR",
+      "sampleDisplay": "€84.2K"
     }
   },
   {
@@ -6226,7 +9022,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Bar Charts",
     "prismCategory": "Charts",
     "previewBlockId": "grouped_bar_chart",
-    "description": "Page Views (, ) — hover tooltip sync",
+    "description": "Page Views — Timeframe (2,730 req/s), Throughput (3,149 req/s) · Unit: Rate (req/s) · bar, interactive tooltip",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": true,
@@ -6234,19 +9030,34 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Page Views",
       "traits": [
         "bar",
-        "interactive_tooltip"
+        "interactive_tooltip",
+        "action_button",
+        "input"
       ],
       "items": [
         {
-          "label": "{xAxisLabel}"
+          "label": "Timeframe",
+          "value": "2,730 req/s",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
-          "label": "{yAxisLabel}"
+          "label": "Throughput",
+          "value": "3,149 req/s",
+          "delta": "+13.1%",
+          "positive": true
         }
       ],
       "series": [
         "Page Views"
       ]
+    },
+    "unitSpec": {
+      "kind": "throughput_rps",
+      "label": "Rate (req/s)",
+      "valueFormat": "integer",
+      "unit": "req/s",
+      "sampleDisplay": "3,840 req/s"
     }
   },
   {
@@ -6256,7 +9067,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Bar Charts",
     "prismCategory": "Charts",
     "previewBlockId": "grouped_bar_chart",
-    "description": "Bidder density (, ) — summary breakdown, hover tooltip sync",
+    "description": "Bidder density — Timeframe (537 GB), Throughput (608 GB) · Unit: Storage (GB) · bar, summary list",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": true,
@@ -6267,19 +9078,33 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "summary_list",
         "status_pill",
         "multi_col",
-        "interactive_tooltip"
+        "interactive_tooltip",
+        "muted_card"
       ],
       "items": [
         {
-          "label": "{xAxisLabel}"
+          "label": "Timeframe",
+          "value": "537 GB",
+          "delta": "+11.7%",
+          "positive": true
         },
         {
-          "label": "{yAxisLabel}"
+          "label": "Throughput",
+          "value": "608 GB",
+          "delta": "-2.6%",
+          "positive": false
         }
       ],
       "series": [
         "Density"
       ]
+    },
+    "unitSpec": {
+      "kind": "storage_gb",
+      "label": "Storage (GB)",
+      "valueFormat": "compact",
+      "unit": "GB",
+      "sampleDisplay": "428 GB"
     }
   },
   {
@@ -6289,7 +9114,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Bar Charts",
     "prismCategory": "Charts",
     "previewBlockId": "grouped_bar_chart",
-    "description": "ESG impact (Addressed vs Unrealized) — summary breakdown",
+    "description": "ESG impact — API Gateway SLA (99.94%), Auth Cluster (99.18%) · Unit: Uptime SLA (%) · bar, summary list",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": true,
@@ -6298,12 +9123,42 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "bar",
         "summary_list",
-        "multi_col"
+        "multi_col",
+        "dark_accent",
+        "muted_card",
+        "percent_stack"
       ],
       "series": [
         "Addressed",
         "Unrealized"
+      ],
+      "items": [
+        {
+          "label": "API Gateway SLA",
+          "value": "99.94%",
+          "delta": "-9.0%",
+          "positive": false
+        },
+        {
+          "label": "Auth Cluster",
+          "value": "99.18%",
+          "delta": "+10.8%",
+          "positive": true
+        },
+        {
+          "label": "Edge CDN",
+          "value": "99.31%",
+          "delta": "+3.0%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "sla_uptime",
+      "label": "Uptime SLA (%)",
+      "valueFormat": "percent",
+      "unit": "sla",
+      "sampleDisplay": "99.98%"
     }
   },
   {
@@ -6313,18 +9168,48 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Tooltips",
     "prismCategory": "Monitoring",
     "previewBlockId": "chart_tooltip_showcase",
-    "description": "Chart Tooltip 1 (Running)",
+    "description": "Chart Tooltip 1 — ARR Run Rate ($59K), Net Revenue ($88.0K) · Unit: USD ($) · bar, sort chevrons",
     "defaultW": 4,
     "defaultH": 4,
     "hasCharts": true,
     "variant": {
       "subtext": "Oct 2024",
       "traits": [
-        "bar"
+        "bar",
+        "sort_chevrons",
+        "dark_accent",
+        "action_button"
       ],
       "series": [
         "Running"
+      ],
+      "items": [
+        {
+          "label": "ARR Run Rate",
+          "value": "$59K",
+          "delta": "+4.8%",
+          "positive": true
+        },
+        {
+          "label": "Net Revenue",
+          "value": "$88.0K",
+          "delta": "+6.6%",
+          "positive": true
+        },
+        {
+          "label": "Gross Profit",
+          "value": "$117K",
+          "delta": "+8.4%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -6334,18 +9219,47 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Tooltips",
     "prismCategory": "Monitoring",
     "previewBlockId": "chart_tooltip_showcase",
-    "description": "Chart Tooltip 2 (Running)",
+    "description": "Chart Tooltip 2 — Conversion Rate (58.2%), Net Retention (77.2%) · Unit: Percent (%) · bar, sort chevrons",
     "defaultW": 4,
     "defaultH": 4,
     "hasCharts": true,
     "variant": {
       "subtext": "Oct 2024",
       "traits": [
-        "bar"
+        "bar",
+        "sort_chevrons",
+        "dark_accent",
+        "action_button"
       ],
       "series": [
         "Running"
+      ],
+      "items": [
+        {
+          "label": "Conversion Rate",
+          "value": "58.2%",
+          "delta": "+7.8%",
+          "positive": true
+        },
+        {
+          "label": "Net Retention",
+          "value": "77.2%",
+          "delta": "+9.6%",
+          "positive": true
+        },
+        {
+          "label": "Gross Margin",
+          "value": "32.2%",
+          "delta": "-1.8%",
+          "positive": false
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -6355,17 +9269,48 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Tooltips",
     "prismCategory": "Monitoring",
     "previewBlockId": "chart_tooltip_showcase",
-    "description": "Chart Tooltip 3 (Running)",
+    "description": "Chart Tooltip 3 — p95 Read Latency (117 ms), Auth Token TTFT (148 ms) · Unit: Latency (ms) · bar, sort chevrons",
     "defaultW": 4,
     "defaultH": 4,
     "hasCharts": true,
     "variant": {
       "traits": [
-        "bar"
+        "bar",
+        "sort_chevrons",
+        "dark_accent",
+        "muted_card",
+        "action_button"
       ],
       "series": [
         "Running"
+      ],
+      "items": [
+        {
+          "label": "p95 Read Latency",
+          "value": "117 ms",
+          "delta": "+10.8%",
+          "positive": true
+        },
+        {
+          "label": "Auth Token TTFT",
+          "value": "148 ms",
+          "delta": "-3.0%",
+          "positive": false
+        },
+        {
+          "label": "DB Query p99",
+          "value": "179 ms",
+          "delta": "+4.8%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_ms",
+      "label": "Latency (ms)",
+      "valueFormat": "duration",
+      "unit": "ms",
+      "sampleDisplay": "142 ms"
     }
   },
   {
@@ -6375,19 +9320,48 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Tooltips",
     "prismCategory": "Monitoring",
     "previewBlockId": "chart_tooltip_showcase",
-    "description": "Chart Tooltip 4 (completed vs in progress vs on hold)",
+    "description": "Chart Tooltip 4 — Daily Active Users (94.0K), Events Ingested (131.0K) · Unit: Volume (K/M) · bar, sort chevrons",
     "defaultW": 4,
     "defaultH": 4,
     "hasCharts": true,
     "variant": {
       "traits": [
-        "bar"
+        "bar",
+        "sort_chevrons",
+        "action_button",
+        "stacked"
       ],
       "series": [
         "completed",
         "in progress",
         "on hold"
+      ],
+      "items": [
+        {
+          "label": "Daily Active Users",
+          "value": "94.0K",
+          "delta": "-4.2%",
+          "positive": false
+        },
+        {
+          "label": "Events Ingested",
+          "value": "131.0K",
+          "delta": "+6.0%",
+          "positive": true
+        },
+        {
+          "label": "Indexed Docs",
+          "value": "168.0K",
+          "delta": "+7.8%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "compact_count",
+      "label": "Volume (K/M)",
+      "valueFormat": "compact",
+      "sampleDisplay": "184.2K"
     }
   },
   {
@@ -6397,18 +9371,48 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Tooltips",
     "prismCategory": "Monitoring",
     "previewBlockId": "chart_tooltip_showcase",
-    "description": "Chart Tooltip 5 (completed vs in progress)",
+    "description": "Chart Tooltip 5 — EMEA Billings (€79.0K), DACH Subscriptions (€102.0K) · Unit: EUR (€) · bar, sort chevrons",
     "defaultW": 4,
     "defaultH": 4,
     "hasCharts": true,
     "variant": {
       "traits": [
-        "bar"
+        "bar",
+        "sort_chevrons",
+        "action_button",
+        "stacked"
       ],
       "series": [
         "completed",
         "in progress"
+      ],
+      "items": [
+        {
+          "label": "EMEA Billings",
+          "value": "€79.0K",
+          "delta": "+7.2%",
+          "positive": true
+        },
+        {
+          "label": "DACH Subscriptions",
+          "value": "€102.0K",
+          "delta": "+9.0%",
+          "positive": true
+        },
+        {
+          "label": "EU Expansion",
+          "value": "€125.0K",
+          "delta": "+10.8%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_eur",
+      "label": "EUR (€)",
+      "valueFormat": "currency",
+      "unit": "EUR",
+      "sampleDisplay": "€84.2K"
     }
   },
   {
@@ -6418,18 +9422,48 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Tooltips",
     "prismCategory": "Monitoring",
     "previewBlockId": "chart_tooltip_showcase",
-    "description": "Chart Tooltip 6 (sales) — prior-period delta",
+    "description": "Chart Tooltip 6 — Ingest Rate (1,886 req/s), GraphQL Queries (2,305 req/s) · Unit: Rate (req/s) · bar, prev stat",
     "defaultW": 4,
     "defaultH": 4,
     "hasCharts": true,
     "variant": {
       "traits": [
         "bar",
-        "prev_stat"
+        "prev_stat",
+        "sort_chevrons",
+        "dark_accent",
+        "action_button"
       ],
       "series": [
         "sales"
+      ],
+      "items": [
+        {
+          "label": "Ingest Rate",
+          "value": "1,886 req/s",
+          "delta": "+10.2%",
+          "positive": true
+        },
+        {
+          "label": "GraphQL Queries",
+          "value": "2,305 req/s",
+          "delta": "+2.4%",
+          "positive": true
+        },
+        {
+          "label": "Edge Cache Hits",
+          "value": "2,724 req/s",
+          "delta": "-4.2%",
+          "positive": false
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "throughput_rps",
+      "label": "Rate (req/s)",
+      "valueFormat": "integer",
+      "unit": "req/s",
+      "sampleDisplay": "3,840 req/s"
     }
   },
   {
@@ -6439,18 +9473,48 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Tooltips",
     "prismCategory": "Monitoring",
     "previewBlockId": "chart_tooltip_showcase",
-    "description": "Chart Tooltip 7 (sales) — prior-period delta",
+    "description": "Chart Tooltip 7 — Vector Index (365 GB), Object Bucket (436 GB) · Unit: Storage (GB) · bar, prev stat",
     "defaultW": 4,
     "defaultH": 4,
     "hasCharts": true,
     "variant": {
       "traits": [
         "bar",
-        "prev_stat"
+        "prev_stat",
+        "sort_chevrons",
+        "dark_accent",
+        "action_button"
       ],
       "series": [
         "sales"
+      ],
+      "items": [
+        {
+          "label": "Vector Index",
+          "value": "365 GB",
+          "delta": "+3.6%",
+          "positive": true
+        },
+        {
+          "label": "Object Bucket",
+          "value": "436 GB",
+          "delta": "-5.4%",
+          "positive": false
+        },
+        {
+          "label": "Audit Logs",
+          "value": "507 GB",
+          "delta": "+7.2%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "storage_gb",
+      "label": "Storage (GB)",
+      "valueFormat": "compact",
+      "unit": "GB",
+      "sampleDisplay": "428 GB"
     }
   },
   {
@@ -6460,20 +9524,49 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Tooltips",
     "prismCategory": "Monitoring",
     "previewBlockId": "chart_tooltip_showcase",
-    "description": "Chart Tooltip 8 (completed vs in progress vs on hold) — ProgressCircle",
+    "description": "Chart Tooltip 8 — API Gateway SLA (99.66%), Auth Cluster (99.79%) · Unit: Uptime SLA (%) · progress circle, bar",
     "defaultW": 4,
     "defaultH": 4,
     "hasCharts": true,
     "variant": {
       "traits": [
         "progress_circle",
-        "bar"
+        "bar",
+        "sort_chevrons",
+        "action_button"
       ],
       "series": [
         "completed",
         "in progress",
         "on hold"
+      ],
+      "items": [
+        {
+          "label": "API Gateway SLA",
+          "value": "99.66%",
+          "delta": "-6.6%",
+          "positive": false
+        },
+        {
+          "label": "Auth Cluster",
+          "value": "99.79%",
+          "delta": "+8.4%",
+          "positive": true
+        },
+        {
+          "label": "Edge CDN",
+          "value": "99.92%",
+          "delta": "+10.2%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "sla_uptime",
+      "label": "Uptime SLA (%)",
+      "valueFormat": "percent",
+      "unit": "sla",
+      "sampleDisplay": "99.98%"
     }
   },
   {
@@ -6483,18 +9576,48 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Tooltips",
     "prismCategory": "Monitoring",
     "previewBlockId": "chart_tooltip_showcase",
-    "description": "Chart Tooltip 9 (Revenue vs Profit)",
+    "description": "Chart Tooltip 9 — Lighthouse Perf (89 pts), NPS Benchmark (62 pts) · Unit: Score (/100) · bar, sort chevrons",
     "defaultW": 4,
     "defaultH": 4,
     "hasCharts": true,
     "variant": {
       "traits": [
-        "bar"
+        "bar",
+        "sort_chevrons",
+        "dark_accent",
+        "action_button"
       ],
       "series": [
         "Revenue",
         "Profit"
+      ],
+      "items": [
+        {
+          "label": "Lighthouse Perf",
+          "value": "89 pts",
+          "delta": "+9.6%",
+          "positive": true
+        },
+        {
+          "label": "NPS Benchmark",
+          "value": "62 pts",
+          "delta": "+1.8%",
+          "positive": true
+        },
+        {
+          "label": "Security Posture",
+          "value": "71 pts",
+          "delta": "+3.6%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "score_pts",
+      "label": "Score (/100)",
+      "valueFormat": "integer",
+      "unit": "pts",
+      "sampleDisplay": "86 pts"
     }
   },
   {
@@ -6504,7 +9627,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Tooltips",
     "prismCategory": "Monitoring",
     "previewBlockId": "chart_tooltip_showcase",
-    "description": "Effort (bpm) — ProgressCircle",
+    "description": "Effort — LTV / CAC Ratio (2.2x), Cache Speedup (2.9x) · Unit: Multiplier (x) · progress circle, bar",
     "defaultW": 4,
     "defaultH": 4,
     "hasCharts": true,
@@ -6512,11 +9635,40 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Effort",
       "traits": [
         "progress_circle",
-        "bar"
+        "bar",
+        "sort_chevrons",
+        "action_button"
       ],
       "series": [
         "bpm"
+      ],
+      "items": [
+        {
+          "label": "LTV / CAC Ratio",
+          "value": "2.2x",
+          "delta": "+3.0%",
+          "positive": true
+        },
+        {
+          "label": "Cache Speedup",
+          "value": "2.9x",
+          "delta": "+4.8%",
+          "positive": true
+        },
+        {
+          "label": "ROAS Efficiency",
+          "value": "3.6x",
+          "delta": "-6.6%",
+          "positive": false
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "multiplier_x",
+      "label": "Multiplier (x)",
+      "valueFormat": "number",
+      "unit": "x",
+      "sampleDisplay": "3.4x"
     }
   },
   {
@@ -6526,18 +9678,48 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Tooltips",
     "prismCategory": "Monitoring",
     "previewBlockId": "chart_tooltip_showcase",
-    "description": "Chart Tooltip 11 (Running) — prior-period delta",
+    "description": "Chart Tooltip 11 — UK Enterprise (£162.0K), London Pipeline (£191.0K) · Unit: GBP (£) · bar, prev stat",
     "defaultW": 4,
     "defaultH": 4,
     "hasCharts": true,
     "variant": {
       "traits": [
         "bar",
-        "prev_stat"
+        "prev_stat",
+        "sort_chevrons",
+        "dark_accent",
+        "action_button"
       ],
       "series": [
         "Running"
+      ],
+      "items": [
+        {
+          "label": "UK Enterprise",
+          "value": "£162.0K",
+          "delta": "+6.0%",
+          "positive": true
+        },
+        {
+          "label": "London Pipeline",
+          "value": "£191.0K",
+          "delta": "-7.8%",
+          "positive": false
+        },
+        {
+          "label": "Fintech GMV",
+          "value": "£220.0K",
+          "delta": "+9.6%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_gbp",
+      "label": "GBP (£)",
+      "valueFormat": "currency",
+      "unit": "GBP",
+      "sampleDisplay": "£64.5K"
     }
   },
   {
@@ -6547,18 +9729,48 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Tooltips",
     "prismCategory": "Monitoring",
     "previewBlockId": "chart_tooltip_showcase",
-    "description": "Chart Tooltip 12 (Running) — prior-period delta",
+    "description": "Chart Tooltip 12 — Median MTTR (9.9m), Onboarding Time (2.5m) · Unit: Duration (m/h) · bar, prev stat",
     "defaultW": 4,
     "defaultH": 4,
     "hasCharts": true,
     "variant": {
       "traits": [
         "bar",
-        "prev_stat"
+        "prev_stat",
+        "sort_chevrons",
+        "dark_accent",
+        "action_button",
+        "stacked"
       ],
       "series": [
         "Running"
+      ],
+      "items": [
+        {
+          "label": "Median MTTR",
+          "value": "9.9m",
+          "delta": "-9.0%",
+          "positive": false
+        },
+        {
+          "label": "Onboarding Time",
+          "value": "2.5m",
+          "delta": "+10.8%",
+          "positive": true
+        },
+        {
+          "label": "Avg Session",
+          "value": "3.6m",
+          "delta": "+3.0%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_time",
+      "label": "Duration (m/h)",
+      "valueFormat": "duration",
+      "sampleDisplay": "4.2m"
     }
   },
   {
@@ -6568,17 +9780,47 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Tooltips",
     "prismCategory": "Monitoring",
     "previewBlockId": "chart_tooltip_showcase",
-    "description": "Chart Tooltip 13 (Running)",
+    "description": "Chart Tooltip 13 — Active Workspaces (1,219), Open Tickets (1,346) · Unit: Count (#) · bar, sort chevrons",
     "defaultW": 4,
     "defaultH": 4,
     "hasCharts": true,
     "variant": {
       "traits": [
-        "bar"
+        "bar",
+        "sort_chevrons",
+        "dark_accent",
+        "action_button"
       ],
       "series": [
         "Running"
+      ],
+      "items": [
+        {
+          "label": "Active Workspaces",
+          "value": "1,219",
+          "delta": "+2.4%",
+          "positive": true
+        },
+        {
+          "label": "Open Tickets",
+          "value": "1,346",
+          "delta": "+4.2%",
+          "positive": true
+        },
+        {
+          "label": "Merged PRs",
+          "value": "1,473",
+          "delta": "+6.0%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "integer_count",
+      "label": "Count (#)",
+      "valueFormat": "integer",
+      "unit": "items",
+      "sampleDisplay": "1,248"
     }
   },
   {
@@ -6588,18 +9830,48 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Tooltips",
     "prismCategory": "Monitoring",
     "previewBlockId": "chart_tooltip_showcase",
-    "description": "Chart Tooltip 14 (Running vs Cycling)",
+    "description": "Chart Tooltip 14 — Admin Seats (10 seats), Creator Licenses (21 seats) · Unit: Seats (#) · bar, sort chevrons",
     "defaultW": 4,
     "defaultH": 4,
     "hasCharts": true,
     "variant": {
       "traits": [
-        "bar"
+        "bar",
+        "sort_chevrons",
+        "dark_accent",
+        "action_button"
       ],
       "series": [
         "Running",
         "Cycling"
+      ],
+      "items": [
+        {
+          "label": "Admin Seats",
+          "value": "10 seats",
+          "delta": "+5.4%",
+          "positive": true
+        },
+        {
+          "label": "Creator Licenses",
+          "value": "21 seats",
+          "delta": "+7.2%",
+          "positive": true
+        },
+        {
+          "label": "Viewer Seats",
+          "value": "32 seats",
+          "delta": "-9.0%",
+          "positive": false
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "seats_quota",
+      "label": "Seats (#)",
+      "valueFormat": "integer",
+      "unit": "seats",
+      "sampleDisplay": "18 seats"
     }
   },
   {
@@ -6609,18 +9881,48 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Tooltips",
     "prismCategory": "Monitoring",
     "previewBlockId": "chart_tooltip_showcase",
-    "description": "Chart Tooltip 15 (Running vs Cycling)",
+    "description": "Chart Tooltip 15 — ARR Run Rate ($297K), Net Revenue ($326.0K) · Unit: USD ($) · bar, sort chevrons",
     "defaultW": 4,
     "defaultH": 4,
     "hasCharts": true,
     "variant": {
       "traits": [
-        "bar"
+        "bar",
+        "sort_chevrons",
+        "dark_accent",
+        "action_button"
       ],
       "series": [
         "Running",
         "Cycling"
+      ],
+      "items": [
+        {
+          "label": "ARR Run Rate",
+          "value": "$297K",
+          "delta": "+8.4%",
+          "positive": true
+        },
+        {
+          "label": "Net Revenue",
+          "value": "$326.0K",
+          "delta": "-10.2%",
+          "positive": false
+        },
+        {
+          "label": "Gross Profit",
+          "value": "$355K",
+          "delta": "+2.4%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -6630,18 +9932,47 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Tooltips",
     "prismCategory": "Monitoring",
     "previewBlockId": "chart_tooltip_showcase",
-    "description": "Chart Tooltip 16 (Revenue) — prior-period delta",
+    "description": "Chart Tooltip 16 — Conversion Rate (48.7%), Net Retention (67.7%) · Unit: Percent (%) · bar, prev stat",
     "defaultW": 4,
     "defaultH": 4,
     "hasCharts": true,
     "variant": {
       "traits": [
         "bar",
-        "prev_stat"
+        "prev_stat",
+        "sort_chevrons",
+        "dark_accent",
+        "action_button"
       ],
       "series": [
         "Revenue"
+      ],
+      "items": [
+        {
+          "label": "Conversion Rate",
+          "value": "48.7%",
+          "delta": "-1.8%",
+          "positive": false
+        },
+        {
+          "label": "Net Retention",
+          "value": "67.7%",
+          "delta": "+3.6%",
+          "positive": true
+        },
+        {
+          "label": "Gross Margin",
+          "value": "86.7%",
+          "delta": "+5.4%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -6651,18 +9982,48 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Tooltips",
     "prismCategory": "Monitoring",
     "previewBlockId": "chart_tooltip_showcase",
-    "description": "Chart Tooltip 17 (Revenue) — ProgressCircle",
+    "description": "Chart Tooltip 17 — p95 Read Latency (199 ms), Auth Token TTFT (230 ms) · Unit: Latency (ms) · progress circle, bar",
     "defaultW": 4,
     "defaultH": 4,
     "hasCharts": true,
     "variant": {
       "traits": [
         "progress_circle",
-        "bar"
+        "bar",
+        "sort_chevrons",
+        "dark_accent",
+        "action_button"
       ],
       "series": [
         "Revenue"
+      ],
+      "items": [
+        {
+          "label": "p95 Read Latency",
+          "value": "199 ms",
+          "delta": "+4.8%",
+          "positive": true
+        },
+        {
+          "label": "Auth Token TTFT",
+          "value": "230 ms",
+          "delta": "+6.6%",
+          "positive": true
+        },
+        {
+          "label": "DB Query p99",
+          "value": "261 ms",
+          "delta": "+8.4%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_ms",
+      "label": "Latency (ms)",
+      "valueFormat": "duration",
+      "unit": "ms",
+      "sampleDisplay": "142 ms"
     }
   },
   {
@@ -6672,7 +10033,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Tooltips",
     "prismCategory": "Monitoring",
     "previewBlockId": "chart_tooltip_showcase",
-    "description": "Chart Tooltip 18 (Europe, Asia, North America) — CategoryBar, summary breakdown",
+    "description": "Chart Tooltip 18 — Europe (70.0K), Asia (107.0K) · Unit: Volume (K/M) · category bar, bar",
     "defaultW": 4,
     "defaultH": 4,
     "hasCharts": true,
@@ -6680,25 +10041,41 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "category_bar",
         "bar",
-        "summary_list"
+        "summary_list",
+        "sort_chevrons",
+        "muted_card",
+        "action_button",
+        "stacked"
       ],
       "items": [
         {
           "label": "Europe",
-          "value": "400"
+          "value": "70.0K",
+          "delta": "-1.2%",
+          "positive": false
         },
         {
           "label": "Asia",
-          "value": "500"
+          "value": "107.0K",
+          "delta": "+4.7%",
+          "positive": true
         },
         {
           "label": "North America",
-          "value": "768"
+          "value": "144.0K",
+          "delta": "+8.2%",
+          "positive": true
         }
       ],
       "series": [
         "sales"
       ]
+    },
+    "unitSpec": {
+      "kind": "compact_count",
+      "label": "Volume (K/M)",
+      "valueFormat": "compact",
+      "sampleDisplay": "184.2K"
     }
   },
   {
@@ -6708,7 +10085,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Tooltips",
     "prismCategory": "Monitoring",
     "previewBlockId": "chart_tooltip_showcase",
-    "description": "Chart Tooltip 19 (Europe, Asia, North America) — summary breakdown",
+    "description": "Chart Tooltip 19 — Europe (€233.0K), Asia (€256.0K) · Unit: EUR (€) · bar, donut",
     "defaultW": 4,
     "defaultH": 4,
     "hasCharts": true,
@@ -6716,28 +10093,37 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "bar",
         "donut",
-        "summary_list"
+        "summary_list",
+        "sort_chevrons",
+        "action_button"
       ],
       "items": [
         {
           "label": "Europe",
-          "value": "400",
+          "value": "€233.0K",
           "delta": "23.9%"
         },
         {
           "label": "Asia",
-          "value": "500",
+          "value": "€256.0K",
           "delta": "29.9%"
         },
         {
           "label": "North America",
-          "value": "768",
+          "value": "€279.0K",
           "delta": "46.1%"
         }
       ],
       "series": [
         "sales"
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_eur",
+      "label": "EUR (€)",
+      "valueFormat": "currency",
+      "unit": "EUR",
+      "sampleDisplay": "€84.2K"
     }
   },
   {
@@ -6747,7 +10133,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Tooltips",
     "prismCategory": "Monitoring",
     "previewBlockId": "chart_tooltip_showcase",
-    "description": "Chart Tooltip 20 (Europe, Asia, North America) — summary breakdown",
+    "description": "Chart Tooltip 20 — Europe (4,840 req/s), Asia (5,259 req/s) · Unit: Rate (req/s) · bar, donut",
     "defaultW": 4,
     "defaultH": 4,
     "hasCharts": true,
@@ -6755,28 +10141,38 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "bar",
         "donut",
-        "summary_list"
+        "summary_list",
+        "sort_chevrons",
+        "action_button",
+        "stacked"
       ],
       "items": [
         {
           "label": "Europe",
-          "value": "400",
+          "value": "4,840 req/s",
           "delta": "23.9%"
         },
         {
           "label": "Asia",
-          "value": "500",
+          "value": "5,259 req/s",
           "delta": "29.9%"
         },
         {
           "label": "North America",
-          "value": "768",
+          "value": "878 req/s",
           "delta": "46.1%"
         }
       ],
       "series": [
         "sales"
       ]
+    },
+    "unitSpec": {
+      "kind": "throughput_rps",
+      "label": "Rate (req/s)",
+      "valueFormat": "integer",
+      "unit": "req/s",
+      "sampleDisplay": "3,840 req/s"
     }
   },
   {
@@ -6786,19 +10182,49 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Tooltips",
     "prismCategory": "Monitoring",
     "previewBlockId": "chart_tooltip_showcase",
-    "description": "Chart Tooltip 21 (completed vs in progress vs on hold)",
+    "description": "Chart Tooltip 21 — Vector Index (87 GB), Object Bucket (158 GB) · Unit: Storage (GB) · bar, sort chevrons",
     "defaultW": 4,
     "defaultH": 4,
     "hasCharts": true,
     "variant": {
       "traits": [
-        "bar"
+        "bar",
+        "sort_chevrons",
+        "action_button",
+        "stacked"
       ],
       "series": [
         "completed",
         "in progress",
         "on hold"
+      ],
+      "items": [
+        {
+          "label": "Vector Index",
+          "value": "87 GB",
+          "delta": "+7.2%",
+          "positive": true
+        },
+        {
+          "label": "Object Bucket",
+          "value": "158 GB",
+          "delta": "+9.0%",
+          "positive": true
+        },
+        {
+          "label": "Audit Logs",
+          "value": "229 GB",
+          "delta": "+10.8%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "storage_gb",
+      "label": "Storage (GB)",
+      "valueFormat": "compact",
+      "unit": "GB",
+      "sampleDisplay": "428 GB"
     }
   },
   {
@@ -6808,7 +10234,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Billing & Usage",
     "prismCategory": "Tables",
     "previewBlockId": "billing_usage_meter",
-    "description": "Settings — tabs: Account details/Workspaces/Billing, action footer",
+    "description": "Settings — ARR Run Rate ($59K), Net Revenue ($88.0K) · Unit: USD ($) · tabs, footer link",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -6818,13 +10244,41 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "tabs",
         "footer_link",
-        "multi_col"
+        "multi_col",
+        "muted_card"
       ],
       "tabs": [
         "Account details",
         "Workspaces",
         "Billing"
+      ],
+      "items": [
+        {
+          "label": "ARR Run Rate",
+          "value": "$59K",
+          "delta": "+4.8%",
+          "positive": true
+        },
+        {
+          "label": "Net Revenue",
+          "value": "$88.0K",
+          "delta": "+6.6%",
+          "positive": true
+        },
+        {
+          "label": "Gross Profit",
+          "value": "$117K",
+          "delta": "+8.4%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -6834,7 +10288,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Billing & Usage",
     "prismCategory": "Tables",
     "previewBlockId": "billing_usage_meter",
-    "description": "Settings (Dismiss) — tabs: Account details/Workspaces/Billing, badges, summary breakdown",
+    "description": "Settings — Dismiss ($76K) · Unit: USD ($) · tabs, badge",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -6844,11 +10298,17 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "tabs",
         "badge",
-        "summary_list"
+        "summary_list",
+        "dark_accent",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Dismiss"
+          "label": "Dismiss",
+          "value": "$76K",
+          "delta": "+5.4%",
+          "positive": true
         }
       ],
       "tabs": [
@@ -6856,6 +10316,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Workspaces",
         "Billing"
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -6865,7 +10332,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Billing & Usage",
     "prismCategory": "Tables",
     "previewBlockId": "billing_usage_meter",
-    "description": "Billing — tabs: Account details/Workspaces/Billing, ProgressBar",
+    "description": "Billing — Conversion Rate (71.3%), Net Retention (90.3%) · Unit: Percent (%) · tabs, progress bar",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -6875,13 +10342,40 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "tabs",
         "progress_bar",
-        "multi_col"
+        "multi_col",
+        "action_button"
       ],
       "tabs": [
         "Account details",
         "Workspaces",
         "Billing"
+      ],
+      "items": [
+        {
+          "label": "Conversion Rate",
+          "value": "71.3%",
+          "delta": "+10.8%",
+          "positive": true
+        },
+        {
+          "label": "Net Retention",
+          "value": "90.3%",
+          "delta": "-3.0%",
+          "positive": false
+        },
+        {
+          "label": "Gross Margin",
+          "value": "45.3%",
+          "delta": "+4.8%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -6891,7 +10385,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Billing & Usage",
     "prismCategory": "Tables",
     "previewBlockId": "billing_usage_meter",
-    "description": "General (Team Seats, Query Caching (4 GB)) — tabs: Account details/Users/Billing, embedded table",
+    "description": "General — Team Seats (140 ms), Query Caching (4 GB) (171 ms) · Unit: Latency (ms) · tabs, table",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -6900,16 +10394,22 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Manage your personal details, workspace governance and notifications.",
       "traits": [
         "tabs",
-        "table"
+        "table",
+        "bulk_checkbox",
+        "action_button"
       ],
       "items": [
         {
           "label": "Team Seats",
-          "value": "$40"
+          "value": "140 ms",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
           "label": "Query Caching (4 GB)",
-          "value": "$25"
+          "value": "171 ms",
+          "delta": "+13.1%",
+          "positive": true
         }
       ],
       "tabs": [
@@ -6924,6 +10424,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Price",
         "Total"
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_ms",
+      "label": "Latency (ms)",
+      "valueFormat": "duration",
+      "unit": "ms",
+      "sampleDisplay": "142 ms"
     }
   },
   {
@@ -6933,7 +10440,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Billing & Usage",
     "prismCategory": "Tables",
     "previewBlockId": "billing_usage_meter",
-    "description": "General (Starter plan, Storage used, Users) — tabs: Account details/Settings/Billing, ProgressBar, summary breakdown",
+    "description": "General — Starter plan (113.0K), Storage used (150.0K) · Unit: Volume (K/M) · tabs, progress bar",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -6943,24 +10450,33 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "tabs",
         "progress_bar",
-        "summary_list"
+        "summary_list",
+        "muted_card"
       ],
       "items": [
         {
           "label": "Starter plan",
-          "value": "$90.00"
+          "value": "113.0K",
+          "delta": "+11.7%",
+          "positive": true
         },
         {
           "label": "Storage used",
-          "value": "$0.00"
+          "value": "150.0K",
+          "delta": "-2.6%",
+          "positive": false
         },
         {
           "label": "Users",
-          "value": "$0.00"
+          "value": "187.0K",
+          "delta": "+6.1%",
+          "positive": true
         },
         {
           "label": "Query super caching (EU-Central 1)",
-          "value": "$120.00"
+          "value": "224.0K",
+          "delta": "+9.6%",
+          "positive": true
         }
       ],
       "tabs": [
@@ -6968,6 +10484,12 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Settings",
         "Billing"
       ]
+    },
+    "unitSpec": {
+      "kind": "compact_count",
+      "label": "Volume (K/M)",
+      "valueFormat": "compact",
+      "sampleDisplay": "184.2K"
     }
   },
   {
@@ -6977,7 +10499,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Billing & Usage",
     "prismCategory": "Tables",
     "previewBlockId": "billing_usage_meter",
-    "description": "General (Spend management enabled, Spend management disabled, Set amount ($)) — tabs: Account details/Settings/Billing, ProgressCircle, P...",
+    "description": "General — Spend management enabled (€90.0K), Spend management disabled (€113.0K) · Unit: EUR (€) · tabs, switch",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -6993,20 +10515,34 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "badge",
         "footer_link",
         "summary_list",
-        "multi_col"
+        "multi_col",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Spend management enabled"
+          "label": "Spend management enabled",
+          "value": "€90.0K",
+          "delta": "-1.2%",
+          "positive": false
         },
         {
-          "label": "Spend management disabled"
+          "label": "Spend management disabled",
+          "value": "€113.0K",
+          "delta": "+4.7%",
+          "positive": true
         },
         {
-          "label": "Set amount ($)"
+          "label": "Set amount ($)",
+          "value": "€136.0K",
+          "delta": "+8.2%",
+          "positive": true
         },
         {
-          "label": "Update"
+          "label": "Update",
+          "value": "€159.0K",
+          "delta": "-11.7%",
+          "positive": false
         }
       ],
       "tabs": [
@@ -7014,6 +10550,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Settings",
         "Billing"
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_eur",
+      "label": "EUR (€)",
+      "valueFormat": "currency",
+      "unit": "EUR",
+      "sampleDisplay": "€84.2K"
     }
   },
   {
@@ -7023,7 +10566,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Billing & Usage",
     "prismCategory": "Tables",
     "previewBlockId": "billing_usage_meter",
-    "description": "General (Team seats, Storage, Requests) — ProgressCircle, toggle switch, action footer",
+    "description": "General — Team seats (2,097 req/s), Storage (2,516 req/s) · Unit: Rate (req/s) · switch, progress circle",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -7035,22 +10578,37 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "input",
         "progress_circle",
         "footer_link",
-        "multi_col"
+        "multi_col",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "Team seats",
-          "value": "$25"
+          "value": "2,097 req/s",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
           "label": "Storage",
-          "value": "$120"
+          "value": "2,516 req/s",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
           "label": "Requests",
-          "value": "$135"
+          "value": "2,935 req/s",
+          "delta": "-10.3%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "throughput_rps",
+      "label": "Rate (req/s)",
+      "valueFormat": "integer",
+      "unit": "req/s",
+      "sampleDisplay": "3,840 req/s"
     }
   },
   {
@@ -7060,7 +10618,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Billing & Usage",
     "prismCategory": "Tables",
     "previewBlockId": "billing_usage_meter",
-    "description": "Plan configurator [Product, Charge] — slider, embedded table",
+    "description": "Plan configurator — Vector Index (408 GB), Object Bucket (479 GB) · Unit: Storage (GB) · slider, table",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -7069,12 +10627,40 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Customize your plan with flexible options to meet your needs",
       "traits": [
         "slider",
-        "table"
+        "table",
+        "action_button"
       ],
       "columns": [
         "Product",
         "Charge"
+      ],
+      "items": [
+        {
+          "label": "Vector Index",
+          "value": "408 GB",
+          "delta": "-6.6%",
+          "positive": false
+        },
+        {
+          "label": "Object Bucket",
+          "value": "479 GB",
+          "delta": "+8.4%",
+          "positive": true
+        },
+        {
+          "label": "Audit Logs",
+          "value": "550 GB",
+          "delta": "+10.2%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "storage_gb",
+      "label": "Storage (GB)",
+      "valueFormat": "compact",
+      "unit": "GB",
+      "sampleDisplay": "428 GB"
     }
   },
   {
@@ -7084,7 +10670,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Billing & Usage",
     "prismCategory": "Tables",
     "previewBlockId": "billing_usage_meter",
-    "description": "Create a new compute cluster (Ohio (us-east-2), N. Virginia (us-east-1), Oregon (us-west-2)) — filter select, slider",
+    "description": "Create a new compute cluster — Ohio (us-east-2) (99.73%), N. Virginia (us-east-1) (99.86%) · Unit: Uptime SLA (%) · select, slider",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -7096,26 +10682,42 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "input",
         "slider",
         "radio",
-        "multi_col"
+        "multi_col",
+        "action_button"
       ],
       "items": [
         {
           "label": "Ohio (us-east-2)",
-          "value": "us-east-2"
+          "value": "99.73%",
+          "delta": "-7.5%",
+          "positive": false
         },
         {
           "label": "N. Virginia (us-east-1)",
-          "value": "us-east-1"
+          "value": "99.86%",
+          "delta": "+11.0%",
+          "positive": true
         },
         {
           "label": "Oregon (us-west-2)",
-          "value": "us-west-2"
+          "value": "99.10%",
+          "delta": "+1.9%",
+          "positive": true
         },
         {
           "label": "Frankfurt (eu-central-1)",
-          "value": "eu-central-1"
+          "value": "99.23%",
+          "delta": "-5.4%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "sla_uptime",
+      "label": "Uptime SLA (%)",
+      "valueFormat": "percent",
+      "unit": "sla",
+      "sampleDisplay": "99.98%"
     }
   },
   {
@@ -7125,7 +10727,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Billing & Usage",
     "prismCategory": "Tables",
     "previewBlockId": "billing_usage_meter",
-    "description": "Create a partition (System, Data) — badges, slider",
+    "description": "Create a partition — System (64 pts), Data (73 pts) · Unit: Score (/100) · slider, badge",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -7135,18 +10737,32 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "input",
         "slider",
-        "badge"
+        "badge",
+        "dark_accent",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "System",
-          "value": "30"
+          "value": "64 pts",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
           "label": "Data",
-          "value": "70"
+          "value": "73 pts",
+          "delta": "+13.1%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "score_pts",
+      "label": "Score (/100)",
+      "valueFormat": "integer",
+      "unit": "pts",
+      "sampleDisplay": "86 pts"
     }
   },
   {
@@ -7156,7 +10772,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Form Layouts",
     "prismCategory": "Controls",
     "previewBlockId": "form_layouts_preview",
-    "description": "Register to workspace (Address, City, State)",
+    "description": "Register to workspace — Address (Step 1), City (Step 2) · Unit: Workflow / UI",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": false,
@@ -7164,22 +10780,41 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Register to workspace",
       "subtext": "Take a few moments to register for your company's workspace",
       "traits": [
-        "input"
+        "input",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Address"
+          "label": "Address",
+          "value": "Step 1",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
-          "label": "City"
+          "label": "City",
+          "value": "Step 2",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
-          "label": "State"
+          "label": "State",
+          "value": "Step 3",
+          "delta": "-10.3%",
+          "positive": false
         },
         {
-          "label": "Postal code"
+          "label": "Postal code",
+          "value": "Step 4",
+          "delta": "+1.2%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Workflow / UI",
+      "valueFormat": "integer",
+      "sampleDisplay": "Interactive"
     }
   },
   {
@@ -7189,7 +10824,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Form Layouts",
     "prismCategory": "Controls",
     "previewBlockId": "form_layouts_preview",
-    "description": "Personal information (First name, Last name, Email) — filter select",
+    "description": "Personal information — First name (Step 1), Last name (Step 2) · Unit: Workflow / UI · select, textarea",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": false,
@@ -7201,22 +10836,41 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "input",
         "textarea",
         "radio",
-        "multi_col"
+        "multi_col",
+        "action_button"
       ],
       "items": [
         {
-          "label": "First name"
+          "label": "First name",
+          "value": "Step 1",
+          "delta": "+5.4%",
+          "positive": true
         },
         {
-          "label": "Last name"
+          "label": "Last name",
+          "value": "Step 2",
+          "delta": "-8.9%",
+          "positive": false
         },
         {
-          "label": "Email"
+          "label": "Email",
+          "value": "Step 3",
+          "delta": "+12.4%",
+          "positive": true
         },
         {
-          "label": "Birth year"
+          "label": "Birth year",
+          "value": "Step 4",
+          "delta": "+3.3%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Workflow / UI",
+      "valueFormat": "integer",
+      "sampleDisplay": "Interactive"
     }
   },
   {
@@ -7226,7 +10880,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Form Layouts",
     "prismCategory": "Controls",
     "previewBlockId": "form_layouts_preview",
-    "description": "Personal information (First name, Last name, Email) — filter select, row checkboxes, summary breakdown",
+    "description": "Personal information — First name (Step 1), Last name (Step 2) · Unit: Workflow / UI · select, textarea (#03)",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": false,
@@ -7239,22 +10893,42 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "textarea",
         "checkbox",
         "summary_list",
-        "multi_col"
+        "multi_col",
+        "bulk_checkbox",
+        "action_button"
       ],
       "items": [
         {
-          "label": "First name"
+          "label": "First name",
+          "value": "Step 1",
+          "delta": "-7.5%",
+          "positive": false
         },
         {
-          "label": "Last name"
+          "label": "Last name",
+          "value": "Step 2",
+          "delta": "+11.0%",
+          "positive": true
         },
         {
-          "label": "Email"
+          "label": "Email",
+          "value": "Step 3",
+          "delta": "+1.9%",
+          "positive": true
         },
         {
-          "label": "Birth year"
+          "label": "Birth year",
+          "value": "Step 4",
+          "delta": "-5.4%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Workflow / UI",
+      "valueFormat": "integer",
+      "sampleDisplay": "Interactive"
     }
   },
   {
@@ -7264,7 +10938,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Form Layouts",
     "prismCategory": "Controls",
     "previewBlockId": "form_layouts_preview",
-    "description": "Apply for early access (Starter, Premium, Enterprise) — filter select",
+    "description": "Apply for early access — Starter (Step 1), Premium (Step 2) · Unit: Workflow / UI · select, radio",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": false,
@@ -7275,22 +10949,35 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "select",
         "input",
         "radio",
-        "multi_col"
+        "multi_col",
+        "action_button"
       ],
       "items": [
         {
           "label": "Starter",
-          "value": "Free"
+          "value": "Step 1",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
           "label": "Premium",
-          "value": "$900/month²"
+          "value": "Step 2",
+          "delta": "+13.1%",
+          "positive": true
         },
         {
           "label": "Enterprise",
-          "value": "Custom"
+          "value": "Step 3",
+          "delta": "-4.0%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Workflow / UI",
+      "valueFormat": "integer",
+      "sampleDisplay": "Interactive"
     }
   },
   {
@@ -7300,7 +10987,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Form Layouts",
     "prismCategory": "Controls",
     "previewBlockId": "form_layouts_preview",
-    "description": "Apply for early access (Starter, Premium, Enterprise) — filter select, summary breakdown",
+    "description": "Apply for early access — Starter (Step 1), Premium (Step 2) · Unit: Workflow / UI · select, radio (#05)",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": false,
@@ -7312,22 +10999,35 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "input",
         "radio",
         "summary_list",
-        "multi_col"
+        "multi_col",
+        "action_button"
       ],
       "items": [
         {
           "label": "Starter",
-          "value": "Free"
+          "value": "Step 1",
+          "delta": "+11.7%",
+          "positive": true
         },
         {
           "label": "Premium",
-          "value": "$900/month²"
+          "value": "Step 2",
+          "delta": "-2.6%",
+          "positive": false
         },
         {
           "label": "Enterprise",
-          "value": "Custom"
+          "value": "Step 3",
+          "delta": "+6.1%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Workflow / UI",
+      "valueFormat": "integer",
+      "sampleDisplay": "Interactive"
     }
   },
   {
@@ -7337,7 +11037,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Form Layouts",
     "prismCategory": "Controls",
     "previewBlockId": "form_layouts_preview",
-    "description": "Create new workspace (recommended, Organization, Acme, Inc.) — badges, filter select, summary breakdown",
+    "description": "Create new workspace — recommended (Step 1), Organization (Step 2) · Unit: Workflow / UI · select, radio",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": false,
@@ -7350,22 +11050,43 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "radio",
         "badge",
         "footer_link",
-        "summary_list"
+        "summary_list",
+        "bulk_checkbox",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "recommended"
+          "label": "recommended",
+          "value": "Step 1",
+          "delta": "-1.2%",
+          "positive": false
         },
         {
-          "label": "Organization"
+          "label": "Organization",
+          "value": "Step 2",
+          "delta": "+4.7%",
+          "positive": true
         },
         {
-          "label": "Acme, Inc."
+          "label": "Acme, Inc.",
+          "value": "Step 3",
+          "delta": "+8.2%",
+          "positive": true
         },
         {
-          "label": "Hero Labs"
+          "label": "Hero Labs",
+          "value": "Step 4",
+          "delta": "-11.7%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Workflow / UI",
+      "valueFormat": "integer",
+      "sampleDisplay": "Interactive"
     }
   },
   {
@@ -7375,7 +11096,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Account and User Management",
     "prismCategory": "Controls",
     "previewBlockId": "account_access_card",
-    "description": "Settings (Update email address, Update email, Current password) — tabs: Account details/Workspaces/Billing",
+    "description": "Settings — Update email address ($59K), Update email ($88.0K) · Unit: USD ($) · tabs",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -7384,20 +11105,33 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Manage your personal details, workspace governance and notifications.",
       "traits": [
         "tabs",
-        "input"
+        "input",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Update email address"
+          "label": "Update email address",
+          "value": "$59K",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
-          "label": "Update email"
+          "label": "Update email",
+          "value": "$88.0K",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
-          "label": "Current password"
+          "label": "Current password",
+          "value": "$117K",
+          "delta": "-10.3%",
+          "positive": false
         },
         {
-          "label": "New password"
+          "label": "New password",
+          "value": "$146.0K",
+          "delta": "+1.2%",
+          "positive": true
         }
       ],
       "tabs": [
@@ -7405,6 +11139,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Workspaces",
         "Billing"
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -7414,7 +11155,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Account and User Management",
     "prismCategory": "Controls",
     "previewBlockId": "account_access_card",
-    "description": "General (Enable test mode, Save settings) — tabs: Account details/Workspaces/Details, toggle switch, action footer",
+    "description": "General — Enable test mode ($76K), Save settings ($105.0K) · Unit: USD ($) · tabs, switch",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -7424,14 +11165,23 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "tabs",
         "switch",
-        "footer_link"
+        "footer_link",
+        "dark_accent",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Enable test mode"
+          "label": "Enable test mode",
+          "value": "$76K",
+          "delta": "+5.4%",
+          "positive": true
         },
         {
-          "label": "Save settings"
+          "label": "Save settings",
+          "value": "$105.0K",
+          "delta": "-8.9%",
+          "positive": false
         }
       ],
       "tabs": [
@@ -7439,6 +11189,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Workspaces",
         "Details"
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -7448,7 +11205,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Account and User Management",
     "prismCategory": "Controls",
     "previewBlockId": "account_access_card",
-    "description": "General (Upgrade plan) — tabs: Account details/Users/Add-Ons, toggle switch, inline callout",
+    "description": "General — Upgrade plan (71.3%) · Unit: Percent (%) · tabs, switch",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -7459,11 +11216,15 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "tabs",
         "switch",
         "footer_link",
-        "callout"
+        "callout",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Upgrade plan"
+          "label": "Upgrade plan",
+          "value": "71.3%",
+          "delta": "-7.5%",
+          "positive": false
         }
       ],
       "tabs": [
@@ -7471,6 +11232,12 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Users",
         "Add-Ons"
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -7480,7 +11247,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Account and User Management",
     "prismCategory": "Controls",
     "previewBlockId": "account_access_card",
-    "description": "General (Upgrade plan) — tabs: Account details/Users/Add-Ons, toggle switch, inline callout (Layout #04)",
+    "description": "General — Upgrade plan (140 ms) · Unit: Latency (ms) · tabs, switch",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -7491,11 +11258,15 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "tabs",
         "switch",
         "footer_link",
-        "callout"
+        "callout",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Upgrade plan"
+          "label": "Upgrade plan",
+          "value": "140 ms",
+          "delta": "+9.6%",
+          "positive": true
         }
       ],
       "tabs": [
@@ -7503,6 +11274,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Users",
         "Add-Ons"
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_ms",
+      "label": "Latency (ms)",
+      "valueFormat": "duration",
+      "unit": "ms",
+      "sampleDisplay": "142 ms"
     }
   },
   {
@@ -7512,7 +11290,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Account and User Management",
     "prismCategory": "Controls",
     "previewBlockId": "account_access_card",
-    "description": "General (Name, Default model, Training cycle) — tabs: Account details/Settings/Billing, badges, filter select",
+    "description": "General — Name (113.0K), Default model (150.0K) · Unit: Volume (K/M) · tabs, select",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -7524,20 +11302,36 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "select",
         "input",
         "checkbox",
-        "badge"
+        "badge",
+        "bulk_checkbox",
+        "dark_accent",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Name"
+          "label": "Name",
+          "value": "113.0K",
+          "delta": "+11.7%",
+          "positive": true
         },
         {
-          "label": "Default model"
+          "label": "Default model",
+          "value": "150.0K",
+          "delta": "-2.6%",
+          "positive": false
         },
         {
-          "label": "Training cycle"
+          "label": "Training cycle",
+          "value": "187.0K",
+          "delta": "+6.1%",
+          "positive": true
         },
         {
-          "label": "Every 24 hours"
+          "label": "Every 24 hours",
+          "value": "224.0K",
+          "delta": "+9.6%",
+          "positive": true
         }
       ],
       "tabs": [
@@ -7545,6 +11339,12 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Settings",
         "Billing"
       ]
+    },
+    "unitSpec": {
+      "kind": "compact_count",
+      "label": "Volume (K/M)",
+      "valueFormat": "compact",
+      "sampleDisplay": "184.2K"
     }
   },
   {
@@ -7554,7 +11354,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Account and User Management",
     "prismCategory": "Controls",
     "previewBlockId": "account_access_card",
-    "description": "General (Alissia Stone, Emma Bern, Aaron Wave) — tabs: Account details/Users/Billing, embedded table",
+    "description": "General — Alissia Stone (€90.0K), Emma Bern (€113.0K) · Unit: EUR (€) · tabs, table",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -7563,24 +11363,30 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Manage your personal details, workspace governance and notifications.",
       "traits": [
         "tabs",
-        "table"
+        "table",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "Alissia Stone",
-          "delta": "Admin"
+          "delta": "Admin",
+          "value": "€90.0K"
         },
         {
           "label": "Emma Bern",
-          "delta": "Guest"
+          "delta": "Guest",
+          "value": "€113.0K"
         },
         {
           "label": "Aaron Wave",
-          "delta": "Guest"
+          "delta": "Guest",
+          "value": "€136.0K"
         },
         {
           "label": "Thomas Palstein",
-          "delta": "Member"
+          "delta": "Member",
+          "value": "€159.0K"
         }
       ],
       "tabs": [
@@ -7592,8 +11398,15 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Member",
         "Users",
         "Role",
-        ""
+        "Col 4"
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_eur",
+      "label": "EUR (€)",
+      "valueFormat": "currency",
+      "unit": "EUR",
+      "sampleDisplay": "€84.2K"
     }
   },
   {
@@ -7603,7 +11416,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Account and User Management",
     "prismCategory": "Controls",
     "previewBlockId": "account_access_card",
-    "description": "General (Alissia Stone, Emma Bern, Aaron Wave) — tabs: Account details/Users/Billing, summary breakdown",
+    "description": "General — Alissia Stone (2,097 req/s), Emma Bern (2,516 req/s) · Unit: Rate (req/s) · tabs, summary list",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -7612,20 +11425,34 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Manage your personal details, workspace governance and notifications.",
       "traits": [
         "tabs",
-        "summary_list"
+        "summary_list",
+        "pill_pager",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Alissia Stone"
+          "label": "Alissia Stone",
+          "value": "2,097 req/s",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
-          "label": "Emma Bern"
+          "label": "Emma Bern",
+          "value": "2,516 req/s",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
-          "label": "Aaron Wave"
+          "label": "Aaron Wave",
+          "value": "2,935 req/s",
+          "delta": "-10.3%",
+          "positive": false
         },
         {
-          "label": "Thomas Palstein"
+          "label": "Thomas Palstein",
+          "value": "3,354 req/s",
+          "delta": "+1.2%",
+          "positive": true
         }
       ],
       "tabs": [
@@ -7633,6 +11460,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Users",
         "Billing"
       ]
+    },
+    "unitSpec": {
+      "kind": "throughput_rps",
+      "label": "Rate (req/s)",
+      "valueFormat": "integer",
+      "unit": "req/s",
+      "sampleDisplay": "3,840 req/s"
     }
   },
   {
@@ -7642,7 +11476,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Account and User Management",
     "prismCategory": "Controls",
     "previewBlockId": "account_access_card",
-    "description": "General (Alissia Stone, Emma Bern, Aaron Wave) — tabs: Existing users/Pending invitations, filter select, action footer",
+    "description": "General — Alissia Stone (408 GB), Emma Bern (479 GB) · Unit: Storage (GB) · tabs, select",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -7654,24 +11488,30 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "select",
         "input",
         "table",
-        "footer_link"
+        "footer_link",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "Alissia Stone",
-          "delta": "Admin"
+          "delta": "Admin",
+          "value": "408 GB"
         },
         {
           "label": "Emma Bern",
-          "delta": "Guest"
+          "delta": "Guest",
+          "value": "479 GB"
         },
         {
           "label": "Aaron Wave",
-          "delta": "Guest"
+          "delta": "Guest",
+          "value": "550 GB"
         },
         {
           "label": "Thomas Palstein",
-          "delta": "Member"
+          "delta": "Member",
+          "value": "621 GB"
         }
       ],
       "tabs": [
@@ -7682,9 +11522,16 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Member",
         "Email",
         "Role",
-        "",
+        "Col 4",
         "Member"
       ]
+    },
+    "unitSpec": {
+      "kind": "storage_gb",
+      "label": "Storage (GB)",
+      "valueFormat": "compact",
+      "unit": "GB",
+      "sampleDisplay": "428 GB"
     }
   },
   {
@@ -7694,7 +11541,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Account and User Management",
     "prismCategory": "Controls",
     "previewBlockId": "account_access_card",
-    "description": "General (Alissia Stone, Emma Bern, Aaron Wave) — tabs: Account details/Users/Billing, filter select, action footer",
+    "description": "General — Alissia Stone (99.73%), Emma Bern (99.86%) · Unit: Uptime SLA (%) · tabs, select",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -7706,24 +11553,30 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "select",
         "input",
         "table",
-        "footer_link"
+        "footer_link",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "Alissia Stone",
-          "delta": "Admin"
+          "delta": "Admin",
+          "value": "99.73%"
         },
         {
           "label": "Emma Bern",
-          "delta": "Guest"
+          "delta": "Guest",
+          "value": "99.86%"
         },
         {
           "label": "Aaron Wave",
-          "delta": "Guest"
+          "delta": "Guest",
+          "value": "99.10%"
         },
         {
           "label": "Thomas Palstein",
-          "delta": "Member"
+          "delta": "Member",
+          "value": "99.23%"
         }
       ],
       "tabs": [
@@ -7735,8 +11588,15 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Member",
         "Email",
         "Role",
-        ""
+        "Col 4"
       ]
+    },
+    "unitSpec": {
+      "kind": "sla_uptime",
+      "label": "Uptime SLA (%)",
+      "valueFormat": "percent",
+      "unit": "sla",
+      "sampleDisplay": "99.98%"
     }
   },
   {
@@ -7746,7 +11606,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Account and User Management",
     "prismCategory": "Controls",
     "previewBlockId": "account_access_card",
-    "description": "Create workspace (max@company.com, john@company.com, emma@company.com) — summary breakdown",
+    "description": "Create workspace — max@company.com (64 pts), john@company.com (73 pts) · Unit: Score (/100) · summary list, row actions",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -7755,19 +11615,37 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Workspaces are shared environments where teams can connect to data",
       "traits": [
         "input",
-        "summary_list"
+        "summary_list",
+        "row_actions",
+        "action_button"
       ],
       "items": [
         {
-          "label": "max@company.com"
+          "label": "max@company.com",
+          "value": "64 pts",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
-          "label": "john@company.com"
+          "label": "john@company.com",
+          "value": "73 pts",
+          "delta": "+13.1%",
+          "positive": true
         },
         {
-          "label": "emma@company.com"
+          "label": "emma@company.com",
+          "value": "82 pts",
+          "delta": "-4.0%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "score_pts",
+      "label": "Score (/100)",
+      "valueFormat": "integer",
+      "unit": "pts",
+      "sampleDisplay": "86 pts"
     }
   },
   {
@@ -7777,7 +11655,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Account and User Management",
     "prismCategory": "Controls",
     "previewBlockId": "account_access_card",
-    "description": "Account details (First name, Last name, Email) — row checkboxes",
+    "description": "Account details — First name (2.7x), Last name (3.4x) · Unit: Multiplier (x) · checkbox, bulk checkbox",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -7786,22 +11664,43 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Update personal information used for account management and billing.",
       "traits": [
         "input",
-        "checkbox"
+        "checkbox",
+        "bulk_checkbox",
+        "action_button"
       ],
       "items": [
         {
-          "label": "First name"
+          "label": "First name",
+          "value": "2.7x",
+          "delta": "+11.7%",
+          "positive": true
         },
         {
-          "label": "Last name"
+          "label": "Last name",
+          "value": "3.4x",
+          "delta": "-2.6%",
+          "positive": false
         },
         {
-          "label": "Email"
+          "label": "Email",
+          "value": "4.1x",
+          "delta": "+6.1%",
+          "positive": true
         },
         {
-          "label": "Address"
+          "label": "Address",
+          "value": "4.8x",
+          "delta": "+9.6%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "multiplier_x",
+      "label": "Multiplier (x)",
+      "valueFormat": "number",
+      "unit": "x",
+      "sampleDisplay": "3.4x"
     }
   },
   {
@@ -7811,7 +11710,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Account and User Management",
     "prismCategory": "Controls",
     "previewBlockId": "account_access_card",
-    "description": "Invite members (Max Miller, Lena Wave, Emma Ross) — badges, filter select, summary breakdown",
+    "description": "Invite members — Max Miller (£175.0K), Lena Wave (£204.0K) · Unit: GBP (£) · select, badge",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -7822,25 +11721,40 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "select",
         "input",
         "badge",
-        "summary_list"
+        "summary_list",
+        "row_actions",
+        "action_button"
       ],
       "items": [
         {
           "label": "Max Miller",
-          "delta": "member"
+          "delta": "member",
+          "value": "£175.0K"
         },
         {
           "label": "Lena Wave",
-          "delta": "member"
+          "delta": "member",
+          "value": "£204.0K"
         },
         {
           "label": "Emma Ross",
-          "delta": "member"
+          "delta": "member",
+          "value": "£233.0K"
         },
         {
-          "label": "Tom Crown"
+          "label": "Tom Crown",
+          "value": "£22.0K",
+          "delta": "-11.7%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_gbp",
+      "label": "GBP (£)",
+      "valueFormat": "currency",
+      "unit": "GBP",
+      "sampleDisplay": "£64.5K"
     }
   },
   {
@@ -7850,7 +11764,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Account and User Management",
     "prismCategory": "Controls",
     "previewBlockId": "account_access_card",
-    "description": "General (Lena Stone, John Miller, Emma Crombie) — tabs: Account details/Users/Billing, filter select, summary breakdown",
+    "description": "General — Lena Stone (2.1m), John Miller (3.2m) · Unit: Duration (m/h) · tabs, select",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -7861,20 +11775,34 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "tabs",
         "select",
         "summary_list",
-        "multi_col"
+        "multi_col",
+        "row_actions",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Lena Stone"
+          "label": "Lena Stone",
+          "value": "2.1m",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
-          "label": "John Miller"
+          "label": "John Miller",
+          "value": "3.2m",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
-          "label": "Emma Crombie"
+          "label": "Emma Crombie",
+          "value": "4.3m",
+          "delta": "-10.3%",
+          "positive": false
         },
         {
-          "label": "Sarah Johnson"
+          "label": "Sarah Johnson",
+          "value": "5.4m",
+          "delta": "+1.2%",
+          "positive": true
         }
       ],
       "tabs": [
@@ -7882,6 +11810,12 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Users",
         "Billing"
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_time",
+      "label": "Duration (m/h)",
+      "valueFormat": "duration",
+      "sampleDisplay": "4.2m"
     }
   },
   {
@@ -7891,7 +11825,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Account and User Management",
     "prismCategory": "Controls",
     "previewBlockId": "account_access_card",
-    "description": "Users (Emma Stone, Alissia McCalister, Emily Luisa Bernacle) — filter select, summary breakdown",
+    "description": "Users — Emma Stone (1,302), Alissia McCalister (1,429) · Unit: Count (#) · select, summary list",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
@@ -7900,26 +11834,40 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Workspace administrators can add, manage, and remove users.",
       "traits": [
         "select",
-        "summary_list"
+        "summary_list",
+        "action_menu",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "Emma Stone",
-          "delta": "viewer"
+          "delta": "viewer",
+          "value": "1,302"
         },
         {
           "label": "Alissia McCalister",
-          "delta": "viewer"
+          "delta": "viewer",
+          "value": "1,429"
         },
         {
           "label": "Emily Luisa Bernacle",
-          "delta": "member"
+          "delta": "member",
+          "value": "1,556"
         },
         {
           "label": "Aaron Wave",
-          "delta": "contributor"
+          "delta": "contributor",
+          "value": "1,683"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "integer_count",
+      "label": "Count (#)",
+      "valueFormat": "integer",
+      "unit": "items",
+      "sampleDisplay": "1,248"
     }
   },
   {
@@ -7929,33 +11877,45 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Account and User Management",
     "prismCategory": "Controls",
     "previewBlockId": "account_access_card",
-    "description": "Account and User Management 15 (policy_overview.xlsx, employee_guidelines.xlsx, compliance_checklist.xlsx)",
+    "description": "Account and User Management 15 — policy_overview.xlsx (17 seats), employee_guidelines.xlsx (28 seats) · Unit: Seats (#) · accordion, multi col",
     "defaultW": 6,
     "defaultH": 4,
     "hasCharts": false,
     "variant": {
       "traits": [
         "accordion",
-        "multi_col"
+        "multi_col",
+        "bulk_checkbox"
       ],
       "items": [
         {
           "label": "policy_overview.xlsx",
-          "delta": "OK"
+          "delta": "OK",
+          "value": "17 seats"
         },
         {
           "label": "employee_guidelines.xlsx",
-          "delta": "Needs update"
+          "delta": "Needs update",
+          "value": "28 seats"
         },
         {
           "label": "compliance_checklist.xlsx",
-          "delta": "In audit"
+          "delta": "In audit",
+          "value": "39 seats"
         },
         {
           "label": "certification_records.xlsx",
-          "delta": "OK"
+          "delta": "OK",
+          "value": "50 seats"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "seats_quota",
+      "label": "Seats (#)",
+      "valueFormat": "integer",
+      "unit": "seats",
+      "sampleDisplay": "18 seats"
     }
   },
   {
@@ -7965,7 +11925,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Area Charts",
     "prismCategory": "Charts",
     "previewBlockId": "stacked_area_card",
-    "description": "Follower metrics (Organic, Sponsored) — summary breakdown",
+    "description": "Follower metrics — Organic (2.2m), Sponsored (3.3m) · Unit: Duration (m/h) · area, summary list",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -7973,22 +11933,33 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Follower metrics",
       "traits": [
         "area",
-        "summary_list"
+        "summary_list",
+        "pill_pager"
       ],
       "items": [
         {
           "label": "Organic",
-          "value": "3273"
+          "value": "2.2m",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
           "label": "Sponsored",
-          "value": "120"
+          "value": "3.3m",
+          "delta": "+6.8%",
+          "positive": true
         }
       ],
       "series": [
         "Organic",
         "Sponsored"
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_time",
+      "label": "Duration (m/h)",
+      "valueFormat": "duration",
+      "sampleDisplay": "4.2m"
     }
   },
   {
@@ -7998,7 +11969,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Area Charts",
     "prismCategory": "Charts",
     "previewBlockId": "stacked_area_card",
-    "description": "Follower metrics (Organic, Sponsored) — badges, inline callout, summary breakdown",
+    "description": "Follower metrics — Organic (306), Sponsored (433) · Unit: Count (#) · area, badge",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -8009,22 +11980,35 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "area",
         "badge",
         "callout",
-        "summary_list"
+        "summary_list",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "Organic",
-          "value": "3273"
+          "value": "306",
+          "delta": "+5.4%",
+          "positive": true
         },
         {
           "label": "Sponsored",
-          "value": "120"
+          "value": "433",
+          "delta": "-8.9%",
+          "positive": false
         }
       ],
       "series": [
         "Organic",
         "Sponsored"
       ]
+    },
+    "unitSpec": {
+      "kind": "integer_count",
+      "label": "Count (#)",
+      "valueFormat": "integer",
+      "unit": "items",
+      "sampleDisplay": "1,248"
     }
   },
   {
@@ -8034,7 +12018,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Area Charts",
     "prismCategory": "Charts",
     "previewBlockId": "stacked_area_card",
-    "description": "Follower metrics (Organic, Sponsored) — badges, inline callout, summary breakdown (Layout #03)",
+    "description": "Follower metrics — Organic (29 seats), Sponsored (40 seats) · Unit: Seats (#) · area, badge",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -8046,22 +12030,35 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "badge",
         "footer_link",
         "callout",
-        "summary_list"
+        "summary_list",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "Organic",
-          "value": "3273"
+          "value": "29 seats",
+          "delta": "-7.5%",
+          "positive": false
         },
         {
           "label": "Sponsored",
-          "value": "120"
+          "value": "40 seats",
+          "delta": "+11.0%",
+          "positive": true
         }
       ],
       "series": [
         "Organic",
         "Sponsored"
       ]
+    },
+    "unitSpec": {
+      "kind": "seats_quota",
+      "label": "Seats (#)",
+      "valueFormat": "integer",
+      "unit": "seats",
+      "sampleDisplay": "18 seats"
     }
   },
   {
@@ -8071,7 +12068,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Area Charts",
     "prismCategory": "Charts",
     "previewBlockId": "revenue_area_card",
-    "description": "Active subscriptions (cumulative) (Users) — badges, inline callout",
+    "description": "Active subscriptions (cumulative) — ARR Run Rate ($110K), Net Revenue ($139.0K) · Unit: USD ($) · area, badge",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -8080,11 +12077,40 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "area",
         "badge",
-        "callout"
+        "callout",
+        "muted_card",
+        "action_button"
       ],
       "series": [
         "Users"
+      ],
+      "items": [
+        {
+          "label": "ARR Run Rate",
+          "value": "$110K",
+          "delta": "-4.2%",
+          "positive": false
+        },
+        {
+          "label": "Net Revenue",
+          "value": "$139.0K",
+          "delta": "+6.0%",
+          "positive": true
+        },
+        {
+          "label": "Gross Profit",
+          "value": "$168K",
+          "delta": "+7.8%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -8094,7 +12120,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Area Charts",
     "prismCategory": "Charts",
     "previewBlockId": "stacked_area_card",
-    "description": "Area Chart 5 (Balance) — badges, action footer",
+    "description": "Area Chart 5 — Conversion Rate (33.5%), Net Retention (52.5%) · Unit: Percent (%) · area, badge",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -8102,11 +12128,38 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "area",
         "badge",
-        "footer_link"
+        "footer_link",
+        "muted_card"
       ],
       "series": [
         "Balance"
+      ],
+      "items": [
+        {
+          "label": "Conversion Rate",
+          "value": "33.5%",
+          "delta": "+7.2%",
+          "positive": true
+        },
+        {
+          "label": "Net Retention",
+          "value": "52.5%",
+          "delta": "+9.0%",
+          "positive": true
+        },
+        {
+          "label": "Gross Margin",
+          "value": "71.5%",
+          "delta": "+10.8%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -8116,7 +12169,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Area Charts",
     "prismCategory": "Charts",
     "previewBlockId": "stacked_area_card",
-    "description": "Revenue (This year, Last year) — summary breakdown",
+    "description": "Revenue — This year (186 ms), Last year (217 ms) · Unit: Latency (ms) · area, summary list",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -8130,17 +12183,28 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "This year",
-          "value": "277760"
+          "value": "186 ms",
+          "delta": "-1.2%",
+          "positive": false
         },
         {
           "label": "Last year",
-          "value": "120420"
+          "value": "217 ms",
+          "delta": "+4.7%",
+          "positive": true
         }
       ],
       "series": [
         "This year",
         "Last year"
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_ms",
+      "label": "Latency (ms)",
+      "valueFormat": "duration",
+      "unit": "ms",
+      "sampleDisplay": "142 ms"
     }
   },
   {
@@ -8150,7 +12214,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Area Charts",
     "prismCategory": "Charts",
     "previewBlockId": "stacked_area_card",
-    "description": "Area Chart 7 (revenue) — prior-period delta, hover tooltip sync",
+    "description": "Area Chart 7 — Daily Active Users (151.0K), Events Ingested (188.0K) · Unit: Volume (K/M) · area, prev stat",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -8163,7 +12227,33 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       ],
       "series": [
         "revenue"
+      ],
+      "items": [
+        {
+          "label": "Daily Active Users",
+          "value": "151.0K",
+          "delta": "+3.6%",
+          "positive": true
+        },
+        {
+          "label": "Events Ingested",
+          "value": "188.0K",
+          "delta": "-5.4%",
+          "positive": false
+        },
+        {
+          "label": "Indexed Docs",
+          "value": "225.0K",
+          "delta": "+7.2%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "compact_count",
+      "label": "Volume (K/M)",
+      "valueFormat": "compact",
+      "sampleDisplay": "184.2K"
     }
   },
   {
@@ -8173,7 +12263,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Area Charts",
     "prismCategory": "Charts",
     "previewBlockId": "stacked_area_card",
-    "description": "Sales alerts (New customer closed, Contract renewed, Diamond customer lost) — tabs: /Europe/Asia, badges",
+    "description": "Sales alerts — New customer closed (€112.0K), Contract renewed (€135.0K) · Unit: EUR (€) · tabs, area",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -8183,20 +12273,33 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "tabs",
         "area",
-        "badge"
+        "badge",
+        "muted_card"
       ],
       "items": [
         {
-          "label": "New customer closed"
+          "label": "New customer closed",
+          "value": "€112.0K",
+          "delta": "+5.4%",
+          "positive": true
         },
         {
-          "label": "Contract renewed"
+          "label": "Contract renewed",
+          "value": "€135.0K",
+          "delta": "-8.9%",
+          "positive": false
         },
         {
-          "label": "Diamond customer lost"
+          "label": "Diamond customer lost",
+          "value": "€158.0K",
+          "delta": "+12.4%",
+          "positive": true
         },
         {
-          "label": "Strong competition activity"
+          "label": "Strong competition activity",
+          "value": "€181.0K",
+          "delta": "+3.3%",
+          "positive": true
         }
       ],
       "tabs": [
@@ -8206,6 +12309,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "series": [
         "Sales"
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_eur",
+      "label": "EUR (€)",
+      "valueFormat": "currency",
+      "unit": "EUR",
+      "sampleDisplay": "€84.2K"
     }
   },
   {
@@ -8215,7 +12325,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Area Charts",
     "prismCategory": "Charts",
     "previewBlockId": "stacked_area_card",
-    "description": "Revenue (Direct Online-Shops, Wholesale, Offline Stores) — tabs: /By Channel/By Product, summary breakdown",
+    "description": "Revenue — Direct Online-Shops (2,519 req/s), Wholesale (2,938 req/s) · Unit: Rate (req/s) · tabs, area",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -8224,30 +12334,31 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "tabs",
         "area",
-        "summary_list"
+        "summary_list",
+        "sort_triangles"
       ],
       "items": [
         {
           "label": "Direct Online-Shops",
-          "value": "$460.2K",
+          "value": "2,519 req/s",
           "delta": "Flagship",
           "positive": true
         },
         {
           "label": "Wholesale",
-          "value": "$237.3K",
+          "value": "2,938 req/s",
           "delta": "In-Store",
           "positive": false
         },
         {
           "label": "Offline Stores",
-          "value": "$118.2K",
+          "value": "3,357 req/s",
           "delta": "In-Store",
           "positive": true
         },
         {
           "label": "OLED Monitor 29\"",
-          "value": "$360.1K",
+          "value": "3,776 req/s",
           "delta": "Flagship",
           "positive": true
         }
@@ -8259,6 +12370,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "series": [
         "Revenue"
       ]
+    },
+    "unitSpec": {
+      "kind": "throughput_rps",
+      "label": "Rate (req/s)",
+      "valueFormat": "integer",
+      "unit": "req/s",
+      "sampleDisplay": "3,840 req/s"
     }
   },
   {
@@ -8268,7 +12386,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Area Charts",
     "prismCategory": "Charts",
     "previewBlockId": "stacked_area_card",
-    "description": "Monitoring (Successful requests vs Errors) — summary breakdown",
+    "description": "Monitoring — Vector Index (494 GB), Object Bucket (565 GB) · Unit: Storage (GB) · area, summary list",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -8281,7 +12399,34 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "series": [
         "Successful requests",
         "Errors"
+      ],
+      "items": [
+        {
+          "label": "Vector Index",
+          "value": "494 GB",
+          "delta": "+3.0%",
+          "positive": true
+        },
+        {
+          "label": "Object Bucket",
+          "value": "565 GB",
+          "delta": "+4.8%",
+          "positive": true
+        },
+        {
+          "label": "Audit Logs",
+          "value": "636 GB",
+          "delta": "-6.6%",
+          "positive": false
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "storage_gb",
+      "label": "Storage (GB)",
+      "valueFormat": "compact",
+      "unit": "GB",
+      "sampleDisplay": "428 GB"
     }
   },
   {
@@ -8291,7 +12436,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Area Charts",
     "prismCategory": "Charts",
     "previewBlockId": "stacked_area_card",
-    "description": "Monitoring (Successful requests vs Errors) — summary breakdown (Layout #11)",
+    "description": "Monitoring — API Gateway SLA (99.87%), Auth Cluster (99.11%) · Unit: Uptime SLA (%) · area, summary list",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -8305,7 +12450,34 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "series": [
         "Successful requests",
         "Errors"
+      ],
+      "items": [
+        {
+          "label": "API Gateway SLA",
+          "value": "99.87%",
+          "delta": "+6.0%",
+          "positive": true
+        },
+        {
+          "label": "Auth Cluster",
+          "value": "99.11%",
+          "delta": "-7.8%",
+          "positive": false
+        },
+        {
+          "label": "Edge CDN",
+          "value": "99.24%",
+          "delta": "+9.6%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "sla_uptime",
+      "label": "Uptime SLA (%)",
+      "valueFormat": "percent",
+      "unit": "sla",
+      "sampleDisplay": "99.98%"
     }
   },
   {
@@ -8315,7 +12487,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Area Charts",
     "prismCategory": "Charts",
     "previewBlockId": "stacked_area_card",
-    "description": "Monitoring (1w, 2w, 4w) — tabs: /1w/2w, summary breakdown",
+    "description": "Monitoring — 1w (86 pts), 2w (95 pts) · Unit: Score (/100) · tabs, area",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -8329,16 +12501,28 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       ],
       "items": [
         {
-          "label": "1w"
+          "label": "1w",
+          "value": "86 pts",
+          "delta": "-1.2%",
+          "positive": false
         },
         {
-          "label": "2w"
+          "label": "2w",
+          "value": "95 pts",
+          "delta": "+4.7%",
+          "positive": true
         },
         {
-          "label": "4w"
+          "label": "4w",
+          "value": "68 pts",
+          "delta": "+8.2%",
+          "positive": true
         },
         {
-          "label": "All"
+          "label": "All",
+          "value": "77 pts",
+          "delta": "-11.7%",
+          "positive": false
         }
       ],
       "tabs": [
@@ -8350,6 +12534,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Successful requests",
         "Errors"
       ]
+    },
+    "unitSpec": {
+      "kind": "score_pts",
+      "label": "Score (/100)",
+      "valueFormat": "integer",
+      "unit": "pts",
+      "sampleDisplay": "86 pts"
     }
   },
   {
@@ -8359,7 +12550,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Area Charts",
     "prismCategory": "Charts",
     "previewBlockId": "stacked_area_card",
-    "description": "Monitoring (Successful requests, Errors, Mean time to resolve) — tabs: /API requests/Successful requests, summary breakdown",
+    "description": "Monitoring — Successful requests (3.7x), Errors (4.4x) · Unit: Multiplier (x) · tabs, area",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -8373,19 +12564,27 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Successful requests",
-          "value": "23,450"
+          "value": "3.7x",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
           "label": "Errors",
-          "value": "1,397"
+          "value": "4.4x",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
           "label": "Mean time to resolve",
-          "value": "47min 44s"
+          "value": "5.1x",
+          "delta": "-10.3%",
+          "positive": false
         },
         {
           "label": "Mean time to detect",
-          "value": "31min 8s"
+          "value": "1.6x",
+          "delta": "+1.2%",
+          "positive": true
         }
       ],
       "tabs": [
@@ -8393,6 +12592,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Successful requests",
         "Errors"
       ]
+    },
+    "unitSpec": {
+      "kind": "multiplier_x",
+      "label": "Multiplier (x)",
+      "valueFormat": "number",
+      "unit": "x",
+      "sampleDisplay": "3.4x"
     }
   },
   {
@@ -8402,7 +12608,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Area Charts",
     "prismCategory": "Charts",
     "previewBlockId": "stacked_area_card",
-    "description": "Monitoring (Successful requests, Errors, Mean time to resolve) — tabs: /API requests/Successful requests, summary breakdown (Layout #14)",
+    "description": "Monitoring — Successful requests (£201.0K), Errors (£230.0K) · Unit: GBP (£) · tabs, area",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -8416,19 +12622,27 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Successful requests",
-          "value": "23,450"
+          "value": "£201.0K",
+          "delta": "+5.4%",
+          "positive": true
         },
         {
           "label": "Errors",
-          "value": "1,397"
+          "value": "£230.0K",
+          "delta": "-8.9%",
+          "positive": false
         },
         {
           "label": "Mean time to resolve",
-          "value": "47min 44s"
+          "value": "£19.0K",
+          "delta": "+12.4%",
+          "positive": true
         },
         {
           "label": "Mean time to detect",
-          "value": "31min 8s"
+          "value": "£48.0K",
+          "delta": "+3.3%",
+          "positive": true
         }
       ],
       "tabs": [
@@ -8436,6 +12650,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Successful requests",
         "Errors"
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_gbp",
+      "label": "GBP (£)",
+      "valueFormat": "currency",
+      "unit": "GBP",
+      "sampleDisplay": "£64.5K"
     }
   },
   {
@@ -8445,7 +12666,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Area Charts",
     "prismCategory": "Charts",
     "previewBlockId": "stacked_area_card",
-    "description": "Actual costs vs. potential costs (Actual costs vs Potential costs) — summary breakdown, left accent stripe",
+    "description": "Actual costs vs. potential costs — Median MTTR (3.5m), Onboarding Time (4.6m) · Unit: Duration (m/h) · area, accent bar",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -8460,7 +12681,33 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "series": [
         "Actual costs",
         "Potential costs"
+      ],
+      "items": [
+        {
+          "label": "Median MTTR",
+          "value": "3.5m",
+          "delta": "+8.4%",
+          "positive": true
+        },
+        {
+          "label": "Onboarding Time",
+          "value": "4.6m",
+          "delta": "-10.2%",
+          "positive": false
+        },
+        {
+          "label": "Avg Session",
+          "value": "5.7m",
+          "delta": "+2.4%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_time",
+      "label": "Duration (m/h)",
+      "valueFormat": "duration",
+      "sampleDisplay": "4.2m"
     }
   },
   {
@@ -8470,7 +12717,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Area Charts",
     "prismCategory": "Charts",
     "previewBlockId": "stacked_area_card",
-    "description": "Assets under management (, ) — hover tooltip sync",
+    "description": "Assets under management — Timeframe (1,468), Throughput (1,595) · Unit: Count (#) · area, interactive tooltip",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -8478,19 +12725,34 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Assets under management",
       "traits": [
         "area",
-        "interactive_tooltip"
+        "interactive_tooltip",
+        "action_button",
+        "input"
       ],
       "items": [
         {
-          "label": "{xAxisLabel}"
+          "label": "Timeframe",
+          "value": "1,468",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
-          "label": "{yAxisLabel}"
+          "label": "Throughput",
+          "value": "1,595",
+          "delta": "+13.1%",
+          "positive": true
         }
       ],
       "series": [
         "AUM"
       ]
+    },
+    "unitSpec": {
+      "kind": "integer_count",
+      "label": "Count (#)",
+      "valueFormat": "integer",
+      "unit": "items",
+      "sampleDisplay": "1,248"
     }
   },
   {
@@ -8500,7 +12762,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Pricing Sections",
     "prismCategory": "Layout",
     "previewBlockId": "pricing_tiers_card",
-    "description": "Unlock all features (Invite unlimited members, Create unlimited workspaces, 90 days of history) — inline callout, summary breakdown",
+    "description": "Unlock all features — Invite unlimited members (71 ms), Create unlimited workspaces (102 ms) · Unit: Latency (ms) · callout, summary list",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -8510,22 +12772,44 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "callout",
         "summary_list",
-        "multi_col"
+        "multi_col",
+        "bulk_checkbox",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Invite unlimited members"
+          "label": "Invite unlimited members",
+          "value": "71 ms",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
-          "label": "Create unlimited workspaces"
+          "label": "Create unlimited workspaces",
+          "value": "102 ms",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
-          "label": "90 days of history"
+          "label": "90 days of history",
+          "value": "133 ms",
+          "delta": "-10.3%",
+          "positive": false
         },
         {
-          "label": "24/7 priority support"
+          "label": "24/7 priority support",
+          "value": "164 ms",
+          "delta": "+1.2%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_ms",
+      "label": "Latency (ms)",
+      "valueFormat": "duration",
+      "unit": "ms",
+      "sampleDisplay": "142 ms"
     }
   },
   {
@@ -8535,7 +12819,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Pricing Sections",
     "prismCategory": "Layout",
     "previewBlockId": "pricing_tiers_card",
-    "description": "Plan tier — badges, inline callout, summary breakdown",
+    "description": "Plan tier — Daily Active Users (56.0K), Events Ingested (93.0K) · Unit: Volume (K/M) · badge, callout",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -8545,8 +12829,38 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "badge",
         "callout",
         "summary_list",
-        "multi_col"
+        "multi_col",
+        "bulk_checkbox",
+        "dark_accent",
+        "muted_card",
+        "action_button"
+      ],
+      "items": [
+        {
+          "label": "Daily Active Users",
+          "value": "56.0K",
+          "delta": "+7.8%",
+          "positive": true
+        },
+        {
+          "label": "Events Ingested",
+          "value": "93.0K",
+          "delta": "+9.6%",
+          "positive": true
+        },
+        {
+          "label": "Indexed Docs",
+          "value": "130.0K",
+          "delta": "-1.8%",
+          "positive": false
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "compact_count",
+      "label": "Volume (K/M)",
+      "valueFormat": "compact",
+      "sampleDisplay": "184.2K"
     }
   },
   {
@@ -8556,7 +12870,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Pricing Sections",
     "prismCategory": "Layout",
     "previewBlockId": "pricing_tiers_card",
-    "description": "Unlock all features (Billed annually, Billed monthly, Invite unlimited members) — badges, summary breakdown",
+    "description": "Unlock all features — Billed annually (€57.0K), Billed monthly (€80.0K) · Unit: EUR (€) · radio, badge",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -8567,24 +12881,44 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "radio",
         "badge",
         "summary_list",
-        "multi_col"
+        "multi_col",
+        "bulk_checkbox",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "Billed annually",
-          "value": "$29"
+          "value": "€57.0K",
+          "delta": "-7.5%",
+          "positive": false
         },
         {
           "label": "Billed monthly",
-          "value": "$39"
+          "value": "€80.0K",
+          "delta": "+11.0%",
+          "positive": true
         },
         {
-          "label": "Invite unlimited members"
+          "label": "Invite unlimited members",
+          "value": "€103.0K",
+          "delta": "+1.9%",
+          "positive": true
         },
         {
-          "label": "Create unlimited workspaces"
+          "label": "Create unlimited workspaces",
+          "value": "€126.0K",
+          "delta": "-5.4%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_eur",
+      "label": "EUR (€)",
+      "valueFormat": "currency",
+      "unit": "EUR",
+      "sampleDisplay": "€84.2K"
     }
   },
   {
@@ -8594,7 +12928,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Pricing Sections",
     "prismCategory": "Layout",
     "previewBlockId": "pricing_tiers_card",
-    "description": "Plan tier (Hobby, Growth, Enterprise) — summary breakdown",
+    "description": "Plan tier — Hobby (1,464 req/s), Growth (1,883 req/s) · Unit: Rate (req/s) · summary list, multi col",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -8603,22 +12937,39 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Flexible workspace plan details",
       "traits": [
         "summary_list",
-        "multi_col"
+        "multi_col",
+        "bulk_checkbox",
+        "dark_accent",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "Hobby",
-          "value": "$0"
+          "value": "1,464 req/s",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
           "label": "Growth",
-          "value": "$50"
+          "value": "1,883 req/s",
+          "delta": "+13.1%",
+          "positive": true
         },
         {
           "label": "Enterprise",
-          "value": "Custom"
+          "value": "2,302 req/s",
+          "delta": "-4.0%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "throughput_rps",
+      "label": "Rate (req/s)",
+      "valueFormat": "integer",
+      "unit": "req/s",
+      "sampleDisplay": "3,840 req/s"
     }
   },
   {
@@ -8628,7 +12979,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Pricing Sections",
     "prismCategory": "Layout",
     "previewBlockId": "pricing_tiers_card",
-    "description": "Plan tier (Monthly, Annually, Free) — badges, summary breakdown",
+    "description": "Plan tier — Monthly (279 GB), Annually (350 GB) · Unit: Storage (GB) · badge, summary list",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -8638,26 +12989,42 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "badge",
         "summary_list",
-        "multi_col"
+        "multi_col",
+        "action_button"
       ],
       "items": [
         {
           "label": "Monthly",
-          "value": "monthly"
+          "value": "279 GB",
+          "delta": "+11.7%",
+          "positive": true
         },
         {
           "label": "Annually",
-          "value": "annually"
+          "value": "350 GB",
+          "delta": "-2.6%",
+          "positive": false
         },
         {
           "label": "Free",
-          "value": "$0"
+          "value": "421 GB",
+          "delta": "+6.1%",
+          "positive": true
         },
         {
           "label": "Enterprise",
-          "value": "Custom"
+          "value": "492 GB",
+          "delta": "+9.6%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "storage_gb",
+      "label": "Storage (GB)",
+      "valueFormat": "compact",
+      "unit": "GB",
+      "sampleDisplay": "428 GB"
     }
   },
   {
@@ -8667,7 +13034,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Pricing Sections",
     "prismCategory": "Layout",
     "previewBlockId": "pricing_tiers_card",
-    "description": "Plan tier — summary breakdown",
+    "description": "Plan tier — API Gateway SLA (99.52%), Auth Cluster (99.65%) · Unit: Uptime SLA (%) · summary list, multi col",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -8676,8 +13043,37 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Flexible workspace plan details",
       "traits": [
         "summary_list",
-        "multi_col"
+        "multi_col",
+        "bulk_checkbox",
+        "action_button"
+      ],
+      "items": [
+        {
+          "label": "API Gateway SLA",
+          "value": "99.52%",
+          "delta": "+10.2%",
+          "positive": true
+        },
+        {
+          "label": "Auth Cluster",
+          "value": "99.65%",
+          "delta": "+2.4%",
+          "positive": true
+        },
+        {
+          "label": "Edge CDN",
+          "value": "99.78%",
+          "delta": "-4.2%",
+          "positive": false
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "sla_uptime",
+      "label": "Uptime SLA (%)",
+      "valueFormat": "percent",
+      "unit": "sla",
+      "sampleDisplay": "99.98%"
     }
   },
   {
@@ -8687,7 +13083,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Pricing Sections",
     "prismCategory": "Layout",
     "previewBlockId": "pricing_tiers_card",
-    "description": "Our plans scale with you (Monthly, Yearly (-20%)) — toggle switch, summary breakdown",
+    "description": "Our plans scale with you — Monthly (67 pts), Yearly (-20%) (76 pts) · Unit: Score (/100) · switch, summary list",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -8697,16 +13093,30 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "switch",
         "summary_list",
-        "multi_col"
+        "multi_col",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Monthly"
+          "label": "Monthly",
+          "value": "67 pts",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
-          "label": "Yearly (-20%)"
+          "label": "Yearly (-20%)",
+          "value": "76 pts",
+          "delta": "+6.8%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "score_pts",
+      "label": "Score (/100)",
+      "valueFormat": "integer",
+      "unit": "pts",
+      "sampleDisplay": "86 pts"
     }
   },
   {
@@ -8716,7 +13126,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Pricing Sections",
     "prismCategory": "Layout",
     "previewBlockId": "pricing_tiers_card",
-    "description": "Our plans scale with you (Monthly, Yearly (-20%)) — badges, toggle switch, summary breakdown",
+    "description": "Our plans scale with you — Monthly (5.4x), Yearly (-20%) (1.9x) · Unit: Multiplier (x) · switch, badge",
     "defaultW": 8,
     "defaultH": 4,
     "hasCharts": false,
@@ -8727,16 +13137,30 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "switch",
         "badge",
         "summary_list",
-        "multi_col"
+        "multi_col",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Monthly"
+          "label": "Monthly",
+          "value": "5.4x",
+          "delta": "+5.4%",
+          "positive": true
         },
         {
-          "label": "Yearly (-20%)"
+          "label": "Yearly (-20%)",
+          "value": "1.9x",
+          "delta": "-8.9%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "multiplier_x",
+      "label": "Multiplier (x)",
+      "valueFormat": "number",
+      "unit": "x",
+      "sampleDisplay": "3.4x"
     }
   },
   {
@@ -8746,7 +13170,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Onboarding & Feed",
     "prismCategory": "Narrative",
     "previewBlockId": "onboarding_feed",
-    "description": "Hello, Maxime (Sign in with your account, Import data, Create your first report) — summary breakdown",
+    "description": "Hello, Maxime — Sign in with your account (45.1%), Import data (64.1%) · Unit: Percent (%) · summary list, bulk checkbox",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": false,
@@ -8754,22 +13178,34 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Hello, Maxime",
       "subtext": "Let's set up your first data workspace",
       "traits": [
-        "summary_list"
+        "summary_list",
+        "bulk_checkbox",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "Sign in with your account",
-          "delta": "done"
+          "delta": "done",
+          "value": "45.1%"
         },
         {
           "label": "Import data",
-          "delta": "in progress"
+          "delta": "in progress",
+          "value": "64.1%"
         },
         {
           "label": "Create your first report",
-          "delta": "open"
+          "delta": "open",
+          "value": "83.1%"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -8779,32 +13215,47 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Onboarding & Feed",
     "prismCategory": "Narrative",
     "previewBlockId": "onboarding_feed",
-    "description": "Getting started (Set up your organization, Connect to data source, Create metrics)",
+    "description": "Getting started — Set up your organization (94 ms), Connect to data source (125 ms) · Unit: Latency (ms) · bulk checkbox, dark accent",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": false,
     "variant": {
       "heading": "Getting started",
       "subtext": "Follow the steps to set up your workspace. This allows you to create",
-      "traits": [],
+      "traits": [
+        "bulk_checkbox",
+        "dark_accent",
+        "action_button"
+      ],
       "items": [
         {
           "label": "Set up your organization",
-          "delta": "complete"
+          "delta": "complete",
+          "value": "94 ms"
         },
         {
           "label": "Connect to data source",
-          "delta": "open"
+          "delta": "open",
+          "value": "125 ms"
         },
         {
           "label": "Create metrics",
-          "delta": "open"
+          "delta": "open",
+          "value": "156 ms"
         },
         {
           "label": "Create report",
-          "delta": "open"
+          "delta": "open",
+          "value": "187 ms"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_ms",
+      "label": "Latency (ms)",
+      "valueFormat": "duration",
+      "unit": "ms",
+      "sampleDisplay": "142 ms"
     }
   },
   {
@@ -8814,7 +13265,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Onboarding & Feed",
     "prismCategory": "Narrative",
     "previewBlockId": "progress_bar_quota",
-    "description": "Getting started (Set up your organization, Connect to data source, Create metrics) — ProgressBar, summary breakdown",
+    "description": "Getting started — Set up your organization (75.0K), Connect to data source (112.0K) · Unit: Volume (K/M) · progress bar, summary list",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": false,
@@ -8823,26 +13274,39 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Follow the steps to set up your workspace. This allows you to create",
       "traits": [
         "progress_bar",
-        "summary_list"
+        "summary_list",
+        "bulk_checkbox",
+        "dark_accent",
+        "muted_card"
       ],
       "items": [
         {
           "label": "Set up your organization",
-          "delta": "complete"
+          "delta": "complete",
+          "value": "75.0K"
         },
         {
           "label": "Connect to data source",
-          "delta": "open"
+          "delta": "open",
+          "value": "112.0K"
         },
         {
           "label": "Create metrics",
-          "delta": "open"
+          "delta": "open",
+          "value": "149.0K"
         },
         {
           "label": "Create report",
-          "delta": "open"
+          "delta": "open",
+          "value": "186.0K"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "compact_count",
+      "label": "Volume (K/M)",
+      "valueFormat": "compact",
+      "sampleDisplay": "184.2K"
     }
   },
   {
@@ -8852,7 +13316,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Onboarding & Feed",
     "prismCategory": "Narrative",
     "previewBlockId": "onboarding_feed",
-    "description": "Getting started (Sign up and create workspace, Connect to data source, Create metrics) — badges",
+    "description": "Getting started — Sign up and create workspace (€68.0K), Connect to data source (€91.0K) · Unit: EUR (€) · accordion, badge",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": false,
@@ -8861,26 +13325,40 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Follow the steps to set up your workspace",
       "traits": [
         "accordion",
-        "badge"
+        "badge",
+        "bulk_checkbox",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "Sign up and create workspace",
-          "delta": "complete"
+          "delta": "complete",
+          "value": "€68.0K"
         },
         {
           "label": "Connect to data source",
-          "delta": "current"
+          "delta": "current",
+          "value": "€91.0K"
         },
         {
           "label": "Create metrics",
-          "delta": "upcoming"
+          "delta": "upcoming",
+          "value": "€114.0K"
         },
         {
           "label": "Create report",
-          "delta": "upcoming"
+          "delta": "upcoming",
+          "value": "€137.0K"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_eur",
+      "label": "EUR (€)",
+      "valueFormat": "currency",
+      "unit": "EUR",
+      "sampleDisplay": "€84.2K"
     }
   },
   {
@@ -8890,7 +13368,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Onboarding & Feed",
     "prismCategory": "Narrative",
     "previewBlockId": "onboarding_feed",
-    "description": "Workspace history (Adam W., Peter H., George S.) — summary breakdown",
+    "description": "Workspace history — Adam W. (1,675 req/s), Peter H. (2,094 req/s) · Unit: Rate (req/s) · summary list",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": false,
@@ -8901,18 +13379,37 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       ],
       "items": [
         {
-          "label": "Adam W."
+          "label": "Adam W.",
+          "value": "1,675 req/s",
+          "delta": "+11.7%",
+          "positive": true
         },
         {
-          "label": "Peter H."
+          "label": "Peter H.",
+          "value": "2,094 req/s",
+          "delta": "-2.6%",
+          "positive": false
         },
         {
-          "label": "George S."
+          "label": "George S.",
+          "value": "2,513 req/s",
+          "delta": "+6.1%",
+          "positive": true
         },
         {
-          "label": "Admin Workspace"
+          "label": "Admin Workspace",
+          "value": "2,932 req/s",
+          "delta": "+9.6%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "throughput_rps",
+      "label": "Rate (req/s)",
+      "valueFormat": "integer",
+      "unit": "req/s",
+      "sampleDisplay": "3,840 req/s"
     }
   },
   {
@@ -8922,33 +13419,45 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Onboarding & Feed",
     "prismCategory": "Narrative",
     "previewBlockId": "onboarding_feed",
-    "description": "Workspace setup (Created Workspace, Connected database, Add payment method) — summary breakdown",
+    "description": "Workspace setup — Created Workspace (322 GB), Connected database (393 GB) · Unit: Storage (GB) · summary list, dark accent",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": false,
     "variant": {
       "heading": "Workspace setup",
       "traits": [
-        "summary_list"
+        "summary_list",
+        "dark_accent"
       ],
       "items": [
         {
           "label": "Created Workspace",
-          "delta": "done"
+          "delta": "done",
+          "value": "322 GB"
         },
         {
           "label": "Connected database",
-          "delta": "done"
+          "delta": "done",
+          "value": "393 GB"
         },
         {
           "label": "Add payment method",
-          "delta": "done"
+          "delta": "done",
+          "value": "464 GB"
         },
         {
           "label": "Audit trails",
-          "delta": "in progress"
+          "delta": "in progress",
+          "value": "535 GB"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "storage_gb",
+      "label": "Storage (GB)",
+      "valueFormat": "compact",
+      "unit": "GB",
+      "sampleDisplay": "428 GB"
     }
   },
   {
@@ -8958,7 +13467,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Onboarding & Feed",
     "prismCategory": "Narrative",
     "previewBlockId": "onboarding_feed",
-    "description": "Workspace setup (Created Workspace, Connected database, Add payment method) — tabs: Updates/Details, badges, summary breakdown",
+    "description": "Workspace setup — Created Workspace (99.59%), Connected database (99.72%) · Unit: Uptime SLA (%) · tabs, badge",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": false,
@@ -8967,30 +13476,43 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "tabs",
         "badge",
-        "summary_list"
+        "summary_list",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "Created Workspace",
-          "delta": "done"
+          "delta": "done",
+          "value": "99.59%"
         },
         {
           "label": "Connected database",
-          "delta": "done"
+          "delta": "done",
+          "value": "99.72%"
         },
         {
           "label": "Add payment method",
-          "delta": "done"
+          "delta": "done",
+          "value": "99.85%"
         },
         {
           "label": "Audit trails",
-          "delta": "in progress"
+          "delta": "in progress",
+          "value": "99.98%"
         }
       ],
       "tabs": [
         "Updates",
         "Details"
       ]
+    },
+    "unitSpec": {
+      "kind": "sla_uptime",
+      "label": "Uptime SLA (%)",
+      "valueFormat": "percent",
+      "unit": "sla",
+      "sampleDisplay": "99.98%"
     }
   },
   {
@@ -9000,7 +13522,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Onboarding & Feed",
     "prismCategory": "Narrative",
     "previewBlockId": "onboarding_feed",
-    "description": "Workspace setup (Created Workspace, Connected database, Add payment method) — tabs: Updates/Details, badges, summary breakdown (Layout #08)",
+    "description": "Workspace setup — Created Workspace (78 pts), Connected database (87 pts) · Unit: Score (/100) · tabs, badge",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": false,
@@ -9010,30 +13532,43 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "tabs",
         "badge",
-        "summary_list"
+        "summary_list",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "Created Workspace",
-          "delta": "done"
+          "delta": "done",
+          "value": "78 pts"
         },
         {
           "label": "Connected database",
-          "delta": "done"
+          "delta": "done",
+          "value": "87 pts"
         },
         {
           "label": "Add payment method",
-          "delta": "done"
+          "delta": "done",
+          "value": "96 pts"
         },
         {
           "label": "Audit trails",
-          "delta": "in progress"
+          "delta": "in progress",
+          "value": "69 pts"
         }
       ],
       "tabs": [
         "Updates",
         "Details"
       ]
+    },
+    "unitSpec": {
+      "kind": "score_pts",
+      "label": "Score (/100)",
+      "valueFormat": "integer",
+      "unit": "pts",
+      "sampleDisplay": "86 pts"
     }
   },
   {
@@ -9043,7 +13578,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Onboarding & Feed",
     "prismCategory": "Narrative",
     "previewBlockId": "progress_bar_quota",
-    "description": "Deploy Pipeline — ProgressBar, summary breakdown",
+    "description": "Deploy Pipeline — LTV / CAC Ratio (1.7x), Cache Speedup (2.4x) · Unit: Multiplier (x) · accordion, progress bar",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": false,
@@ -9053,8 +13588,36 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "accordion",
         "progress_bar",
-        "summary_list"
+        "summary_list",
+        "bulk_checkbox"
+      ],
+      "items": [
+        {
+          "label": "LTV / CAC Ratio",
+          "value": "1.7x",
+          "delta": "+9.6%",
+          "positive": true
+        },
+        {
+          "label": "Cache Speedup",
+          "value": "2.4x",
+          "delta": "+1.8%",
+          "positive": true
+        },
+        {
+          "label": "ROAS Efficiency",
+          "value": "3.1x",
+          "delta": "+3.6%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "multiplier_x",
+      "label": "Multiplier (x)",
+      "valueFormat": "number",
+      "unit": "x",
+      "sampleDisplay": "3.4x"
     }
   },
   {
@@ -9064,7 +13627,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Onboarding & Feed",
     "prismCategory": "Narrative",
     "previewBlockId": "onboarding_feed",
-    "description": "How many employees does your company have? (2 – 5, 6 – 20, 21 – 100) — filter select",
+    "description": "How many employees does your company have? — 2 – 5 (£149.0K), 6 – 20 (£178.0K) · Unit: GBP (£) · select, radio",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": false,
@@ -9073,26 +13636,42 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "This will help us customize the experience to you.",
       "traits": [
         "select",
-        "radio"
+        "radio",
+        "action_button"
       ],
       "items": [
         {
           "label": "2 – 5",
-          "value": "2-5"
+          "value": "£149.0K",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
           "label": "6 – 20",
-          "value": "6-20"
+          "value": "£178.0K",
+          "delta": "+13.1%",
+          "positive": true
         },
         {
           "label": "21 – 100",
-          "value": "21-100"
+          "value": "£207.0K",
+          "delta": "-4.0%",
+          "positive": false
         },
         {
           "label": "101 – 500",
-          "value": "101-500"
+          "value": "£236.0K",
+          "delta": "+7.5%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_gbp",
+      "label": "GBP (£)",
+      "valueFormat": "currency",
+      "unit": "GBP",
+      "sampleDisplay": "£64.5K"
     }
   },
   {
@@ -9102,7 +13681,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Onboarding & Feed",
     "prismCategory": "Narrative",
     "previewBlockId": "onboarding_feed",
-    "description": "Which products are you interested in? (User Analytics, Event Tracking, A/B Testing) — badges, filter select, row checkboxes",
+    "description": "Which products are you interested in? — User Analytics (9.2m), Event Tracking (1.8m) · Unit: Duration (m/h) · select, checkbox",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": false,
@@ -9113,22 +13692,42 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "select",
         "checkbox",
         "badge",
-        "status_pill"
+        "status_pill",
+        "bulk_checkbox",
+        "action_button"
       ],
       "items": [
         {
-          "label": "User Analytics"
+          "label": "User Analytics",
+          "value": "9.2m",
+          "delta": "+11.7%",
+          "positive": true
         },
         {
-          "label": "Event Tracking"
+          "label": "Event Tracking",
+          "value": "1.8m",
+          "delta": "-2.6%",
+          "positive": false
         },
         {
-          "label": "A/B Testing"
+          "label": "A/B Testing",
+          "value": "2.9m",
+          "delta": "+6.1%",
+          "positive": true
         },
         {
-          "label": "User Journeys"
+          "label": "User Journeys",
+          "value": "4.0m",
+          "delta": "+9.6%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_time",
+      "label": "Duration (m/h)",
+      "valueFormat": "duration",
+      "sampleDisplay": "4.2m"
     }
   },
   {
@@ -9138,7 +13737,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Onboarding & Feed",
     "prismCategory": "Narrative",
     "previewBlockId": "onboarding_feed",
-    "description": "Select your preferred layout (Table, Grid, List) — filter select, embedded table",
+    "description": "Select your preferred layout — Table (1,136), Grid (1,263) · Unit: Count (#) · select, radio",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": false,
@@ -9148,22 +13747,37 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "select",
         "radio",
-        "table"
+        "table",
+        "dark_accent",
+        "action_button"
       ],
       "items": [
         {
           "label": "Table",
-          "value": "table"
+          "value": "1,136",
+          "delta": "-1.2%",
+          "positive": false
         },
         {
           "label": "Grid",
-          "value": "grid"
+          "value": "1,263",
+          "delta": "+4.7%",
+          "positive": true
         },
         {
           "label": "List",
-          "value": "list"
+          "value": "1,390",
+          "delta": "+8.2%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "integer_count",
+      "label": "Count (#)",
+      "valueFormat": "integer",
+      "unit": "items",
+      "sampleDisplay": "1,248"
     }
   },
   {
@@ -9173,7 +13787,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Onboarding & Feed",
     "prismCategory": "Narrative",
     "previewBlockId": "onboarding_feed",
-    "description": "Welcome to Fragment, your single platform to get answers and make (Portals, BuildingBlocks, InterLock) — badges, summary breakdown",
+    "description": "Welcome to Fragment, your single platform to get answers and make — Portals (51 seats), BuildingBlocks (14 seats) · Unit: Seats (#) · badge, summary list",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": false,
@@ -9182,26 +13796,39 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "To get the best experience, we recommend setting up at least one",
       "traits": [
         "badge",
-        "summary_list"
+        "summary_list",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "Portals",
-          "delta": "complete"
+          "delta": "complete",
+          "value": "51 seats"
         },
         {
           "label": "BuildingBlocks",
-          "delta": "connecting"
+          "delta": "connecting",
+          "value": "14 seats"
         },
         {
           "label": "InterLock",
-          "delta": "open"
+          "delta": "open",
+          "value": "25 seats"
         },
         {
           "label": "Chromatools",
-          "delta": "open"
+          "delta": "open",
+          "value": "36 seats"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "seats_quota",
+      "label": "Seats (#)",
+      "valueFormat": "integer",
+      "unit": "seats",
+      "sampleDisplay": "18 seats"
     }
   },
   {
@@ -9211,7 +13838,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Onboarding & Feed",
     "prismCategory": "Narrative",
     "previewBlockId": "onboarding_feed",
-    "description": "Create a new contract (Fixed rate, Pay as you go, Milestone) — toggle switch",
+    "description": "Create a new contract — Fixed rate ($280K), Pay as you go ($309.0K) · Unit: USD ($) · switch, radio",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": false,
@@ -9222,22 +13849,36 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "switch",
         "input",
         "radio",
-        "multi_col"
+        "multi_col",
+        "action_button"
       ],
       "items": [
         {
           "label": "Fixed rate",
-          "value": "fixed-rate"
+          "value": "$280K",
+          "delta": "+5.4%",
+          "positive": true
         },
         {
           "label": "Pay as you go",
-          "value": "pay-as-you-go"
+          "value": "$309.0K",
+          "delta": "-8.9%",
+          "positive": false
         },
         {
           "label": "Milestone",
-          "value": "milestone"
+          "value": "$338K",
+          "delta": "+12.4%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -9247,7 +13888,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Onboarding & Feed",
     "prismCategory": "Narrative",
     "previewBlockId": "onboarding_feed",
-    "description": "Welcome to Fragment (Software engineer, Executive, Project manager) — filter select",
+    "description": "Welcome to Fragment — Software engineer (35.6%), Executive (54.6%) · Unit: Percent (%) · select, radio",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": false,
@@ -9257,26 +13898,41 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "select",
         "input",
-        "radio"
+        "radio",
+        "action_button"
       ],
       "items": [
         {
           "label": "Software engineer",
-          "value": "software-engineer"
+          "value": "35.6%",
+          "delta": "-7.5%",
+          "positive": false
         },
         {
           "label": "Executive",
-          "value": "executive"
+          "value": "54.6%",
+          "delta": "+11.0%",
+          "positive": true
         },
         {
           "label": "Project manager",
-          "value": "project-manager"
+          "value": "73.6%",
+          "delta": "+1.9%",
+          "positive": true
         },
         {
           "label": "Sales role",
-          "value": "sales-role"
+          "value": "92.6%",
+          "delta": "-5.4%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -9286,7 +13942,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Onboarding & Feed",
     "prismCategory": "Narrative",
     "previewBlockId": "onboarding_feed",
-    "description": "Welcome to Fragment (Software engineer, Executive, Project manager) — filter select (Layout #16)",
+    "description": "Welcome to Fragment — Software engineer (176 ms), Executive (207 ms) · Unit: Latency (ms) · select, radio",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": false,
@@ -9296,26 +13952,42 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "select",
         "input",
-        "radio"
+        "radio",
+        "action_button"
       ],
       "items": [
         {
           "label": "Software engineer",
-          "value": "software-engineer"
+          "value": "176 ms",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
           "label": "Executive",
-          "value": "executive"
+          "value": "207 ms",
+          "delta": "+13.1%",
+          "positive": true
         },
         {
           "label": "Project manager",
-          "value": "project-manager"
+          "value": "238 ms",
+          "delta": "-4.0%",
+          "positive": false
         },
         {
           "label": "Sales role",
-          "value": "sales-role"
+          "value": "269 ms",
+          "delta": "+7.5%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_ms",
+      "label": "Latency (ms)",
+      "valueFormat": "duration",
+      "unit": "ms",
+      "sampleDisplay": "142 ms"
     }
   },
   {
@@ -9325,7 +13997,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Feature Sections",
     "prismCategory": "Layout",
     "previewBlockId": "feature_sections_preview",
-    "description": "Architected for speed and reliability (Bandwith increase, Better storage efficiency, Rows ingested / second) — badges",
+    "description": "Architected for speed and reliability — Bandwith increase (71 ms), Better storage efficiency (102 ms) · Unit: Latency (ms) · badge, multi col",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": false,
@@ -9339,17 +14011,30 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Bandwith increase",
-          "value": "+162%"
+          "value": "71 ms",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
           "label": "Better storage efficiency",
-          "value": "2-3x"
+          "value": "102 ms",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
           "label": "Rows ingested / second",
-          "value": "Up to 9M"
+          "value": "133 ms",
+          "delta": "-10.3%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_ms",
+      "label": "Latency (ms)",
+      "valueFormat": "duration",
+      "unit": "ms",
+      "sampleDisplay": "142 ms"
     }
   },
   {
@@ -9359,7 +14044,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Feature Sections",
     "prismCategory": "Layout",
     "previewBlockId": "feature_sections_preview",
-    "description": "Feature Section 2 (Use Database with your stack, Try plug & play options, Explore pre-built integrations)",
+    "description": "Feature Section 2 — Use Database with your stack (56.0K), Try plug & play options (93.0K) · Unit: Volume (K/M) · multi col",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": false,
@@ -9369,18 +14054,36 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       ],
       "items": [
         {
-          "label": "Use Database with your stack"
+          "label": "Use Database with your stack",
+          "value": "56.0K",
+          "delta": "+5.4%",
+          "positive": true
         },
         {
-          "label": "Try plug & play options"
+          "label": "Try plug & play options",
+          "value": "93.0K",
+          "delta": "-8.9%",
+          "positive": false
         },
         {
-          "label": "Explore pre-built integrations"
+          "label": "Explore pre-built integrations",
+          "value": "130.0K",
+          "delta": "+12.4%",
+          "positive": true
         },
         {
-          "label": "Security & privacy"
+          "label": "Security & privacy",
+          "value": "167.0K",
+          "delta": "+3.3%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "compact_count",
+      "label": "Volume (K/M)",
+      "valueFormat": "compact",
+      "sampleDisplay": "184.2K"
     }
   },
   {
@@ -9390,7 +14093,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Feature Sections",
     "prismCategory": "Layout",
     "previewBlockId": "feature_sections_preview",
-    "description": "Feature Section 3 (1. Prototype, 2. Present, 3. Iterate)",
+    "description": "Feature Section 3 — 1. Prototype (€57.0K), 2. Present (€80.0K) · Unit: EUR (€) · multi col",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": false,
@@ -9400,18 +14103,37 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       ],
       "items": [
         {
-          "label": "1. Prototype"
+          "label": "1. Prototype",
+          "value": "€57.0K",
+          "delta": "-7.5%",
+          "positive": false
         },
         {
-          "label": "2. Present"
+          "label": "2. Present",
+          "value": "€80.0K",
+          "delta": "+11.0%",
+          "positive": true
         },
         {
-          "label": "3. Iterate"
+          "label": "3. Iterate",
+          "value": "€103.0K",
+          "delta": "+1.9%",
+          "positive": true
         },
         {
-          "label": "4. Deploy"
+          "label": "4. Deploy",
+          "value": "€126.0K",
+          "delta": "-5.4%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_eur",
+      "label": "EUR (€)",
+      "valueFormat": "currency",
+      "unit": "EUR",
+      "sampleDisplay": "€84.2K"
     }
   },
   {
@@ -9421,29 +14143,49 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Feature Sections",
     "prismCategory": "Layout",
     "previewBlockId": "feature_sections_preview",
-    "description": "What&rsquo;s in for you (Work in Zurich, Competitive salary & equity, Health, dental, vision)",
+    "description": "What&rsquo;s in for you — Work in Zurich (1,464 req/s), Competitive salary & equity (1,883 req/s) · Unit: Rate (req/s) · multi col, pill pager",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": false,
     "variant": {
       "heading": "What&rsquo;s in for you",
       "traits": [
-        "multi_col"
+        "multi_col",
+        "pill_pager"
       ],
       "items": [
         {
-          "label": "Work in Zurich"
+          "label": "Work in Zurich",
+          "value": "1,464 req/s",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
-          "label": "Competitive salary & equity"
+          "label": "Competitive salary & equity",
+          "value": "1,883 req/s",
+          "delta": "+13.1%",
+          "positive": true
         },
         {
-          "label": "Health, dental, vision"
+          "label": "Health, dental, vision",
+          "value": "2,302 req/s",
+          "delta": "-4.0%",
+          "positive": false
         },
         {
-          "label": "Yearly off-sites"
+          "label": "Yearly off-sites",
+          "value": "2,721 req/s",
+          "delta": "+7.5%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "throughput_rps",
+      "label": "Rate (req/s)",
+      "valueFormat": "integer",
+      "unit": "req/s",
+      "sampleDisplay": "3,840 req/s"
     }
   },
   {
@@ -9453,7 +14195,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Feature Sections",
     "prismCategory": "Layout",
     "previewBlockId": "feature_sections_preview",
-    "description": "Insights made for everyone (SolarPanels vs Inverters) — CategoryBar",
+    "description": "Insights made for everyone — Vector Index (279 GB), Object Bucket (350 GB) · Unit: Storage (GB) · category bar, area",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": false,
@@ -9461,12 +14203,40 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Insights made for everyone",
       "traits": [
         "category_bar",
-        "area"
+        "area",
+        "pill_pager"
       ],
       "series": [
         "SolarPanels",
         "Inverters"
+      ],
+      "items": [
+        {
+          "label": "Vector Index",
+          "value": "279 GB",
+          "delta": "+7.2%",
+          "positive": true
+        },
+        {
+          "label": "Object Bucket",
+          "value": "350 GB",
+          "delta": "+9.0%",
+          "positive": true
+        },
+        {
+          "label": "Audit Logs",
+          "value": "421 GB",
+          "delta": "+10.8%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "storage_gb",
+      "label": "Storage (GB)",
+      "valueFormat": "compact",
+      "unit": "GB",
+      "sampleDisplay": "428 GB"
     }
   },
   {
@@ -9476,7 +14246,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Feature Sections",
     "prismCategory": "Layout",
     "previewBlockId": "feature_sections_preview",
-    "description": "Revolutionize your customer service",
+    "description": "Revolutionize your customer service — API Gateway SLA (99.52%), Auth Cluster (99.65%) · Unit: Uptime SLA (%) · multi col, muted card",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": false,
@@ -9484,8 +14254,36 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Revolutionize your customer service",
       "subtext": "Harness the power of AI to provide 24/7 support, reduce response",
       "traits": [
-        "multi_col"
+        "multi_col",
+        "muted_card"
+      ],
+      "items": [
+        {
+          "label": "API Gateway SLA",
+          "value": "99.52%",
+          "delta": "+10.2%",
+          "positive": true
+        },
+        {
+          "label": "Auth Cluster",
+          "value": "99.65%",
+          "delta": "+2.4%",
+          "positive": true
+        },
+        {
+          "label": "Edge CDN",
+          "value": "99.78%",
+          "delta": "-4.2%",
+          "positive": false
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "sla_uptime",
+      "label": "Uptime SLA (%)",
+      "valueFormat": "percent",
+      "unit": "sla",
+      "sampleDisplay": "99.98%"
     }
   },
   {
@@ -9495,26 +14293,43 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Feature Sections",
     "prismCategory": "Layout",
     "previewBlockId": "feature_sections_preview",
-    "description": "The global (Global Clusters, Serverless Triggers, Monitoring & Alerts)",
+    "description": "The global — Global Clusters (67 pts), Serverless Triggers (76 pts) · Unit: Score (/100) · multi col, dark accent",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": false,
     "variant": {
       "heading": "The global",
       "traits": [
-        "multi_col"
+        "multi_col",
+        "dark_accent"
       ],
       "items": [
         {
-          "label": "Global Clusters"
+          "label": "Global Clusters",
+          "value": "67 pts",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
-          "label": "Serverless Triggers"
+          "label": "Serverless Triggers",
+          "value": "76 pts",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
-          "label": "Monitoring & Alerts"
+          "label": "Monitoring & Alerts",
+          "value": "85 pts",
+          "delta": "-10.3%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "score_pts",
+      "label": "Score (/100)",
+      "valueFormat": "integer",
+      "unit": "pts",
+      "sampleDisplay": "86 pts"
     }
   },
   {
@@ -9524,15 +14339,44 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Feature Sections",
     "prismCategory": "Layout",
     "previewBlockId": "feature_sections_preview",
-    "description": "badges",
+    "description": "Feature Section 8 — LTV / CAC Ratio (5.4x), Cache Speedup (1.9x) · Unit: Multiplier (x) · badge, multi col",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": false,
     "variant": {
       "traits": [
         "badge",
-        "multi_col"
+        "multi_col",
+        "dark_accent",
+        "muted_card"
+      ],
+      "items": [
+        {
+          "label": "LTV / CAC Ratio",
+          "value": "5.4x",
+          "delta": "-6.6%",
+          "positive": false
+        },
+        {
+          "label": "Cache Speedup",
+          "value": "1.9x",
+          "delta": "+8.4%",
+          "positive": true
+        },
+        {
+          "label": "ROAS Efficiency",
+          "value": "2.6x",
+          "delta": "+10.2%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "multiplier_x",
+      "label": "Multiplier (x)",
+      "valueFormat": "number",
+      "unit": "x",
+      "sampleDisplay": "3.4x"
     }
   },
   {
@@ -9542,14 +14386,43 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Feature Sections",
     "prismCategory": "Layout",
     "previewBlockId": "feature_sections_preview",
-    "description": "Scale Beyond",
+    "description": "Scale Beyond — UK Enterprise (£136.0K), London Pipeline (£165.0K) · Unit: GBP (£) · muted card",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": false,
     "variant": {
       "heading": "Scale Beyond",
       "subtext": "Modern distributed database with automatic sharding, real-time",
-      "traits": []
+      "traits": [
+        "muted_card"
+      ],
+      "items": [
+        {
+          "label": "UK Enterprise",
+          "value": "£136.0K",
+          "delta": "+9.6%",
+          "positive": true
+        },
+        {
+          "label": "London Pipeline",
+          "value": "£165.0K",
+          "delta": "+1.8%",
+          "positive": true
+        },
+        {
+          "label": "Fintech GMV",
+          "value": "£194.0K",
+          "delta": "+3.6%",
+          "positive": true
+        }
+      ]
+    },
+    "unitSpec": {
+      "kind": "currency_gbp",
+      "label": "GBP (£)",
+      "valueFormat": "currency",
+      "unit": "GBP",
+      "sampleDisplay": "£64.5K"
     }
   },
   {
@@ -9559,7 +14432,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Feature Sections",
     "prismCategory": "Layout",
     "previewBlockId": "feature_sections_preview",
-    "description": "Database Performance Metrics (Users Database, Products Database, Orders Database) — left accent stripe, embedded table",
+    "description": "Database Performance Metrics — Users Database (8.5m), Products Database (9.6m) · Unit: Duration (m/h) · table, accent bar",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": false,
@@ -9573,18 +14446,21 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Users Database",
-          "value": "21,349 rows",
-          "positive": true
+          "value": "8.5m",
+          "positive": true,
+          "delta": "+9.6%"
         },
         {
           "label": "Products Database",
-          "value": "25,943 rows",
-          "positive": true
+          "value": "9.6m",
+          "positive": true,
+          "delta": "+13.1%"
         },
         {
           "label": "Orders Database",
-          "value": "9,443 rows",
-          "positive": false
+          "value": "2.2m",
+          "positive": false,
+          "delta": "-4.0%"
         }
       ],
       "columns": [
@@ -9594,6 +14470,12 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Storage",
         "Throughput"
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_time",
+      "label": "Duration (m/h)",
+      "valueFormat": "duration",
+      "sampleDisplay": "4.2m"
     }
   },
   {
@@ -9603,13 +14485,43 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Feature Sections",
     "prismCategory": "Layout",
     "previewBlockId": "feature_sections_preview",
-    "description": "Monitoring & Control for Precision Agriculture",
+    "description": "Monitoring & Control for Precision Agriculture — Active Workspaces (1,053), Open Tickets (1,180) · Unit: Count (#) · pill pager, icon filled",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": false,
     "variant": {
       "heading": "Monitoring & Control for Precision Agriculture",
-      "traits": []
+      "traits": [
+        "pill_pager",
+        "icon_filled"
+      ],
+      "items": [
+        {
+          "label": "Active Workspaces",
+          "value": "1,053",
+          "delta": "+6.0%",
+          "positive": true
+        },
+        {
+          "label": "Open Tickets",
+          "value": "1,180",
+          "delta": "-7.8%",
+          "positive": false
+        },
+        {
+          "label": "Merged PRs",
+          "value": "1,307",
+          "delta": "+9.6%",
+          "positive": true
+        }
+      ]
+    },
+    "unitSpec": {
+      "kind": "integer_count",
+      "label": "Count (#)",
+      "valueFormat": "integer",
+      "unit": "items",
+      "sampleDisplay": "1,248"
     }
   },
   {
@@ -9619,27 +14531,48 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Feature Sections",
     "prismCategory": "Layout",
     "previewBlockId": "feature_sections_preview",
-    "description": "(Performance Monitoring, Resource Management, Data Analytics)",
+    "description": "Feature Section 12 — Performance Monitoring (44 seats), Resource Management (55 seats) · Unit: Seats (#) · brand cards",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": false,
     "variant": {
       "subtext": ", (_, i) => {",
-      "traits": [],
+      "traits": [
+        "brand_cards"
+      ],
       "items": [
         {
-          "label": "Performance Monitoring"
+          "label": "Performance Monitoring",
+          "value": "44 seats",
+          "delta": "-1.2%",
+          "positive": false
         },
         {
-          "label": "Resource Management"
+          "label": "Resource Management",
+          "value": "55 seats",
+          "delta": "+4.7%",
+          "positive": true
         },
         {
-          "label": "Data Analytics"
+          "label": "Data Analytics",
+          "value": "18 seats",
+          "delta": "+8.2%",
+          "positive": true
         },
         {
-          "label": "System Integration"
+          "label": "System Integration",
+          "value": "29 seats",
+          "delta": "-11.7%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "seats_quota",
+      "label": "Seats (#)",
+      "valueFormat": "integer",
+      "unit": "seats",
+      "sampleDisplay": "18 seats"
     }
   },
   {
@@ -9649,7 +14582,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Compositions",
     "prismCategory": "Charts",
     "previewBlockId": "compact_billing_table",
-    "description": "Portfolio performance (ETF Shares Vital, Vitainvest Core, iShares Tech Growth) — left accent stripe, embedded table",
+    "description": "Portfolio performance — ETF Shares Vital ($21,349.36), Vitainvest Core ($25,943.43) · Unit: USD ($) · line, table",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -9664,17 +14597,20 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         {
           "label": "ETF Shares Vital",
           "value": "$21,349.36",
-          "positive": true
+          "positive": true,
+          "delta": "+3.3%"
         },
         {
           "label": "Vitainvest Core",
           "value": "$25,943.43",
-          "positive": true
+          "positive": true,
+          "delta": "+6.8%"
         },
         {
           "label": "iShares Tech Growth",
           "value": "$9,443.46",
-          "positive": false
+          "positive": false,
+          "delta": "-10.3%"
         }
       ],
       "series": [
@@ -9689,6 +14625,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Cashflow",
         "Gain"
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -9698,7 +14641,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Compositions",
     "prismCategory": "Charts",
     "previewBlockId": "category_bar",
-    "description": "December 27, 2023 – January 3, 2024 (Open PRs, Merged PRs, Open Issues) — CategoryBar, filter select",
+    "description": "December 27, 2023 – January 3, 2024 — Open PRs (1,042 req/s), Merged PRs (1,461 req/s) · Unit: Rate (req/s) · select, category bar",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -9708,29 +14651,47 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "select",
         "category_bar",
         "bar",
-        "multi_col"
+        "multi_col",
+        "bulk_checkbox",
+        "muted_card",
+        "horizontal_bars"
       ],
       "items": [
         {
           "label": "Open PRs",
-          "value": "4"
+          "value": "1,042 req/s",
+          "delta": "+5.4%",
+          "positive": true
         },
         {
           "label": "Merged PRs",
-          "value": "8"
+          "value": "1,461 req/s",
+          "delta": "-8.9%",
+          "positive": false
         },
         {
           "label": "Open Issues",
-          "value": "8"
+          "value": "1,880 req/s",
+          "delta": "+12.4%",
+          "positive": true
         },
         {
           "label": "Closed Issues",
-          "value": "92"
+          "value": "2,299 req/s",
+          "delta": "+3.3%",
+          "positive": true
         }
       ],
       "series": [
         "contributions"
       ]
+    },
+    "unitSpec": {
+      "kind": "throughput_rps",
+      "label": "Rate (req/s)",
+      "valueFormat": "integer",
+      "unit": "req/s",
+      "sampleDisplay": "3,840 req/s"
     }
   },
   {
@@ -9740,7 +14701,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Compositions",
     "prismCategory": "Charts",
     "previewBlockId": "combo_bar_line_card",
-    "description": "Capital [Date, Description, Account, Amount] — tabs: Venture Debt/Capital Guide, CategoryBar, summary breakdown",
+    "description": "Capital — Vector Index (193 GB), Object Bucket (264 GB) · Unit: Storage (GB) · tabs, category bar",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -9753,7 +14714,8 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "table",
         "footer_link",
         "summary_list",
-        "multi_col"
+        "multi_col",
+        "muted_card"
       ],
       "tabs": [
         "Venture Debt",
@@ -9764,7 +14726,34 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Description",
         "Account",
         "Amount"
+      ],
+      "items": [
+        {
+          "label": "Vector Index",
+          "value": "193 GB",
+          "delta": "+10.8%",
+          "positive": true
+        },
+        {
+          "label": "Object Bucket",
+          "value": "264 GB",
+          "delta": "-3.0%",
+          "positive": false
+        },
+        {
+          "label": "Audit Logs",
+          "value": "335 GB",
+          "delta": "+4.8%",
+          "positive": true
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "storage_gb",
+      "label": "Storage (GB)",
+      "valueFormat": "compact",
+      "unit": "GB",
+      "sampleDisplay": "428 GB"
     }
   },
   {
@@ -9774,7 +14763,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Compositions",
     "prismCategory": "Charts",
     "previewBlockId": "stacked_area_card",
-    "description": "Web analytics (Unique visitors, Page views) — tabbed view",
+    "description": "Web analytics — Unique visitors (99.38%), Page views (99.51%) · Unit: Uptime SLA (%) · tabs, area",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -9783,18 +14772,30 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Analyze and understand your web traffic.",
       "traits": [
         "tabs",
-        "area"
+        "area",
+        "muted_card"
       ],
       "items": [
         {
           "label": "Unique visitors",
-          "value": "216.8K"
+          "value": "99.38%",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
           "label": "Page views",
-          "value": "271K"
+          "value": "99.51%",
+          "delta": "+13.1%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "sla_uptime",
+      "label": "Uptime SLA (%)",
+      "valueFormat": "percent",
+      "unit": "sla",
+      "sampleDisplay": "99.98%"
     }
   },
   {
@@ -9804,7 +14805,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Compositions",
     "prismCategory": "Charts",
     "previewBlockId": "stacked_area_card",
-    "description": "Web analytics (Unique visitors, Page views) — tabbed view, filter select",
+    "description": "Web analytics — Unique visitors (81 pts), Page views (90 pts) · Unit: Score (/100) · tabs, select",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -9814,18 +14815,30 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "tabs",
         "select",
-        "area"
+        "area",
+        "muted_card"
       ],
       "items": [
         {
           "label": "Unique visitors",
-          "value": "216.8K"
+          "value": "81 pts",
+          "delta": "+11.7%",
+          "positive": true
         },
         {
           "label": "Page views",
-          "value": "271K"
+          "value": "90 pts",
+          "delta": "-2.6%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "score_pts",
+      "label": "Score (/100)",
+      "valueFormat": "integer",
+      "unit": "pts",
+      "sampleDisplay": "86 pts"
     }
   },
   {
@@ -9835,7 +14848,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Compositions",
     "prismCategory": "Charts",
     "previewBlockId": "ranked_bar_list",
-    "description": "Web analytics (/components, /docs/getting-started/installation, /docs/visualizations/area-chart) — tabbed view, BarList",
+    "description": "Web analytics — /components (4.4x), /docs/getting-started/installation (5.1x) · Unit: Multiplier (x) · tabs, bar list",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -9846,26 +14859,42 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "tabs",
         "bar_list",
         "area",
-        "multi_col"
+        "multi_col",
+        "muted_card"
       ],
       "items": [
         {
           "label": "/components",
-          "value": "19188"
+          "value": "4.4x",
+          "delta": "-1.2%",
+          "positive": false
         },
         {
           "label": "/docs/getting-started/installation",
-          "value": "17922"
+          "value": "5.1x",
+          "delta": "+4.7%",
+          "positive": true
         },
         {
           "label": "/docs/visualizations/area-chart",
-          "value": "10067"
+          "value": "1.6x",
+          "delta": "+8.2%",
+          "positive": true
         },
         {
           "label": "/docs/visualizations/bar-chart",
-          "value": "9067"
+          "value": "2.3x",
+          "delta": "-11.7%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "multiplier_x",
+      "label": "Multiplier (x)",
+      "valueFormat": "number",
+      "unit": "x",
+      "sampleDisplay": "3.4x"
     }
   },
   {
@@ -9875,7 +14904,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Compositions",
     "prismCategory": "Charts",
     "previewBlockId": "ranked_bar_list",
-    "description": "Web analytics (/components, /docs/getting-started/installation, /docs/visualizations/area-chart) — tabbed view, BarList (Layout #07)",
+    "description": "Web analytics — /components (£110.0K), /docs/getting-started/installation (£139.0K) · Unit: GBP (£) · tabs, bar list",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -9888,26 +14917,44 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "bar_list",
         "area",
         "status_pill",
-        "multi_col"
+        "multi_col",
+        "dialog_trigger",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "/components",
-          "value": "19188"
+          "value": "£110.0K",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
           "label": "/docs/getting-started/installation",
-          "value": "17922"
+          "value": "£139.0K",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
           "label": "/docs/visualizations/area-chart",
-          "value": "10067"
+          "value": "£168.0K",
+          "delta": "-10.3%",
+          "positive": false
         },
         {
           "label": "/docs/visualizations/bar-chart",
-          "value": "9067"
+          "value": "£197.0K",
+          "delta": "+1.2%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_gbp",
+      "label": "GBP (£)",
+      "valueFormat": "currency",
+      "unit": "GBP",
+      "sampleDisplay": "£64.5K"
     }
   },
   {
@@ -9917,7 +14964,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Compositions",
     "prismCategory": "Charts",
     "previewBlockId": "combo_bar_line_card",
-    "description": "Enterprise (Actual, Forecasted, Last invoice) — badges",
+    "description": "Enterprise — Actual (7.1m), Forecasted (8.2m) · Unit: Duration (m/h) · bar, badge",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -9926,26 +14973,39 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "User ID",
       "traits": [
         "bar",
-        "badge"
+        "badge",
+        "stacked"
       ],
       "items": [
         {
           "label": "Actual",
-          "value": "$8,110.15"
+          "value": "7.1m",
+          "delta": "+5.4%",
+          "positive": true
         },
         {
           "label": "Forecasted",
-          "value": "$10,230.25"
+          "value": "8.2m",
+          "delta": "-8.9%",
+          "positive": false
         },
         {
           "label": "Last invoice",
-          "value": "Sept 20, 2024"
+          "value": "9.3m",
+          "delta": "+12.4%",
+          "positive": true
         }
       ],
       "series": [
         "GPU cluster",
         "Workspace usage"
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_time",
+      "label": "Duration (m/h)",
+      "valueFormat": "duration",
+      "sampleDisplay": "4.2m"
     }
   },
   {
@@ -9955,7 +15015,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Compositions",
     "prismCategory": "Charts",
     "previewBlockId": "combo_bar_line_card",
-    "description": "Enterprise (Actual, Forecasted, Last invoice) — badges (Layout #09)",
+    "description": "Enterprise — Actual (887), Forecasted (1,014) · Unit: Count (#) · bar, badge",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -9964,26 +15024,42 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "User ID",
       "traits": [
         "bar",
-        "badge"
+        "badge",
+        "muted_card",
+        "action_button",
+        "stacked"
       ],
       "items": [
         {
           "label": "Actual",
-          "value": "$8,110.15"
+          "value": "887",
+          "delta": "-7.5%",
+          "positive": false
         },
         {
           "label": "Forecasted",
-          "value": "$10,230.25"
+          "value": "1,014",
+          "delta": "+11.0%",
+          "positive": true
         },
         {
           "label": "Last invoice",
-          "value": "Sept 20, 2024"
+          "value": "1,141",
+          "delta": "+1.9%",
+          "positive": true
         }
       ],
       "series": [
         "GPU cluster",
         "Workspace usage"
       ]
+    },
+    "unitSpec": {
+      "kind": "integer_count",
+      "label": "Count (#)",
+      "valueFormat": "integer",
+      "unit": "items",
+      "sampleDisplay": "1,248"
     }
   },
   {
@@ -9993,7 +15069,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Compositions",
     "prismCategory": "Charts",
     "previewBlockId": "combo_bar_line_card",
-    "description": "Selected period (Actual, Forecasted, Last invoice) — badges",
+    "description": "Selected period — Actual (30 seats), Forecasted (41 seats) · Unit: Seats (#) · bar, badge",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -10001,26 +15077,43 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Selected period",
       "traits": [
         "bar",
-        "badge"
+        "badge",
+        "sort_chevrons",
+        "muted_card",
+        "action_button",
+        "stacked"
       ],
       "items": [
         {
           "label": "Actual",
-          "value": "$8,110.15"
+          "value": "30 seats",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
           "label": "Forecasted",
-          "value": "$10,230.25"
+          "value": "41 seats",
+          "delta": "+13.1%",
+          "positive": true
         },
         {
           "label": "Last invoice",
-          "value": "Sept 20, 2024"
+          "value": "52 seats",
+          "delta": "-4.0%",
+          "positive": false
         }
       ],
       "series": [
         "GPU cluster",
         "Workspace usage"
       ]
+    },
+    "unitSpec": {
+      "kind": "seats_quota",
+      "label": "Seats (#)",
+      "valueFormat": "integer",
+      "unit": "seats",
+      "sampleDisplay": "18 seats"
     }
   },
   {
@@ -10030,7 +15123,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Compositions",
     "prismCategory": "Charts",
     "previewBlockId": "stacked_area_card",
-    "description": "tremor.so (Currently up for, Last checked at, Incidents) — filter select",
+    "description": "tremor.so — Currently up for ($229K), Last checked at ($258.0K) · Unit: USD ($) · select, area",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -10039,20 +15132,29 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "select",
         "area",
-        "multi_col"
+        "multi_col",
+        "select_native",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "Currently up for",
-          "value": "10 months 12 days"
+          "value": "$229K",
+          "delta": "+11.7%",
+          "positive": true
         },
         {
           "label": "Last checked at",
-          "value": "2 minutes ago"
+          "value": "$258.0K",
+          "delta": "-2.6%",
+          "positive": false
         },
         {
           "label": "Incidents",
-          "value": "0"
+          "value": "$287K",
+          "delta": "+6.1%",
+          "positive": true
         }
       ],
       "series": [
@@ -10061,6 +15163,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "TLS handshake",
         "Data transfer"
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -10070,7 +15179,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Compositions",
     "prismCategory": "Charts",
     "previewBlockId": "stacked_area_card",
-    "description": "Overview (Avg. response time, Total incident length, MTTA) — filter select",
+    "description": "Overview — Avg. response time (60.3%), Total incident length (79.3%) · Unit: Percent (%) · select, area",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -10080,24 +15189,34 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "select",
         "area",
-        "multi_col"
+        "multi_col",
+        "select_native",
+        "muted_card"
       ],
       "items": [
         {
           "label": "Avg. response time",
-          "value": "34s"
+          "value": "60.3%",
+          "delta": "-1.2%",
+          "positive": false
         },
         {
           "label": "Total incident length",
-          "value": "1min 31s"
+          "value": "79.3%",
+          "delta": "+4.7%",
+          "positive": true
         },
         {
           "label": "MTTA",
-          "value": "3min 29s"
+          "value": "34.3%",
+          "delta": "+8.2%",
+          "positive": true
         },
         {
           "label": "MTTR",
-          "value": "5min 21s"
+          "value": "53.3%",
+          "delta": "-11.7%",
+          "positive": false
         }
       ],
       "series": [
@@ -10106,6 +15225,12 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "MTTR",
         "MTTA"
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -10115,7 +15240,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Compositions",
     "prismCategory": "Charts",
     "previewBlockId": "stacked_area_card",
-    "description": "Reporting (Avg. response time, Total incident length, MTTA) — tabbed view",
+    "description": "Reporting — Avg. response time (107 ms), Total incident length (138 ms) · Unit: Latency (ms) · tabs, area",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -10130,21 +15255,36 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Avg. response time",
-          "value": "34s"
+          "value": "107 ms",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
           "label": "Total incident length",
-          "value": "1min 31s"
+          "value": "138 ms",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
           "label": "MTTA",
-          "value": "3min 29s"
+          "value": "169 ms",
+          "delta": "-10.3%",
+          "positive": false
         },
         {
           "label": "MTTR",
-          "value": "5min 21s"
+          "value": "200 ms",
+          "delta": "+1.2%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_ms",
+      "label": "Latency (ms)",
+      "valueFormat": "duration",
+      "unit": "ms",
+      "sampleDisplay": "142 ms"
     }
   },
   {
@@ -10154,7 +15294,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Compositions",
     "prismCategory": "Charts",
     "previewBlockId": "stacked_area_card",
-    "description": "Reporting (Name lookup vs Connection) — CategoryBar, summary breakdown",
+    "description": "Reporting — Daily Active Users (284.0K), Events Ingested (31.0K) · Unit: Volume (K/M) · category bar, area",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -10165,12 +15305,41 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "category_bar",
         "area",
         "summary_list",
-        "multi_col"
+        "multi_col",
+        "action_menu",
+        "muted_card",
+        "action_button"
       ],
       "series": [
         "Name lookup",
         "Connection"
+      ],
+      "items": [
+        {
+          "label": "Daily Active Users",
+          "value": "284.0K",
+          "delta": "+5.4%",
+          "positive": true
+        },
+        {
+          "label": "Events Ingested",
+          "value": "31.0K",
+          "delta": "+7.2%",
+          "positive": true
+        },
+        {
+          "label": "Indexed Docs",
+          "value": "68.0K",
+          "delta": "-9.0%",
+          "positive": false
+        }
       ]
+    },
+    "unitSpec": {
+      "kind": "compact_count",
+      "label": "Volume (K/M)",
+      "valueFormat": "compact",
+      "sampleDisplay": "184.2K"
     }
   },
   {
@@ -10180,7 +15349,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Chart Compositions",
     "prismCategory": "Charts",
     "previewBlockId": "spark_chart_grid",
-    "description": "Cloud monitoring (Overall costs, Active workspaces, Active users) — SparkChart, action footer, embedded table",
+    "description": "Cloud monitoring — Overall costs (€189.0K), Active workspaces (€212.0K) · Unit: EUR (€) · spark, table",
     "defaultW": 8,
     "defaultH": 5,
     "hasCharts": true,
@@ -10191,30 +15360,32 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "spark",
         "table",
         "footer_link",
-        "multi_col"
+        "multi_col",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
           "label": "Overall costs",
-          "value": "$15,091",
+          "value": "€189.0K",
           "delta": "+1.23%",
           "positive": false
         },
         {
           "label": "Active workspaces",
-          "value": "312",
+          "value": "€212.0K",
           "delta": "+4.09%",
           "positive": true
         },
         {
           "label": "Active users",
-          "value": "12.1K",
+          "value": "€235.0K",
           "delta": "-4.21%",
           "positive": false
         },
         {
           "label": "Uptime",
-          "value": "99.6%",
+          "value": "€258.0K",
           "delta": "+1.21%",
           "positive": true
         }
@@ -10226,6 +15397,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Active users",
         "Uptime"
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_eur",
+      "label": "EUR (€)",
+      "valueFormat": "currency",
+      "unit": "EUR",
+      "sampleDisplay": "€84.2K"
     }
   },
   {
@@ -10235,7 +15413,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Line Charts",
     "prismCategory": "Charts",
     "previewBlockId": "multi_line_chart",
-    "description": "Units sold by channel (Organic, Sponsored, Affiliate) — summary breakdown",
+    "description": "Units sold by channel — Organic (2.2m), Sponsored (3.3m) · Unit: Duration (m/h) · line, summary list",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": true,
@@ -10243,20 +15421,27 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Units sold by channel",
       "traits": [
         "line",
-        "summary_list"
+        "summary_list",
+        "pill_pager"
       ],
       "items": [
         {
           "label": "Organic",
-          "value": "3273"
+          "value": "2.2m",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
           "label": "Sponsored",
-          "value": "120"
+          "value": "3.3m",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
           "label": "Affiliate",
-          "value": "866"
+          "value": "4.4m",
+          "delta": "-10.3%",
+          "positive": false
         }
       ],
       "series": [
@@ -10264,6 +15449,12 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Sponsored",
         "Affiliate"
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_time",
+      "label": "Duration (m/h)",
+      "valueFormat": "duration",
+      "sampleDisplay": "4.2m"
     }
   },
   {
@@ -10273,7 +15464,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Line Charts",
     "prismCategory": "Charts",
     "previewBlockId": "multi_line_chart",
-    "description": "Amazon, Inc. (AMZN) (Open, High, Volume) — summary breakdown",
+    "description": "Amazon, Inc. (AMZN) — Open (306), High (433) · Unit: Count (#) · line, summary list",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": true,
@@ -10286,24 +15477,39 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Open",
-          "value": "$153.56"
+          "value": "306",
+          "delta": "+5.4%",
+          "positive": true
         },
         {
           "label": "High",
-          "value": "$154.78"
+          "value": "433",
+          "delta": "-8.9%",
+          "positive": false
         },
         {
           "label": "Volume",
-          "value": "$48,14M"
+          "value": "560",
+          "delta": "+12.4%",
+          "positive": true
         },
         {
           "label": "Low",
-          "value": "$179.12"
+          "value": "687",
+          "delta": "+3.3%",
+          "positive": true
         }
       ],
       "series": [
         "price"
       ]
+    },
+    "unitSpec": {
+      "kind": "integer_count",
+      "label": "Count (#)",
+      "valueFormat": "integer",
+      "unit": "items",
+      "sampleDisplay": "1,248"
     }
   },
   {
@@ -10313,7 +15519,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Line Charts",
     "prismCategory": "Charts",
     "previewBlockId": "multi_line_chart",
-    "description": "Revenue (Munich, Zurich, Vienna)",
+    "description": "Revenue — Munich (29 seats), Zurich (40 seats) · Unit: Seats (#) · line",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": true,
@@ -10325,19 +15531,19 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Munich",
-          "value": "$460.2K",
+          "value": "29 seats",
           "delta": "Flagship",
           "positive": true
         },
         {
           "label": "Zurich",
-          "value": "$237.3K",
+          "value": "40 seats",
           "delta": "In-Store",
           "positive": false
         },
         {
           "label": "Vienna",
-          "value": "$118.2K",
+          "value": "51 seats",
           "delta": "In-Store",
           "positive": true
         }
@@ -10347,6 +15553,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Zurich",
         "Vienna"
       ]
+    },
+    "unitSpec": {
+      "kind": "seats_quota",
+      "label": "Seats (#)",
+      "valueFormat": "integer",
+      "unit": "seats",
+      "sampleDisplay": "18 seats"
     }
   },
   {
@@ -10356,27 +15569,42 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Line Charts",
     "prismCategory": "Charts",
     "previewBlockId": "multi_line_chart",
-    "description": "Line Chart 4 (, ) — hover tooltip sync",
+    "description": "Line Chart 4 — Timeframe ($110K), Throughput ($139.0K) · Unit: USD ($) · line, interactive tooltip",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": true,
     "variant": {
       "traits": [
         "line",
-        "interactive_tooltip"
+        "interactive_tooltip",
+        "action_button",
+        "input"
       ],
       "items": [
         {
-          "label": "{xAxisLabel}"
+          "label": "Timeframe",
+          "value": "$110K",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
-          "label": "{yAxisLabel}"
+          "label": "Throughput",
+          "value": "$139.0K",
+          "delta": "+13.1%",
+          "positive": true
         }
       ],
       "series": [
         "lastMonth",
         "currentMonth"
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_usd",
+      "label": "USD ($)",
+      "valueFormat": "currency",
+      "unit": "USD",
+      "sampleDisplay": "$128.4K"
     }
   },
   {
@@ -10386,27 +15614,41 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Line Charts",
     "prismCategory": "Charts",
     "previewBlockId": "multi_line_chart",
-    "description": "Line Chart 5 (, ) — hover tooltip sync",
+    "description": "Line Chart 5 — Timeframe (33.5%), Throughput (52.5%) · Unit: Percent (%) · line, interactive tooltip",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": true,
     "variant": {
       "traits": [
         "line",
-        "interactive_tooltip"
+        "interactive_tooltip",
+        "action_button",
+        "input"
       ],
       "items": [
         {
-          "label": "{xAxisLabel}"
+          "label": "Timeframe",
+          "value": "33.5%",
+          "delta": "+11.7%",
+          "positive": true
         },
         {
-          "label": "{yAxisLabel}"
+          "label": "Throughput",
+          "value": "52.5%",
+          "delta": "-2.6%",
+          "positive": false
         }
       ],
       "series": [
         "lastMonth",
         "currentMonth"
       ]
+    },
+    "unitSpec": {
+      "kind": "percent",
+      "label": "Percent (%)",
+      "valueFormat": "percent",
+      "sampleDisplay": "78.4%"
     }
   },
   {
@@ -10416,7 +15658,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Line Charts",
     "prismCategory": "Charts",
     "previewBlockId": "multi_line_chart",
-    "description": "Portfolio performance (Portfolio value, Invested, Cashflow) — tabs: /Last 7d/Last 30d, summary breakdown",
+    "description": "Portfolio performance — Portfolio value (186 ms), Invested (217 ms) · Unit: Latency (ms) · tabs, line",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": true,
@@ -10430,20 +15672,27 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "Portfolio value",
-          "value": "$37,081.89"
+          "value": "186 ms",
+          "delta": "-1.2%",
+          "positive": false
         },
         {
           "label": "Invested",
-          "value": "$19,698.65"
+          "value": "217 ms",
+          "delta": "+4.7%",
+          "positive": true
         },
         {
           "label": "Cashflow",
-          "value": "$20,033.74"
+          "value": "248 ms",
+          "delta": "+8.2%",
+          "positive": true
         },
         {
           "label": "Price gain",
-          "value": "+$15,012.39",
-          "positive": true
+          "value": "279 ms",
+          "positive": false,
+          "delta": "-11.7%"
         }
       ],
       "tabs": [
@@ -10455,6 +15704,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Portfolio",
         "Market Index"
       ]
+    },
+    "unitSpec": {
+      "kind": "duration_ms",
+      "label": "Latency (ms)",
+      "valueFormat": "duration",
+      "unit": "ms",
+      "sampleDisplay": "142 ms"
     }
   },
   {
@@ -10464,7 +15720,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Line Charts",
     "prismCategory": "Charts",
     "previewBlockId": "multi_line_chart",
-    "description": "ETF performance comparison (ETF Shares Vital, Vitainvest Core, iShares Tech Growth) — summary breakdown, left accent stripe",
+    "description": "ETF performance comparison — ETF Shares Vital (151.0K), Vitainvest Core (188.0K) · Unit: Volume (K/M) · line, accent bar",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": true,
@@ -10479,15 +15735,21 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "ETF Shares Vital",
-          "value": "$17,349.30"
+          "value": "151.0K",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
           "label": "Vitainvest Core",
-          "value": "$10,943.40"
+          "value": "188.0K",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
           "label": "iShares Tech Growth",
-          "value": "$3,935.10"
+          "value": "225.0K",
+          "delta": "-10.3%",
+          "positive": false
         }
       ],
       "series": [
@@ -10495,6 +15757,12 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Vitainvest Core",
         "iShares Tech Growth"
       ]
+    },
+    "unitSpec": {
+      "kind": "compact_count",
+      "label": "Volume (K/M)",
+      "valueFormat": "compact",
+      "sampleDisplay": "184.2K"
     }
   },
   {
@@ -10504,7 +15772,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Line Charts",
     "prismCategory": "Charts",
     "previewBlockId": "multi_line_chart",
-    "description": "ETF performance comparison (ETF Shares Vital, Vitainvest Core, iShares Tech Growth) — summary breakdown, left accent stripe (Layout #08)",
+    "description": "ETF performance comparison — ETF Shares Vital (€112.0K), Vitainvest Core (€135.0K) · Unit: EUR (€) · line, accent bar",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": true,
@@ -10519,15 +15787,21 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "ETF Shares Vital",
-          "value": "$17,349.30"
+          "value": "€112.0K",
+          "delta": "+5.4%",
+          "positive": true
         },
         {
           "label": "Vitainvest Core",
-          "value": "$10,943.40"
+          "value": "€135.0K",
+          "delta": "-8.9%",
+          "positive": false
         },
         {
           "label": "iShares Tech Growth",
-          "value": "$3,935.10"
+          "value": "€158.0K",
+          "delta": "+12.4%",
+          "positive": true
         }
       ],
       "series": [
@@ -10535,6 +15809,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Vitainvest Core",
         "iShares Tech Growth"
       ]
+    },
+    "unitSpec": {
+      "kind": "currency_eur",
+      "label": "EUR (€)",
+      "valueFormat": "currency",
+      "unit": "EUR",
+      "sampleDisplay": "€84.2K"
     }
   },
   {
@@ -10544,7 +15825,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Line Charts",
     "prismCategory": "Charts",
     "previewBlockId": "multi_line_chart",
-    "description": "ETF performance comparison (Compare asset) — badges, date picker",
+    "description": "ETF performance comparison — Compare asset (2,519 req/s) · Unit: Rate (req/s) · line, badge",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": true,
@@ -10554,11 +15835,16 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "line",
         "badge",
-        "date_picker"
+        "date_picker",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Compare asset"
+          "label": "Compare asset",
+          "value": "2,519 req/s",
+          "delta": "-7.5%",
+          "positive": false
         }
       ],
       "series": [
@@ -10566,6 +15852,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Vitainvest Core",
         "iShares Tech Growth"
       ]
+    },
+    "unitSpec": {
+      "kind": "throughput_rps",
+      "label": "Rate (req/s)",
+      "valueFormat": "integer",
+      "unit": "req/s",
+      "sampleDisplay": "3,840 req/s"
     }
   },
   {
@@ -10575,7 +15868,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Line Charts",
     "prismCategory": "Charts",
     "previewBlockId": "multi_line_chart",
-    "description": "Growth (MRR, Active subscribers, Net volume) — filter select",
+    "description": "Growth — MRR (494 GB), Active subscribers (565 GB) · Unit: Storage (GB) · select, line",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": true,
@@ -10584,26 +15877,42 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "traits": [
         "select",
         "line",
-        "multi_col"
+        "multi_col",
+        "action_button"
       ],
       "items": [
         {
           "label": "MRR",
-          "value": "$9.1K"
+          "value": "494 GB",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
           "label": "Active subscribers",
-          "value": "272"
+          "value": "565 GB",
+          "delta": "+13.1%",
+          "positive": true
         },
         {
           "label": "Net volume",
-          "value": "$10.5K"
+          "value": "636 GB",
+          "delta": "-4.0%",
+          "positive": false
         },
         {
           "label": "Churned revenue",
-          "value": "$0.8K"
+          "value": "707 GB",
+          "delta": "+7.5%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "storage_gb",
+      "label": "Storage (GB)",
+      "valueFormat": "compact",
+      "unit": "GB",
+      "sampleDisplay": "428 GB"
     }
   },
   {
@@ -10613,7 +15922,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Line Charts",
     "prismCategory": "Charts",
     "previewBlockId": "multi_line_chart",
-    "description": "Growth (MRR, Active subscribers, Net volume) — badges",
+    "description": "Growth — MRR (99.87%), Active subscribers (99.11%) · Unit: Uptime SLA (%) · line, badge",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": true,
@@ -10627,29 +15936,36 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "items": [
         {
           "label": "MRR",
-          "value": "$9.1K",
+          "value": "99.87%",
           "delta": "+12.1%",
           "positive": true
         },
         {
           "label": "Active subscribers",
-          "value": "272",
+          "value": "99.11%",
           "delta": "-4.2%",
           "positive": false
         },
         {
           "label": "Net volume",
-          "value": "$10.5K",
+          "value": "99.24%",
           "delta": "+2.9%",
           "positive": true
         },
         {
           "label": "Churned revenue",
-          "value": "$0.8K",
+          "value": "99.37%",
           "delta": "+5.3%",
           "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "sla_uptime",
+      "label": "Uptime SLA (%)",
+      "valueFormat": "percent",
+      "unit": "sla",
+      "sampleDisplay": "99.98%"
     }
   },
   {
@@ -10659,7 +15975,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Line Charts",
     "prismCategory": "Charts",
     "previewBlockId": "multi_line_chart",
-    "description": "Request Overview (, ) — hover tooltip sync",
+    "description": "Request Overview — Timeframe (86 pts), Throughput (95 pts) · Unit: Score (/100) · line, interactive tooltip",
     "defaultW": 6,
     "defaultH": 5,
     "hasCharts": true,
@@ -10667,14 +15983,22 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Request Overview",
       "traits": [
         "line",
-        "interactive_tooltip"
+        "interactive_tooltip",
+        "action_button",
+        "input"
       ],
       "items": [
         {
-          "label": "{xAxisLabel}"
+          "label": "Timeframe",
+          "value": "86 pts",
+          "delta": "-1.2%",
+          "positive": false
         },
         {
-          "label": "{yAxisLabel}"
+          "label": "Throughput",
+          "value": "95 pts",
+          "delta": "+4.7%",
+          "positive": true
         }
       ],
       "series": [
@@ -10682,6 +16006,13 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "Tile Requests",
         "Isoline Requests"
       ]
+    },
+    "unitSpec": {
+      "kind": "score_pts",
+      "label": "Score (/100)",
+      "valueFormat": "integer",
+      "unit": "pts",
+      "sampleDisplay": "86 pts"
     }
   },
   {
@@ -10691,7 +16022,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Dialogs",
     "prismCategory": "Layout",
     "previewBlockId": "dialog_confirm_card",
-    "description": "Transfer ownership (Confirm password, Transfer ownership, Open Dialog)",
+    "description": "Transfer ownership — Confirm password (Step 1), Transfer ownership (Step 2) · Unit: Workflow / UI · sort chevrons, dialog trigger",
     "defaultW": 5,
     "defaultH": 4,
     "hasCharts": false,
@@ -10699,22 +16030,44 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Transfer ownership",
       "subtext": "Are you sure you want to transfer the ownership of this workspace to",
       "traits": [
-        "input"
+        "input",
+        "sort_chevrons",
+        "dialog_trigger",
+        "dark_accent",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Confirm password"
+          "label": "Confirm password",
+          "value": "Step 1",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
-          "label": "Transfer ownership"
+          "label": "Transfer ownership",
+          "value": "Step 2",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
-          "label": "Open Dialog"
+          "label": "Open Dialog",
+          "value": "Step 3",
+          "delta": "-10.3%",
+          "positive": false
         },
         {
-          "label": "Password"
+          "label": "Password",
+          "value": "Step 4",
+          "delta": "+1.2%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Workflow / UI",
+      "valueFormat": "integer",
+      "sampleDisplay": "Interactive"
     }
   },
   {
@@ -10724,7 +16077,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Dialogs",
     "prismCategory": "Layout",
     "previewBlockId": "dialog_confirm_card",
-    "description": "Delete workspace (Confirm password, Delete workspace permanently, Open Dialog)",
+    "description": "Delete workspace — Confirm password (Step 1), Delete workspace permanently (Step 2) · Unit: Workflow / UI · sort chevrons, dialog trigger",
     "defaultW": 5,
     "defaultH": 4,
     "hasCharts": false,
@@ -10732,22 +16085,44 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Delete workspace",
       "subtext": "All workspace data will be permanently deleted. There is no coming",
       "traits": [
-        "input"
+        "input",
+        "sort_chevrons",
+        "dialog_trigger",
+        "dark_accent",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Confirm password"
+          "label": "Confirm password",
+          "value": "Step 1",
+          "delta": "+5.4%",
+          "positive": true
         },
         {
-          "label": "Delete workspace permanently"
+          "label": "Delete workspace permanently",
+          "value": "Step 2",
+          "delta": "-8.9%",
+          "positive": false
         },
         {
-          "label": "Open Dialog"
+          "label": "Open Dialog",
+          "value": "Step 3",
+          "delta": "+12.4%",
+          "positive": true
         },
         {
-          "label": "Password"
+          "label": "Password",
+          "value": "Step 4",
+          "delta": "+3.3%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Workflow / UI",
+      "valueFormat": "integer",
+      "sampleDisplay": "Interactive"
     }
   },
   {
@@ -10757,7 +16132,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Dialogs",
     "prismCategory": "Layout",
     "previewBlockId": "dialog_confirm_card",
-    "description": "Deactivate two-step authentication (Email, Confirm password, Deactivate)",
+    "description": "Deactivate two-step authentication — Email (Step 1), Confirm password (Step 2) · Unit: Workflow / UI · sort chevrons, dialog trigger",
     "defaultW": 5,
     "defaultH": 4,
     "hasCharts": false,
@@ -10765,22 +16140,43 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Deactivate two-step authentication",
       "subtext": "Enter your password to deactivate the two-step authentication login.",
       "traits": [
-        "input"
+        "input",
+        "sort_chevrons",
+        "dialog_trigger",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Email"
+          "label": "Email",
+          "value": "Step 1",
+          "delta": "-7.5%",
+          "positive": false
         },
         {
-          "label": "Confirm password"
+          "label": "Confirm password",
+          "value": "Step 2",
+          "delta": "+11.0%",
+          "positive": true
         },
         {
-          "label": "Deactivate"
+          "label": "Deactivate",
+          "value": "Step 3",
+          "delta": "+1.9%",
+          "positive": true
         },
         {
-          "label": "Open Dialog"
+          "label": "Open Dialog",
+          "value": "Step 4",
+          "delta": "-5.4%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Workflow / UI",
+      "valueFormat": "integer",
+      "sampleDisplay": "Interactive"
     }
   },
   {
@@ -10790,7 +16186,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Dialogs",
     "prismCategory": "Layout",
     "previewBlockId": "dialog_confirm_card",
-    "description": "Create workspace (Create Workspace, Set workspace to private, Open Dialog) — toggle switch",
+    "description": "Create workspace — Create Workspace (Step 1), Set workspace to private (Step 2) · Unit: Workflow / UI · switch, sort chevrons",
     "defaultW": 5,
     "defaultH": 4,
     "hasCharts": false,
@@ -10799,22 +16195,44 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Workspaces are shared environments where teams can connect to data",
       "traits": [
         "switch",
-        "input"
+        "input",
+        "sort_chevrons",
+        "dialog_trigger",
+        "muted_card",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Create Workspace"
+          "label": "Create Workspace",
+          "value": "Step 1",
+          "delta": "+9.6%",
+          "positive": true
         },
         {
-          "label": "Set workspace to private"
+          "label": "Set workspace to private",
+          "value": "Step 2",
+          "delta": "+13.1%",
+          "positive": true
         },
         {
-          "label": "Open Dialog"
+          "label": "Open Dialog",
+          "value": "Step 3",
+          "delta": "-4.0%",
+          "positive": false
         },
         {
-          "label": "My workspace"
+          "label": "My workspace",
+          "value": "Step 4",
+          "delta": "+7.5%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Workflow / UI",
+      "valueFormat": "integer",
+      "sampleDisplay": "Interactive"
     }
   },
   {
@@ -10824,7 +16242,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Dialogs",
     "prismCategory": "Layout",
     "previewBlockId": "dialog_confirm_card",
-    "description": "Invite members (Max Miller, Lena Wave, Emma Ross) — badges",
+    "description": "Invite members — Max Miller (Step 1), Lena Wave (Step 2) · Unit: Workflow / UI · badge, sort chevrons",
     "defaultW": 5,
     "defaultH": 4,
     "hasCharts": false,
@@ -10833,22 +16251,34 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Add new team members to your workspace. Please consider your",
       "traits": [
         "input",
-        "badge"
+        "badge",
+        "sort_chevrons",
+        "dialog_trigger",
+        "action_button"
       ],
       "items": [
         {
           "label": "Max Miller",
-          "delta": "member"
+          "delta": "member",
+          "value": "Step 1"
         },
         {
           "label": "Lena Wave",
-          "delta": "member"
+          "delta": "member",
+          "value": "Step 2"
         },
         {
           "label": "Emma Ross",
-          "delta": "member"
+          "delta": "member",
+          "value": "Step 3"
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Workflow / UI",
+      "valueFormat": "integer",
+      "sampleDisplay": "Interactive"
     }
   },
   {
@@ -10858,29 +16288,50 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Dialogs",
     "prismCategory": "Layout",
     "previewBlockId": "dialog_confirm_card",
-    "description": "Add application (Connect, Choose a connection, postgres_live) — filter select",
+    "description": "Add application — Connect (Step 1), Choose a connection (Step 2) · Unit: Workflow / UI · select, sort chevrons",
     "defaultW": 5,
     "defaultH": 4,
     "hasCharts": false,
     "variant": {
       "heading": "Add application",
       "traits": [
-        "select"
+        "select",
+        "sort_chevrons",
+        "dialog_trigger",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Connect"
+          "label": "Connect",
+          "value": "Step 1",
+          "delta": "-1.2%",
+          "positive": false
         },
         {
-          "label": "Choose a connection"
+          "label": "Choose a connection",
+          "value": "Step 2",
+          "delta": "+4.7%",
+          "positive": true
         },
         {
-          "label": "postgres_live"
+          "label": "postgres_live",
+          "value": "Step 3",
+          "delta": "+8.2%",
+          "positive": true
         },
         {
-          "label": "postgres_test"
+          "label": "postgres_test",
+          "value": "Step 4",
+          "delta": "-11.7%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Workflow / UI",
+      "valueFormat": "integer",
+      "sampleDisplay": "Interactive"
     }
   },
   {
@@ -10890,7 +16341,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Dialogs",
     "prismCategory": "Layout",
     "previewBlockId": "dialog_confirm_card",
-    "description": "Create saved query (Name, Description, Create)",
+    "description": "Create saved query — Name (Step 1), Description (Step 2) · Unit: Workflow / UI · textarea, sort chevrons",
     "defaultW": 5,
     "defaultH": 4,
     "hasCharts": false,
@@ -10899,22 +16350,43 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "subtext": "Create a new saved query to easily access and reuse your frequently",
       "traits": [
         "input",
-        "textarea"
+        "textarea",
+        "sort_chevrons",
+        "dialog_trigger",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Name"
+          "label": "Name",
+          "value": "Step 1",
+          "delta": "+3.3%",
+          "positive": true
         },
         {
-          "label": "Description"
+          "label": "Description",
+          "value": "Step 2",
+          "delta": "+6.8%",
+          "positive": true
         },
         {
-          "label": "Create"
+          "label": "Create",
+          "value": "Step 3",
+          "delta": "-10.3%",
+          "positive": false
         },
         {
-          "label": "Open Dialog"
+          "label": "Open Dialog",
+          "value": "Step 4",
+          "delta": "+1.2%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Workflow / UI",
+      "valueFormat": "integer",
+      "sampleDisplay": "Interactive"
     }
   },
   {
@@ -10924,7 +16396,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Dialogs",
     "prismCategory": "Layout",
     "previewBlockId": "dialog_confirm_card",
-    "description": "Plan Your Dream Vacation (Inspiration Photo, Start Planning, Open Dialog)",
+    "description": "Plan Your Dream Vacation — Inspiration Photo (Step 1), Start Planning (Step 2) · Unit: Workflow / UI · sort chevrons, dialog trigger",
     "defaultW": 5,
     "defaultH": 4,
     "hasCharts": false,
@@ -10932,22 +16404,43 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
       "heading": "Plan Your Dream Vacation",
       "subtext": "Start your journey by creating a new travel plan. Enter your",
       "traits": [
-        "input"
+        "input",
+        "sort_chevrons",
+        "dialog_trigger",
+        "action_button"
       ],
       "items": [
         {
-          "label": "Inspiration Photo"
+          "label": "Inspiration Photo",
+          "value": "Step 1",
+          "delta": "+5.4%",
+          "positive": true
         },
         {
-          "label": "Start Planning"
+          "label": "Start Planning",
+          "value": "Step 2",
+          "delta": "-8.9%",
+          "positive": false
         },
         {
-          "label": "Open Dialog"
+          "label": "Open Dialog",
+          "value": "Step 3",
+          "delta": "+12.4%",
+          "positive": true
         },
         {
-          "label": "e.g., Paris, France"
+          "label": "e.g., Paris, France",
+          "value": "Step 4",
+          "delta": "+3.3%",
+          "positive": true
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Workflow / UI",
+      "valueFormat": "integer",
+      "sampleDisplay": "Interactive"
     }
   },
   {
@@ -10957,7 +16450,7 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
     "categoryName": "Dialogs",
     "prismCategory": "Layout",
     "previewBlockId": "dialog_confirm_card",
-    "description": "Ticket Information (First Notice of Loss, Policy Service, Claims Status) — filter select, inline callout",
+    "description": "Ticket Information — First Notice of Loss (Step 1), Policy Service (Step 2) · Unit: Workflow / UI · select, textarea",
     "defaultW": 5,
     "defaultH": 4,
     "hasCharts": false,
@@ -10970,26 +16463,43 @@ export const OFFICIAL_TREMOR_BLOCKS: OfficialTremorBlockMeta[] = [
         "radio",
         "drawer",
         "callout",
-        "multi_col"
+        "multi_col",
+        "numbered_pages",
+        "dialog_trigger",
+        "action_button"
       ],
       "items": [
         {
           "label": "First Notice of Loss",
-          "value": "fnol"
+          "value": "Step 1",
+          "delta": "-7.5%",
+          "positive": false
         },
         {
           "label": "Policy Service",
-          "value": "policy"
+          "value": "Step 2",
+          "delta": "+11.0%",
+          "positive": true
         },
         {
           "label": "Claims Status",
-          "value": "claims"
+          "value": "Step 3",
+          "delta": "+1.9%",
+          "positive": true
         },
         {
           "label": "Emergency",
-          "value": "emergency"
+          "value": "Step 4",
+          "delta": "-5.4%",
+          "positive": false
         }
       ]
+    },
+    "unitSpec": {
+      "kind": "status_label",
+      "label": "Workflow / UI",
+      "valueFormat": "integer",
+      "sampleDisplay": "Interactive"
     }
   }
 ];

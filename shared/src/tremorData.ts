@@ -295,6 +295,9 @@ export function resolveTremorBlockData(
   rows: Record<string, unknown>[] = []
 ): ResolvedTremorData {
   const previewId = resolvePreviewBlockId(widget.blockId);
+  const unitSpec =
+    getOfficialTremorBlock(widget.blockId)?.unitSpec ??
+    getTremorBlockMeta(widget.blockId)?.unitSpec;
   const effectiveRows = widget.inlineData && widget.inlineData.length > 0 ? widget.inlineData : rows;
   const hasExplicitMetric =
     widget.value !== undefined ||
@@ -307,11 +310,18 @@ export function resolveTremorBlockData(
   const schema = inferRowSchema(effectiveRows, widget);
   const primaryNumKey = schema.numericKeys[0] || 'value';
   const secondaryNumKey = schema.numericKeys[1];
+  const inferredColFormat =
+    effectiveRows.length > 0 ? inferColumnFormat(primaryNumKey, effectiveRows, undefined) : undefined;
   const resolvedFormat =
     widget.format ||
-    (effectiveRows.length > 0
-      ? inferColumnFormat(primaryNumKey, effectiveRows, undefined)
-      : pickFormatByTitle(widget.title));
+    inferredColFormat ||
+    (effectiveRows.length > 0 ? pickFormatByTitle(widget.title) : unitSpec?.valueFormat || pickFormatByTitle(widget.title));
+  const resolvedUnit =
+    widget.unit !== undefined
+      ? widget.unit
+      : effectiveRows.length > 0
+        ? undefined
+        : unitSpec?.unit;
 
   // Extract primary numeric series from rows
   const rowNumericSeries = effectiveRows
@@ -319,7 +329,7 @@ export function resolveTremorBlockData(
     .filter((n): n is number => n !== null);
 
   // Compute KPI value
-  let rawKpiValue: number | string = widget.value ?? '$4.86M';
+  let rawKpiValue: number | string = widget.value ?? unitSpec?.sampleDisplay ?? '$4.86M';
   if (widget.value === undefined && rowNumericSeries.length > 0) {
     const isRate =
       resolvedFormat === 'percent' ||
@@ -333,10 +343,10 @@ export function resolveTremorBlockData(
   const numericKpiVal = typeof rawKpiValue === 'number' ? rawKpiValue : coerceNumericValue(rawKpiValue);
   const formattedKpiValue =
     typeof rawKpiValue === 'number'
-      ? formatMetricValue(rawKpiValue, resolvedFormat, widget.unit)
+      ? formatMetricValue(rawKpiValue, resolvedFormat, resolvedUnit)
       : hasLiveData
         ? String(rawKpiValue)
-        : '$4.86M';
+        : unitSpec?.sampleDisplay ?? '$4.86M';
 
   // Compute delta
   let delta = widget.delta ?? 18.4;
@@ -366,7 +376,7 @@ export function resolveTremorBlockData(
   let targetText = widget.subtitle || 'Target $5.0M';
   if (widget.target && numericKpiVal !== null && widget.target > 0) {
     progressPct = Math.max(0, Math.min(100, Math.round((numericKpiVal / widget.target) * 100)));
-    targetText = widget.comparisonLabel || `Target ${formatMetricValue(widget.target, resolvedFormat, widget.unit)}`;
+    targetText = widget.comparisonLabel || `Target ${formatMetricValue(widget.target, resolvedFormat, resolvedUnit)}`;
   } else if (numericKpiVal !== null && resolvedFormat === 'percent' && numericKpiVal >= 0 && numericKpiVal <= 100) {
     progressPct = Math.round(numericKpiVal);
     targetText = widget.comparisonLabel || widget.subtitle || 'Attainment vs 100% benchmark';
@@ -428,7 +438,7 @@ export function resolveTremorBlockData(
       ? aggregatedCats.slice(0, 6).map((c) => ({
           name: c.label,
           value: Math.max(0, c.value),
-          displayValue: formatMetricValue(c.value, resolvedFormat, widget.unit),
+          displayValue: formatMetricValue(c.value, resolvedFormat, resolvedUnit),
         }))
       : [
           { name: 'Organic Search', value: 184000, displayValue: '$184K' },
@@ -446,7 +456,7 @@ export function resolveTremorBlockData(
             value: Math.max(0, c.value),
             display: `${Math.round((Math.max(0, c.value) / donutTotal) * 100)}%`,
           })),
-          totalLabel: formatMetricValue(donutTotal, resolvedFormat, widget.unit),
+          totalLabel: formatMetricValue(donutTotal, resolvedFormat, resolvedUnit),
         }
       : {
           items: [
@@ -496,7 +506,7 @@ export function resolveTremorBlockData(
           return {
             label: String(r[schema.labelKey] ?? `Item ${idx + 1}`),
             valuePct: pct,
-            valueLabel: formatMetricValue(val, resolvedFormat, widget.unit),
+            valueLabel: formatMetricValue(val, resolvedFormat, resolvedUnit),
             tone,
           };
         })
@@ -517,7 +527,7 @@ export function resolveTremorBlockData(
             (k) => k !== schema.labelKey && k !== schema.statusKey && typeof r[k] === 'string'
           );
           if (secondStrKey) metaParts.push(String(r[secondStrKey]));
-          if (numVal !== null) metaParts.push(formatMetricValue(numVal, resolvedFormat, widget.unit));
+          if (numVal !== null) metaParts.push(formatMetricValue(numVal, resolvedFormat, resolvedUnit));
           const rawStatus = schema.statusKey ? String(r[schema.statusKey] ?? '') : '';
           const status = rawStatus || (numVal !== null && numVal >= 0 ? 'Active' : 'Tracked');
           const isPositive = !/risk|critical|down|fail|degraded|offline|pending|churn/i.test(status);
@@ -628,16 +638,22 @@ export function resolveTremorBlockData(
           const ok = !/degraded|risk|warn|critical|offline|fail|pending/i.test(rawStatus);
           return {
             name,
-            metric: numVal !== null ? formatMetricValue(numVal, resolvedFormat, widget.unit) : '—',
+            metric: numVal !== null ? formatMetricValue(numVal, resolvedFormat, resolvedUnit) : '—',
             status: rawStatus || (ok ? 'Operational' : 'Degraded'),
             ok,
           };
         })
-      : [
-          { name: 'Payments API', metric: '99.99%', status: 'Operational', ok: true },
-          { name: 'Auth Gateway', metric: '99.98%', status: 'Operational', ok: true },
-          { name: 'Webhooks Queue', metric: '99.71%', status: 'Degraded', ok: false },
-        ];
+      : unitSpec?.kind === 'duration_ms'
+        ? [
+            { name: 'Payments API', metric: '42 ms', status: 'Operational', ok: true },
+            { name: 'Auth Gateway', metric: '68 ms', status: 'Operational', ok: true },
+            { name: 'Webhooks Queue', metric: '186 ms', status: 'Degraded', ok: false },
+          ]
+        : [
+            { name: 'Payments API', metric: '99.99%', status: 'Operational', ok: true },
+            { name: 'Auth Gateway', metric: '99.98%', status: 'Operational', ok: true },
+            { name: 'Webhooks Queue', metric: '99.71%', status: 'Degraded', ok: false },
+          ];
 
   const accounts =
     effectiveRows.length > 0
@@ -693,7 +709,7 @@ export function resolveTremorBlockData(
       valuePct: deltaBarVal,
       isIncreasePositive: true,
       label: widget.subtitle || (hasLiveData ? `${humanizeColumnLabel(primaryNumKey)} variance` : 'Net Margin Variance'),
-      formattedValue: hasLiveData ? formattedKpiValue : '24.8%',
+      formattedValue: hasLiveData ? formattedKpiValue : unitSpec?.sampleDisplay ?? '24.8%',
       deltaText: hasLiveData ? deltaText : '+2.8 pts vs plan',
     },
     markerBar: {
@@ -702,7 +718,7 @@ export function resolveTremorBlockData(
       maxPct: 80,
       label: widget.subtitle || (hasLiveData ? `${humanizeColumnLabel(primaryNumKey)} band` : 'Target Range'),
       badgeText: (hasLiveData ? markerValPct : 68) >= 55 ? 'In target band' : 'Below band',
-      formattedValue: hasLiveData ? formattedKpiValue : '68 NPS',
+      formattedValue: hasLiveData ? formattedKpiValue : unitSpec?.sampleDisplay ?? '68 pts',
     },
     progressCircle: {
       pct: hasLiveData ? progressPct : 84,
@@ -710,7 +726,7 @@ export function resolveTremorBlockData(
       subtitle: widget.subtitle || targetText || '$4.2M closed of $5.0M target',
     },
     revenueArea: {
-      formattedValue: hasLiveData ? formattedKpiValue : '$397K',
+      formattedValue: hasLiveData ? formattedKpiValue : unitSpec?.sampleDisplay ?? '$397K',
       deltaText: hasLiveData ? deltaText : '+14.2%',
       isPositiveDelta,
       series: rowNumericSeries.length >= 2 ? rowNumericSeries.slice(0, 18) : [236, 266, 297, 332, 364, 397],

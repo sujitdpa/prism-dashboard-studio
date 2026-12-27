@@ -1,3 +1,4 @@
+import type { ValueFormat } from './schema.js';
 import { OFFICIAL_TREMOR_BLOCK_ID_SET } from './tremorOfficialCatalog.js';
 
 export type TremorCatalogCategory =
@@ -10,6 +11,49 @@ export type TremorCatalogCategory =
   | 'Controls'
   | 'Layout';
 
+export type TremorUnitKind =
+  | 'currency_usd'
+  | 'currency_eur'
+  | 'currency_gbp'
+  | 'percent'
+  | 'sla_uptime'
+  | 'compact_count'
+  | 'integer_count'
+  | 'duration_ms'
+  | 'duration_time'
+  | 'throughput_rps'
+  | 'storage_gb'
+  | 'score_pts'
+  | 'multiplier_x'
+  | 'seats_quota'
+  | 'status_label';
+
+export interface TremorUnitSpec {
+  kind: TremorUnitKind;
+  label: string;
+  valueFormat: ValueFormat;
+  unit?: string;
+  sampleDisplay: string;
+}
+
+export const TREMOR_UNIT_PROFILES: Record<TremorUnitKind, TremorUnitSpec> = {
+  currency_usd: { kind: 'currency_usd', label: 'USD ($)', valueFormat: 'currency', unit: 'USD', sampleDisplay: '$128.4K' },
+  currency_eur: { kind: 'currency_eur', label: 'EUR (€)', valueFormat: 'currency', unit: 'EUR', sampleDisplay: '€84.2K' },
+  currency_gbp: { kind: 'currency_gbp', label: 'GBP (£)', valueFormat: 'currency', unit: 'GBP', sampleDisplay: '£64.5K' },
+  percent: { kind: 'percent', label: 'Percent (%)', valueFormat: 'percent', sampleDisplay: '78.4%' },
+  sla_uptime: { kind: 'sla_uptime', label: 'Uptime SLA (%)', valueFormat: 'percent', unit: 'sla', sampleDisplay: '99.98%' },
+  compact_count: { kind: 'compact_count', label: 'Volume (K/M)', valueFormat: 'compact', sampleDisplay: '184.2K' },
+  integer_count: { kind: 'integer_count', label: 'Count (#)', valueFormat: 'integer', unit: 'items', sampleDisplay: '1,248' },
+  duration_ms: { kind: 'duration_ms', label: 'Latency (ms)', valueFormat: 'duration', unit: 'ms', sampleDisplay: '142 ms' },
+  duration_time: { kind: 'duration_time', label: 'Duration (m/h)', valueFormat: 'duration', sampleDisplay: '4.2m' },
+  throughput_rps: { kind: 'throughput_rps', label: 'Rate (req/s)', valueFormat: 'integer', unit: 'req/s', sampleDisplay: '3,840 req/s' },
+  storage_gb: { kind: 'storage_gb', label: 'Storage (GB)', valueFormat: 'compact', unit: 'GB', sampleDisplay: '428 GB' },
+  score_pts: { kind: 'score_pts', label: 'Score (/100)', valueFormat: 'integer', unit: 'pts', sampleDisplay: '86 pts' },
+  multiplier_x: { kind: 'multiplier_x', label: 'Multiplier (x)', valueFormat: 'number', unit: 'x', sampleDisplay: '3.4x' },
+  seats_quota: { kind: 'seats_quota', label: 'Seats (#)', valueFormat: 'integer', unit: 'seats', sampleDisplay: '18 seats' },
+  status_label: { kind: 'status_label', label: 'Workflow / UI', valueFormat: 'integer', sampleDisplay: 'Configured' },
+};
+
 export interface TremorBlockMeta {
   id: string;
   name: string;
@@ -18,6 +62,7 @@ export interface TremorBlockMeta {
   bestFor: string;
   defaultW: number;
   defaultH: number;
+  unitSpec: TremorUnitSpec;
 }
 
 /**
@@ -34,6 +79,7 @@ export const TREMOR_BLOCK_CATALOG: TremorBlockMeta[] = [
     bestFor: 'Revenue, ARR, sales targets, or any headline metric measured against a numeric goal',
     defaultW: 4,
     defaultH: 3,
+    unitSpec: { kind: 'currency_usd', label: 'USD ($)', valueFormat: 'currency', unit: 'USD', sampleDisplay: '$4.86M' },
   },
   {
     id: 'kpi_delta_bar_card',
@@ -43,6 +89,7 @@ export const TREMOR_BLOCK_CATALOG: TremorBlockMeta[] = [
     bestFor: 'Budget vs actual variance, margin drift, SLA delta, or over/under-target KPIs',
     defaultW: 4,
     defaultH: 3,
+    unitSpec: { kind: 'percent', label: 'Variance (%)', valueFormat: 'percent', sampleDisplay: '+8.4%' },
   },
   {
     id: 'kpi_marker_bar_card',
@@ -52,6 +99,7 @@ export const TREMOR_BLOCK_CATALOG: TremorBlockMeta[] = [
     bestFor: 'NPS score, utilization band, occupancy target range, or quality score thresholds',
     defaultW: 4,
     defaultH: 3,
+    unitSpec: { kind: 'score_pts', label: 'Score (pts)', valueFormat: 'integer', unit: 'pts', sampleDisplay: '82 pts' },
   },
   {
     id: 'progress_circle_goal',
@@ -61,6 +109,7 @@ export const TREMOR_BLOCK_CATALOG: TremorBlockMeta[] = [
     bestFor: 'Quota attainment, rollout completion %, OKR progress, or single-metric target rings',
     defaultW: 4,
     defaultH: 4,
+    unitSpec: { kind: 'percent', label: 'Attainment (%)', valueFormat: 'percent', sampleDisplay: '78%' },
   },
   {
     id: 'revenue_area_card',
@@ -70,6 +119,7 @@ export const TREMOR_BLOCK_CATALOG: TremorBlockMeta[] = [
     bestFor: 'Headline MRR/revenue/growth KPI paired with a smooth directional area trend',
     defaultW: 6,
     defaultH: 5,
+    unitSpec: { kind: 'currency_eur', label: 'EUR (€)', valueFormat: 'currency', unit: 'EUR', sampleDisplay: '€428.5K' },
   },
 
   // Charts (6)
@@ -81,6 +131,7 @@ export const TREMOR_BLOCK_CATALOG: TremorBlockMeta[] = [
     bestFor: 'Compact multi-metric sparkline scorecards, daily active trends, or executive pulse strips',
     defaultW: 6,
     defaultH: 3,
+    unitSpec: { kind: 'multiplier_x', label: 'Ratio (x)', valueFormat: 'number', unit: 'x', sampleDisplay: '3.8x' },
   },
   {
     id: 'combo_bar_line_card',
@@ -90,15 +141,17 @@ export const TREMOR_BLOCK_CATALOG: TremorBlockMeta[] = [
     bestFor: 'Volume + rate comparisons (revenue & margin %, orders & conversion %, traffic & bounce %)',
     defaultW: 8,
     defaultH: 5,
+    unitSpec: { kind: 'currency_usd', label: 'USD + %', valueFormat: 'currency', unit: 'USD', sampleDisplay: '$462K / 76%' },
   },
   {
     id: 'stacked_area_card',
     name: 'Stacked Area Composition',
     category: 'Charts',
-    description: 'Tremor stacked AreaChart illustrating revenue mix evolution over time.',
+    description: 'Tremor stacked AreaChart illustrating event and workload volume mix over time.',
     bestFor: 'Time-series composition mix (subscriptions vs usage vs services, cost layers over time)',
     defaultW: 8,
     defaultH: 5,
+    unitSpec: { kind: 'compact_count', label: 'Volume (K/M)', valueFormat: 'compact', sampleDisplay: '356K' },
   },
   {
     id: 'grouped_bar_chart',
@@ -108,15 +161,17 @@ export const TREMOR_BLOCK_CATALOG: TremorBlockMeta[] = [
     bestFor: 'Period-over-period comparisons (YoY, QoQ, actual vs prior period, team A vs B)',
     defaultW: 6,
     defaultH: 5,
+    unitSpec: { kind: 'currency_gbp', label: 'GBP (£)', valueFormat: 'currency', unit: 'GBP', sampleDisplay: '£184K' },
   },
   {
     id: 'multi_line_chart',
     name: 'Multi-Series Line Chart',
     category: 'Charts',
-    description: 'Clean Tremor LineChart tracking actual performance against benchmark and target.',
+    description: 'Clean Tremor LineChart tracking p95 API latency against SLO benchmark.',
     bestFor: 'Latency vs SLO, pacing vs target line, benchmark comparisons, or multi-metric trends',
     defaultW: 6,
     defaultH: 5,
+    unitSpec: { kind: 'duration_ms', label: 'Latency (ms)', valueFormat: 'duration', unit: 'ms', sampleDisplay: '142 ms' },
   },
   {
     id: 'donut_chart_legend',
@@ -126,6 +181,7 @@ export const TREMOR_BLOCK_CATALOG: TremorBlockMeta[] = [
     bestFor: 'Part-to-whole share breakdown across 3–6 categories (traffic, revenue, expense mix)',
     defaultW: 5,
     defaultH: 5,
+    unitSpec: { kind: 'percent', label: 'Share (%)', valueFormat: 'percent', sampleDisplay: '47%' },
   },
 
   // Monitoring (4)
@@ -137,33 +193,37 @@ export const TREMOR_BLOCK_CATALOG: TremorBlockMeta[] = [
     bestFor: 'Rolling 30-day uptime/SLA history, daily reliability, or pass/fail check streaks',
     defaultW: 8,
     defaultH: 4,
+    unitSpec: { kind: 'sla_uptime', label: 'Uptime SLA (%)', valueFormat: 'percent', unit: 'sla', sampleDisplay: '99.98%' },
   },
   {
     id: 'incident_sla_card',
     name: 'Multi-Service Incident Monitor',
     category: 'Monitoring',
-    description: 'Compact Tremor status monitoring block stacking uptime trackers per core service.',
+    description: 'Compact Tremor status monitoring block stacking response latency per core service.',
     bestFor: 'Service/cluster health lists, live status pages, operational endpoint monitoring',
     defaultW: 6,
     defaultH: 4,
+    unitSpec: { kind: 'duration_ms', label: 'Latency (ms)', valueFormat: 'duration', unit: 'ms', sampleDisplay: '68 ms' },
   },
   {
     id: 'progress_bar_quota',
     name: 'Resource Utilization ProgressBar Stack',
     category: 'Monitoring',
-    description: 'Stacked Tremor ProgressBar meters tracking CPU, memory, and storage capacity.',
+    description: 'Stacked Tremor ProgressBar meters tracking compute, memory, and storage capacity.',
     bestFor: 'Capacity/resource utilization stacks (CPU, RAM, disk, seats, quota, budget spend)',
     defaultW: 5,
     defaultH: 4,
+    unitSpec: { kind: 'storage_gb', label: 'Storage (GB)', valueFormat: 'compact', unit: 'GB', sampleDisplay: '428 GB' },
   },
   {
     id: 'chart_tooltip_showcase',
     name: 'Custom Chart Tooltip Card',
     category: 'Monitoring',
-    description: 'Elevated Tremor floating tooltip pattern with color swatches, deltas, and tabular alignment.',
+    description: 'Elevated Tremor floating tooltip pattern with color swatches, deltas, and throughput alignment.',
     bestFor: 'Detailed point-in-time metric snapshot or drilldown callout card',
     defaultW: 4,
     defaultH: 4,
+    unitSpec: { kind: 'throughput_rps', label: 'Rate (req/s)', valueFormat: 'integer', unit: 'req/s', sampleDisplay: '3,840 req/s' },
   },
 
   // Breakdown (3)
@@ -175,6 +235,7 @@ export const TREMOR_BLOCK_CATALOG: TremorBlockMeta[] = [
     bestFor: 'Compact horizontal proportional mix with threshold marker (budget/cost/time split)',
     defaultW: 6,
     defaultH: 4,
+    unitSpec: { kind: 'percent', label: 'Mix (%)', valueFormat: 'percent', sampleDisplay: '52%' },
   },
   {
     id: 'ranked_bar_list',
@@ -184,15 +245,17 @@ export const TREMOR_BLOCK_CATALOG: TremorBlockMeta[] = [
     bestFor: 'Ranked top-N lists (channels, pages, products, departments, referrers, contributors)',
     defaultW: 5,
     defaultH: 5,
+    unitSpec: { kind: 'compact_count', label: 'Sessions (K/M)', valueFormat: 'compact', sampleDisplay: '184.2K' },
   },
   {
     id: 'grid_list_workspaces',
     name: 'Workspace Grid List',
     category: 'Breakdown',
-    description: 'Responsive Tremor Grid List cards displaying accounts, regions, and active status pills.',
+    description: 'Responsive Tremor Grid List cards displaying accounts, regions, and active seat quotas.',
     bestFor: 'Card-grid directory of workspaces, accounts, branches, stores, clinics, or cohorts',
     defaultW: 8,
     defaultH: 4,
+    unitSpec: { kind: 'seats_quota', label: 'Seats (#)', valueFormat: 'integer', unit: 'seats', sampleDisplay: '24 seats' },
   },
 
   // Narrative (4)
@@ -204,6 +267,7 @@ export const TREMOR_BLOCK_CATALOG: TremorBlockMeta[] = [
     bestFor: 'Executive insight summary, anomaly callouts, risk warnings, or recommended next actions',
     defaultW: 6,
     defaultH: 4,
+    unitSpec: { kind: 'duration_time', label: 'MTTR (m)', valueFormat: 'duration', sampleDisplay: '4.2m' },
   },
   {
     id: 'announcement_banner',
@@ -213,6 +277,7 @@ export const TREMOR_BLOCK_CATALOG: TremorBlockMeta[] = [
     bestFor: 'Full-width status notices, maintenance windows, rollout alerts, or board highlights',
     defaultW: 12,
     defaultH: 3,
+    unitSpec: { kind: 'status_label', label: 'Notice', valueFormat: 'integer', sampleDisplay: 'v2.4 Live' },
   },
   {
     id: 'onboarding_feed',
@@ -222,6 +287,7 @@ export const TREMOR_BLOCK_CATALOG: TremorBlockMeta[] = [
     bestFor: 'Activation checklists, action-plan steps, rollout readiness, or milestone trackers',
     defaultW: 6,
     defaultH: 5,
+    unitSpec: { kind: 'integer_count', label: 'Steps (#)', valueFormat: 'integer', unit: 'steps', sampleDisplay: '4 / 5 steps' },
   },
   {
     id: 'empty_state_card',
@@ -231,6 +297,7 @@ export const TREMOR_BLOCK_CATALOG: TremorBlockMeta[] = [
     bestFor: 'Zero-alert / pending setup sections prompting next user action',
     defaultW: 6,
     defaultH: 4,
+    unitSpec: { kind: 'integer_count', label: 'Records (#)', valueFormat: 'integer', unit: 'rows', sampleDisplay: '0 rows' },
   },
 
   // Tables (3)
@@ -242,6 +309,7 @@ export const TREMOR_BLOCK_CATALOG: TremorBlockMeta[] = [
     bestFor: 'Clean invoice/transaction/account ledger tables with right-aligned numbers & status pills',
     defaultW: 12,
     defaultH: 5,
+    unitSpec: { kind: 'currency_usd', label: 'USD ($)', valueFormat: 'currency', unit: 'USD', sampleDisplay: '$3,509.00' },
   },
   {
     id: 'table_actions_pagination',
@@ -251,15 +319,17 @@ export const TREMOR_BLOCK_CATALOG: TremorBlockMeta[] = [
     bestFor: 'Paginated record list controls or bulk-action table footer bar',
     defaultW: 12,
     defaultH: 3,
+    unitSpec: { kind: 'integer_count', label: 'Rows (#)', valueFormat: 'integer', unit: 'rows', sampleDisplay: '128 rows' },
   },
   {
     id: 'billing_usage_meter',
     name: 'Billing & Usage Quota Panel',
     category: 'Tables',
-    description: 'Tremor Billing & Usage summary pairing plan cost with metered consumption bars.',
+    description: 'Tremor Billing & Usage summary pairing plan cost with metered storage consumption.',
     bestFor: 'Subscription cost summary paired with metered usage / API quota bars',
     defaultW: 6,
     defaultH: 4,
+    unitSpec: { kind: 'storage_gb', label: 'Storage (GB)', valueFormat: 'compact', unit: 'GB', sampleDisplay: '680 GB' },
   },
 
   // Controls (4)
@@ -271,6 +341,7 @@ export const TREMOR_BLOCK_CATALOG: TremorBlockMeta[] = [
     bestFor: 'View-level search, segment, and timeframe control strip',
     defaultW: 12,
     defaultH: 3,
+    unitSpec: { kind: 'status_label', label: 'Filters', valueFormat: 'integer', sampleDisplay: '3 filters' },
   },
   {
     id: 'badges_showcase',
@@ -280,6 +351,7 @@ export const TREMOR_BLOCK_CATALOG: TremorBlockMeta[] = [
     bestFor: 'Status legend / state pill reference card (Healthy, Watch, Critical, Live Sync)',
     defaultW: 4,
     defaultH: 4,
+    unitSpec: { kind: 'percent', label: 'Deltas (%)', valueFormat: 'percent', sampleDisplay: '+9.3%' },
   },
   {
     id: 'file_upload_dropzone',
@@ -289,6 +361,7 @@ export const TREMOR_BLOCK_CATALOG: TremorBlockMeta[] = [
     bestFor: 'Data ingestion / import workflow sections',
     defaultW: 6,
     defaultH: 4,
+    unitSpec: { kind: 'storage_gb', label: 'File Size (MB/GB)', valueFormat: 'compact', unit: 'MB', sampleDisplay: '24.5 MB' },
   },
   {
     id: 'account_access_card',
@@ -298,6 +371,7 @@ export const TREMOR_BLOCK_CATALOG: TremorBlockMeta[] = [
     bestFor: 'Stakeholders, owners, reviewers, or team RBAC roster cards',
     defaultW: 6,
     defaultH: 4,
+    unitSpec: { kind: 'seats_quota', label: 'Seats (#)', valueFormat: 'integer', unit: 'seats', sampleDisplay: '14 seats' },
   },
 
   // Layout (3)
@@ -309,6 +383,7 @@ export const TREMOR_BLOCK_CATALOG: TremorBlockMeta[] = [
     bestFor: 'Executive report header banner with sub-view tabs and export action',
     defaultW: 12,
     defaultH: 3,
+    unitSpec: { kind: 'status_label', label: 'Shell Layout', valueFormat: 'integer', sampleDisplay: '3 tabs' },
   },
   {
     id: 'pricing_tiers_card',
@@ -318,6 +393,7 @@ export const TREMOR_BLOCK_CATALOG: TremorBlockMeta[] = [
     bestFor: 'Plan/tier packaging, SaaS pricing comparison, or service-level tier cards',
     defaultW: 8,
     defaultH: 4,
+    unitSpec: { kind: 'currency_usd', label: 'USD / mo', valueFormat: 'currency', unit: 'USD', sampleDisplay: '$29/mo' },
   },
   {
     id: 'dialog_confirm_card',
@@ -327,6 +403,7 @@ export const TREMOR_BLOCK_CATALOG: TremorBlockMeta[] = [
     bestFor: 'Governance/approval action card or destructive-action confirmation preview',
     defaultW: 4,
     defaultH: 4,
+    unitSpec: { kind: 'status_label', label: 'Action Modal', valueFormat: 'integer', sampleDisplay: 'Confirm' },
   },
 ];
 

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Code2, Loader2, Plus, Search, Sparkles, X } from 'lucide-react';
 import {
+  getTremorBlockMeta,
   OFFICIAL_TREMOR_BLOCKS,
   OFFICIAL_TREMOR_CATEGORIES,
   type OfficialTremorBlockMeta,
@@ -95,7 +96,8 @@ export const TremorBlocksModal: React.FC<TremorBlocksModalProps> = ({
     const q = query.trim().toLowerCase();
     return TREMOR_BLOCKS.filter((b) => {
       if (q) {
-        const hay = `${b.name} ${b.category} ${b.description}`.toLowerCase();
+        const unitMeta = getTremorBlockMeta(b.id)?.unitSpec;
+        const hay = `${b.name} ${b.category} ${b.description} ${unitMeta?.label ?? ''} ${unitMeta?.sampleDisplay ?? ''}`.toLowerCase();
         return hay.includes(q);
       }
       return coreCategory === 'All' ? true : b.category === coreCategory;
@@ -106,7 +108,7 @@ export const TremorBlocksModal: React.FC<TremorBlocksModalProps> = ({
     const q = query.trim().toLowerCase();
     if (q) {
       return OFFICIAL_TREMOR_BLOCKS.filter((b) => {
-        const hay = `${b.id} ${b.name} ${b.categoryName} ${b.prismCategory} ${b.description}`.toLowerCase();
+        const hay = `${b.id} ${b.name} ${b.categoryName} ${b.prismCategory} ${b.description} ${b.unitSpec.label} ${b.unitSpec.sampleDisplay}`.toLowerCase();
         return hay.includes(q);
       });
     }
@@ -127,6 +129,7 @@ export const TremorBlocksModal: React.FC<TremorBlocksModalProps> = ({
 
   const handleAddCore = (block: TremorBlockTemplate) => {
     const size = getTremorBlockGridSize(block);
+    const unitMeta = getTremorBlockMeta(block.id)?.unitSpec;
     onAddWidget(
       {
         type: 'tremor_block',
@@ -134,6 +137,7 @@ export const TremorBlocksModal: React.FC<TremorBlocksModalProps> = ({
         subtitle: block.description,
         blockId: block.id,
         category: block.category,
+        ...(unitMeta ? { format: unitMeta.valueFormat, ...(unitMeta.unit ? { unit: unitMeta.unit } : {}) } : {}),
       },
       size.w,
       size.h
@@ -149,6 +153,8 @@ export const TremorBlocksModal: React.FC<TremorBlocksModalProps> = ({
         subtitle: block.description,
         blockId: block.id,
         category: block.prismCategory,
+        format: block.unitSpec.valueFormat,
+        ...(block.unitSpec.unit ? { unit: block.unitSpec.unit } : {}),
       },
       block.defaultW,
       block.defaultH
@@ -437,6 +443,7 @@ export const TremorBlocksModal: React.FC<TremorBlocksModalProps> = ({
                   {visibleCoreBlocks.map((block) => {
                     const showCode = Boolean(expandedCode[block.id]);
                     const isAdded = Boolean(addedIds[block.id]);
+                    const unitMeta = getTremorBlockMeta(block.id)?.unitSpec;
                     return (
                       <article
                         key={block.id}
@@ -448,12 +455,22 @@ export const TremorBlocksModal: React.FC<TremorBlocksModalProps> = ({
                       >
                         <div className="p-4">
                           <div className="mb-3">
-                            <span
-                              className="text-[10px] font-semibold uppercase tracking-wider"
-                              style={{ color: theme.colors.primary }}
-                            >
-                              {block.category}
-                            </span>
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span
+                                className="text-[10px] font-semibold uppercase tracking-wider"
+                                style={{ color: theme.colors.primary }}
+                              >
+                                {block.category}
+                              </span>
+                              {unitMeta && (
+                                <span
+                                  className="rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums"
+                                  style={{ backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}
+                                >
+                                  {unitMeta.label} · {unitMeta.sampleDisplay}
+                                </span>
+                              )}
+                            </div>
                             <h3 className="text-sm font-semibold leading-snug">{block.name}</h3>
                             <p className="mt-0.5 text-[11px]" style={{ color: theme.colors.textMuted }}>
                               {block.description}
@@ -553,13 +570,21 @@ export const TremorBlocksModal: React.FC<TremorBlocksModalProps> = ({
                     >
                       <div className="p-4">
                         <div className="mb-3 flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <span
-                              className="text-[10px] font-semibold uppercase tracking-wider"
-                              style={{ color: theme.colors.primary }}
-                            >
-                              {block.categoryName} · {block.id}
-                            </span>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span
+                                className="text-[10px] font-semibold uppercase tracking-wider"
+                                style={{ color: theme.colors.primary }}
+                              >
+                                {block.categoryName} · {block.id}
+                              </span>
+                              <span
+                                className="rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums"
+                                style={{ backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}
+                              >
+                                {block.unitSpec.label}
+                              </span>
+                            </div>
                             <h3 className="text-sm font-semibold leading-snug">{block.name}</h3>
                             <p className="mt-0.5 text-[11px]" style={{ color: theme.colors.textMuted }}>
                               {block.description}

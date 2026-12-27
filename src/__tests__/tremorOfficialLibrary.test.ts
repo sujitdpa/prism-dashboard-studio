@@ -2,12 +2,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  formatMetricValue,
   getDefaultWidgetSize,
   getOfficialTremorBlock,
   getVisualBandRank,
   OFFICIAL_TREMOR_BLOCKS,
   OFFICIAL_TREMOR_CATEGORIES,
+  resolveTremorBlockData,
   resolveTremorBlockId,
+  TREMOR_BLOCK_CATALOG,
   WidgetSpecSchema,
 } from '@shared/index.js';
 
@@ -104,5 +107,57 @@ describe('Official Tremor UI block library (323 templates across 28 categories)'
     expect(getOfficialTremorBlock('kpi-card-15')?.previewBlockId).toBe('progress_bar_quota');
     expect(getOfficialTremorBlock('donut-chart-01')?.previewBlockId).toBe('donut_chart_legend');
     expect(getOfficialTremorBlock('donut-chart-02')?.previewBlockId).toBe('progress_circle_goal');
+  });
+
+  it('gives every official and core template a unique visual signature and diverse unit formats', () => {
+    const byCategory = new Map<string, typeof OFFICIAL_TREMOR_BLOCKS>();
+    for (const block of OFFICIAL_TREMOR_BLOCKS) {
+      expect(block.unitSpec).toBeDefined();
+      expect(block.unitSpec.label.length).toBeGreaterThan(0);
+      expect(block.unitSpec.sampleDisplay.length).toBeGreaterThan(0);
+      const list = byCategory.get(block.categoryId) ?? [];
+      list.push(block);
+      byCategory.set(block.categoryId, list);
+    }
+
+    for (const [categoryId, blocks] of byCategory) {
+      const visualSigs = new Set(
+        blocks.map((b) =>
+          JSON.stringify({
+            p: b.previewBlockId,
+            u: b.unitSpec.kind,
+            h: b.variant?.heading ?? '',
+            s: b.variant?.subtext ?? '',
+            t: [...(b.variant?.traits ?? [])].sort(),
+            items: (b.variant?.items ?? []).map((i) => [i.label, i.value ?? '']),
+          }),
+        ),
+      );
+      expect(
+        visualSigs.size,
+        `expected 100% unique visual/unit signatures in ${categoryId}`,
+      ).toBe(blocks.length);
+    }
+
+    expect(new Set(byCategory.get('kpi-cards')?.map((b) => b.unitSpec.kind)).size).toBeGreaterThanOrEqual(10);
+    expect(new Set(byCategory.get('chart-tooltips')?.map((b) => b.unitSpec.kind)).size).toBeGreaterThanOrEqual(10);
+    expect(new Set(byCategory.get('table-pagination')?.map((b) => b.unitSpec.kind)).size).toBe(8);
+
+    // Core 32 blocks span diverse unit formats and resolve cleanly
+    expect(TREMOR_BLOCK_CATALOG.length).toBe(32);
+    const coreUnitKinds = new Set(TREMOR_BLOCK_CATALOG.map((b) => b.unitSpec.kind));
+    expect(coreUnitKinds.size).toBeGreaterThanOrEqual(11);
+
+    expect(formatMetricValue(142, 'duration', 'ms')).toBe('142 ms');
+    expect(formatMetricValue(84200, 'currency', 'EUR')).toBe('€84.2K');
+    expect(formatMetricValue(64500, 'currency', 'GBP')).toBe('£64.5K');
+    expect(formatMetricValue(99.98, 'percent', 'sla')).toBe('99.98%');
+    expect(formatMetricValue(3840, 'integer', 'req/s')).toBe('3,840 req/s');
+    expect(formatMetricValue(3.4, 'number', 'x')).toBe('3.4x');
+
+    const eurCard = resolveTremorBlockData({ blockId: 'revenue_area_card' }, []);
+    expect(eurCard.revenueArea.formattedValue).toBe('€428.5K');
+    const msLine = resolveTremorBlockData({ blockId: 'multi_line_chart' }, []);
+    expect(msLine.kpi.formattedValue).toBe('142 ms');
   });
 });

@@ -273,21 +273,50 @@ export function formatMetricValue(
   const num = Number(raw);
   if (!Number.isFinite(num)) return String(raw);
 
-  const suffix = unit && format !== 'currency' && format !== 'percent' ? ` ${unit}` : '';
+  const unitLower = unit?.trim().toLowerCase();
+  const isCurrencyUnit = unitLower === 'eur' || unitLower === '€' || unitLower === 'gbp' || unitLower === '£' || unitLower === 'usd' || unitLower === '$';
+  const currencySymbol =
+    unitLower === 'eur' || unitLower === '€'
+      ? '€'
+      : unitLower === 'gbp' || unitLower === '£'
+        ? '£'
+        : '$';
+  const currencyCode =
+    unitLower === 'eur' || unitLower === '€'
+      ? 'EUR'
+      : unitLower === 'gbp' || unitLower === '£'
+        ? 'GBP'
+        : 'USD';
+
+  const suffix =
+    unit &&
+    format !== 'currency' &&
+    format !== 'percent' &&
+    !(format === 'duration' && (unitLower === 'ms' || unitLower === 's')) &&
+    !isCurrencyUnit
+      ? unit.startsWith('/') || unit === 'x'
+        ? unit
+        : ` ${unit}`
+      : '';
+
   switch (format) {
     case 'currency': {
       const abs = Math.abs(num);
-      if (abs >= 1_000_000_000) return `${num < 0 ? '-' : ''}$${(abs / 1_000_000_000).toFixed(2)}B`;
-      if (abs >= 1_000_000) return `${num < 0 ? '-' : ''}$${(abs / 1_000_000).toFixed(2)}M`;
-      if (abs >= 10_000) return `${num < 0 ? '-' : ''}$${(abs / 1_000).toFixed(1)}K`;
+      if (abs >= 1_000_000_000) return `${num < 0 ? '-' : ''}${currencySymbol}${(abs / 1_000_000_000).toFixed(2)}B`;
+      if (abs >= 1_000_000) return `${num < 0 ? '-' : ''}${currencySymbol}${(abs / 1_000_000).toFixed(2)}M`;
+      if (abs >= 10_000) return `${num < 0 ? '-' : ''}${currencySymbol}${(abs / 1_000).toFixed(1)}K`;
       return new Intl.NumberFormat('en-US', {
         style: 'currency',
-        currency: 'USD',
+        currency: currencyCode,
         maximumFractionDigits: abs < 100 ? 2 : 0,
       }).format(num);
     }
-    case 'percent':
+    case 'percent': {
+      if (unitLower === 'sla' || (num > 98 && num < 100 && !Number.isInteger(num))) {
+        return `${num.toFixed(2)}%`;
+      }
       return `${num.toFixed(Math.abs(num) < 10 ? 1 : 0)}%`;
+    }
     case 'compact': {
       const abs = Math.abs(num);
       if (abs >= 1_000_000_000) return `${(num / 1_000_000_000).toFixed(2)}B${suffix}`;
@@ -298,6 +327,10 @@ export function formatMetricValue(
     case 'integer':
       return `${Math.round(num).toLocaleString('en-US')}${suffix}`;
     case 'duration':
+      if (unitLower === 'ms') {
+        if (Math.abs(num) >= 1000) return `${(num / 1000).toFixed(2)} s`;
+        return `${Math.round(num).toLocaleString('en-US')} ms`;
+      }
       if (num >= 3600) return `${(num / 3600).toFixed(1)}h`;
       if (num >= 60) return `${(num / 60).toFixed(1)}m`;
       return `${num.toFixed(1)}s`;
