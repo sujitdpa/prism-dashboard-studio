@@ -16,22 +16,7 @@ export type ShowcaseSector =
   | 'Supply Chain & Mobility'
   | 'Energy, Real Estate & Mfg'
   | 'Media, EdTech & Consumer'
-  | 'People, Legal & Public'
-  | 'Insurance & InsurTech'
-  | 'Telecom & 5G Networks'
-  | 'Aerospace & Defense'
-  | 'Automotive & Autonomous EV'
-  | 'AgriTech & Food Systems'
-  | 'Hospitality, Travel & Aviation'
-  | 'Construction, Mining & Infra'
-  | 'Pharmaceuticals & Biotech'
-  | 'Semiconductors & Hardware'
-  | 'Marketing, AdTech & Agencies'
-  | 'Crypto, Web3 & Capital Markets'
-  | 'Sports, Gaming & Esports'
-  | 'Climate Tech & Carbon Markets'
-  | 'Nonprofits, Grants & NGOs'
-  | 'Government, Civic & Smart Cities';
+  | 'People, Legal & Public';
 
 export const SHOWCASE_SECTORS: ShowcaseSector[] = [
   'B2B SaaS & Cloud',
@@ -44,21 +29,6 @@ export const SHOWCASE_SECTORS: ShowcaseSector[] = [
   'Energy, Real Estate & Mfg',
   'Media, EdTech & Consumer',
   'People, Legal & Public',
-  'Insurance & InsurTech',
-  'Telecom & 5G Networks',
-  'Aerospace & Defense',
-  'Automotive & Autonomous EV',
-  'AgriTech & Food Systems',
-  'Hospitality, Travel & Aviation',
-  'Construction, Mining & Infra',
-  'Pharmaceuticals & Biotech',
-  'Semiconductors & Hardware',
-  'Marketing, AdTech & Agencies',
-  'Crypto, Web3 & Capital Markets',
-  'Sports, Gaming & Esports',
-  'Climate Tech & Carbon Markets',
-  'Nonprofits, Grants & NGOs',
-  'Government, Civic & Smart Cities',
 ];
 
 export interface ShowcaseKpiDef {

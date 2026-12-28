@@ -760,7 +760,7 @@ export function App() {
             backgroundColor: theme.colors.primarySoft,
             color: theme.colors.primary,
           }}
-          title="5,000 Industry Dashboards Showcase (React + Vercel Ready)"
+          title="100 Best Industry Dashboards Showcase (React + Vercel Ready)"
         >
           <Sparkles className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">Showcase</span>
@@ -768,7 +768,7 @@ export function App() {
             className="rounded-full px-1.5 py-0.2 text-[10px] font-bold"
             style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}
           >
-            {SHOWCASE_DASHBOARDS.length.toLocaleString()}
+            {SHOWCASE_DASHBOARDS.length}
           </span>
         </button>
 

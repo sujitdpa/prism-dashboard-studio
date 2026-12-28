@@ -17,25 +17,25 @@ function gridsOverlap(
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
 
-describe('5,000 Multi-Industry Dashboards Showcase & Vercel / React Exporters', () => {
-  it('contains exactly 5,000 unique dashboards across 25 industry sectors (200 each)', () => {
-    expect(SHOWCASE_SECTORS.length).toBe(25);
-    expect(SHOWCASE_DASHBOARDS.length).toBe(5000);
+describe('100 Best Industry Dashboards Showcase & Vercel / React Exporters', () => {
+  it('contains exactly 100 unique deeply researched dashboards across 10 industry sectors (10 each)', () => {
+    expect(SHOWCASE_SECTORS.length).toBe(10);
+    expect(SHOWCASE_DASHBOARDS.length).toBe(100);
 
     const ids = new Set(SHOWCASE_DASHBOARDS.map((d) => d.id));
     const titles = new Set(SHOWCASE_DASHBOARDS.map((d) => d.title));
     const ranks = new Set(SHOWCASE_DASHBOARDS.map((d) => d.rank));
-    expect(ids.size).toBe(5000);
-    expect(titles.size).toBe(5000);
-    expect(ranks.size).toBe(5000);
+    expect(ids.size).toBe(100);
+    expect(titles.size).toBe(100);
+    expect(ranks.size).toBe(100);
 
     for (const sector of SHOWCASE_SECTORS) {
       const count = SHOWCASE_DASHBOARDS.filter((d) => d.sector === sector).length;
-      expect(count, `Sector "${sector}" should have 200 dashboards`).toBe(200);
+      expect(count, `Sector "${sector}" should have 10 dashboards`).toBe(10);
     }
   });
 
-  it('uses only verified official Tremor block IDs across all 5,000 curated combinations', () => {
+  it('uses only verified official Tremor block IDs across all 100 curated combinations', () => {
     const distinctBlocksUsed = new Set<string>();
 
     for (const entry of SHOWCASE_DASHBOARDS) {
@@ -56,15 +56,11 @@ describe('5,000 Multi-Industry Dashboards Showcase & Vercel / React Exporters', 
     }
 
     // Should exercise broad diversity across official Tremor categories
-    expect(distinctBlocksUsed.size).toBeGreaterThanOrEqual(100);
+    expect(distinctBlocksUsed.size).toBeGreaterThanOrEqual(75);
   });
 
-  it('builds schema-valid, non-overlapping multi-tab DashboardSpec instances across all 25 industries', () => {
-    // Check all 100 flagship dashboards + 10 sampled dashboards per sector across all 5,000 entries
-    const sampleSet = SHOWCASE_DASHBOARDS.filter((d, idx) => d.rank <= 100 || idx % 20 === 0);
-    expect(sampleSet.length).toBeGreaterThanOrEqual(340);
-
-    for (const entry of sampleSet) {
+  it('builds schema-valid, non-overlapping multi-tab DashboardSpec instances for every single one of the 100 dashboards', () => {
+    for (const entry of SHOWCASE_DASHBOARDS) {
       const spec = buildShowcaseDashboardSpec(entry);
       const parsed = DashboardSpecSchema.safeParse(spec);
       expect(parsed.success, `Schema validation failed for ${entry.id}: ${parsed.success ? '' : parsed.error.message}`).toBe(true);
@@ -89,17 +85,10 @@ describe('5,000 Multi-Industry Dashboards Showcase & Vercel / React Exporters', 
     }
   });
 
-  it('exports Vercel-deployable React ZIP and Next.js App Router Drop-In TSX bundles across flagship & expanded sectors', async () => {
-    const sampleEntries = [
-      SHOWCASE_DASHBOARDS[0],
-      SHOWCASE_DASHBOARDS[50],
-      SHOWCASE_DASHBOARDS.find((d) => d.sector === 'Insurance & InsurTech')!,
-      SHOWCASE_DASHBOARDS.find((d) => d.sector === 'Aerospace & Defense')!,
-      SHOWCASE_DASHBOARDS.find((d) => d.sector === 'Climate Tech & Carbon Markets')!,
-    ];
-
-    for (const entry of sampleEntries) {
-      const spec = buildShowcaseDashboardSpec(entry);
+  it('exports Vercel-deployable React ZIP and Next.js App Router Drop-In TSX bundles cleanly', async () => {
+    const sampleIds = ['saas_arr_ndr_cockpit', 'health_hospital_ed_capacity', 'ai_llm_gateway_latency_cost'];
+    for (const id of sampleIds) {
+      const spec = buildShowcaseDashboardSpec(id);
       const zip = await buildReactExportZip(spec);
       const files = Object.keys(zip.files);
 

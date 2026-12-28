@@ -226,10 +226,10 @@ export const BriefView: React.FC<BriefViewProps> = ({
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2 text-xs font-bold" style={{ color: 'var(--d-text)' }}>
                 <Layers className="h-4 w-4 shrink-0" style={{ color: 'var(--d-primary)' }} />
-                <span>5,000 Multi-Industry Dashboards Showcase · React + Vercel Ready</span>
+                <span>100 Best Industry Dashboards Showcase · React + Vercel Ready</span>
               </div>
               <p className="mt-0.5 text-[11px]" style={{ color: 'var(--d-text-secondary)' }}>
-                Explore 5,000 researched multi-template Tremor dashboards across 25 industries — open in Studio or download instant Vercel ZIP / Drop-In TSX bundles.
+                Explore 100 deeply researched multi-template Tremor dashboards across 10 industries — open in Studio or download instant Vercel ZIP / Drop-In TSX bundles.
               </p>
             </div>
             <button
@@ -241,7 +241,7 @@ export const BriefView: React.FC<BriefViewProps> = ({
                 color: 'var(--d-primary-text)',
               }}
             >
-              Browse 5,000 Dashboards
+              Browse 100 Dashboards
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
