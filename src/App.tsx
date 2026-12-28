@@ -55,7 +55,7 @@ import { tryParsePrismDashboardJson } from '@/lib/exporters/jsonCsv.js';
 import { dashboardStore, type SavedDashboardMeta } from '@/lib/store.js';
 import type { ActiveFilterValues } from '@/lib/filterEngine.js';
 import { reflowLayoutAfterDelete } from '@/lib/layoutReflow.js';
-import { BriefView } from '@/components/brief/BriefView.js';
+import { BriefView, type LandingScreen } from '@/components/brief/BriefView.js';
 import { PlanReviewView } from '@/components/plan/PlanReviewView.js';
 import { DashboardCanvas } from '@/components/studio/DashboardCanvas.js';
 import { FilterBar } from '@/components/studio/FilterBar.js';
@@ -81,6 +81,8 @@ const DEFAULT_BRIEF: DashboardBrief = {
 
 export function App() {
   const [stage, setStage] = useState<AppStage>('brief');
+  const [briefScreen, setBriefScreen] = useState<LandingScreen>('home');
+  const [briefViewKey, setBriefViewKey] = useState(0);
   const [mode, setMode] = useState<'live' | 'demo'>('demo');
   const [brief, setBrief] = useState<DashboardBrief>(DEFAULT_BRIEF);
   const [plan, setPlan] = useState<DashboardPlan | null>(null);
@@ -535,7 +537,11 @@ export function App() {
       <div className="flex items-center gap-2.5 min-w-0">
         <button
           type="button"
-          onClick={() => setStage('brief')}
+          onClick={() => {
+            setBriefScreen('home');
+            setBriefViewKey((k) => k + 1);
+            setStage('brief');
+          }}
           className="flex items-center gap-2 cursor-pointer"
         >
           <div
@@ -709,6 +715,8 @@ export function App() {
               type="button"
               onClick={() => {
                 setChatOpen(false);
+                setBriefScreen('home');
+                setBriefViewKey((k) => k + 1);
                 setStage('brief');
               }}
               className="hidden sm:inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium cursor-pointer"
@@ -828,7 +836,9 @@ export function App() {
 
       {stage === 'brief' && (
         <BriefView
+          key={briefViewKey}
           initialBrief={brief}
+          initialScreen={briefScreen}
           onSubmit={handleProposePlan}
           onRestoreDashboard={handleRestoreDashboard}
           onAnalyzeDataset={handleAnalyzeDataset}
@@ -843,7 +853,11 @@ export function App() {
         <PlanReviewView
           plan={plan}
           onChange={setPlan}
-          onBack={() => setStage('brief')}
+          onBack={() => {
+            setBriefScreen(uploadedDatasetProfile ? 'upload' : 'brief_form');
+            setBriefViewKey((k) => k + 1);
+            setStage('brief');
+          }}
           onGenerate={handleGenerate}
           loading={loading}
           error={error}
