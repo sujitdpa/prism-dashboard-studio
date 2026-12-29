@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Check,
   CheckCircle2,
+  ChevronDown,
   Code2,
   Download,
   FolderOpen,
@@ -9,9 +11,12 @@ import {
   Loader2,
   Lock,
   Monitor,
+  Palette,
   Plus,
   Redo2,
   Save,
+  Search,
+  SlidersHorizontal,
   Smartphone,
   Sparkles,
   Tablet,
@@ -60,6 +65,7 @@ import { PlanReviewView } from '@/components/plan/PlanReviewView.js';
 import { DashboardCanvas } from '@/components/studio/DashboardCanvas.js';
 import { FilterBar } from '@/components/studio/FilterBar.js';
 import { ChatSidebar } from '@/components/studio/ChatSidebar.js';
+import { CommandPaletteModal } from '@/components/studio/CommandPaletteModal.js';
 import { WidgetEditorModal } from '@/components/studio/WidgetEditorModal.js';
 import { WidgetLibraryDrawer } from '@/components/studio/WidgetLibraryDrawer.js';
 import { TremorBlocksModal } from '@/components/studio/TremorBlocksModal.js';
@@ -96,6 +102,11 @@ export function App() {
 
   const [editing, setEditing] = useState(true);
   const [chatOpen, setChatOpen] = useState(false);
+  const [rightPanelTab, setRightPanelTab] = useState<'copilot' | 'inspector'>('copilot');
+  const [selectedWidgetId, setSelectedWidgetId] = useState<string | null>(null);
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [viewMenuOpen, setViewMenuOpen] = useState(false);
+  const [addMenuOpen, setAddMenuOpen] = useState(false);
   const [previewMode, setPreviewMode] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [editingWidget, setEditingWidget] = useState<WidgetSpec | null>(null);
   const [showWidgetLibrary, setShowWidgetLibrary] = useState(false);
@@ -130,6 +141,7 @@ export function App() {
 
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const headerFileRef = useRef<HTMLInputElement | null>(null);
+  const headerControlsRef = useRef<HTMLDivElement | null>(null);
 
   const activeThemeId: ThemeId =
     spec?.themeId || plan?.recommendedTheme || (brief.preferredTheme !== 'auto' ? brief.preferredTheme : 'minimal_light');
@@ -149,6 +161,36 @@ export function App() {
       .then((h) => setMode(h.mode))
       .catch(() => setMode('demo'));
   }, []);
+
+  // Global Cmd+K / Ctrl+K shortcut for Command Palette + Escape to close header popovers
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setViewMenuOpen(false);
+        setAddMenuOpen(false);
+        setCmdOpen((v) => !v);
+      } else if (e.key === 'Escape') {
+        setViewMenuOpen(false);
+        setAddMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  // Close View / Add header popovers on outside click
+  useEffect(() => {
+    if (!viewMenuOpen && !addMenuOpen) return;
+    const onDocDown = (e: MouseEvent) => {
+      if (headerControlsRef.current && !headerControlsRef.current.contains(e.target as Node)) {
+        setViewMenuOpen(false);
+        setAddMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocDown);
+    return () => document.removeEventListener('mousedown', onDocDown);
+  }, [viewMenuOpen, addMenuOpen]);
 
   const refreshSaved = useCallback(() => {
     setSavedItems(dashboardStore.list());
@@ -528,21 +570,22 @@ export function App() {
 
   const renderGlobalHeader = () => (
     <header
-      className="no-print sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b px-4 backdrop-blur-md"
+      className="no-print sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b px-4 prism-glass-bar"
       style={{
         borderColor: theme.colors.border,
-        backgroundColor: `color-mix(in srgb, ${theme.colors.surface} 88%, transparent)`,
       }}
     >
+      {/* Left: Brand + Active Dashboard Title */}
       <div className="flex items-center gap-2.5 min-w-0">
         <button
           type="button"
           onClick={() => {
+            setChatOpen(false);
             setBriefScreen('home');
             setBriefViewKey((k) => k + 1);
             setStage('brief');
           }}
-          className="flex items-center gap-2 cursor-pointer"
+          className="flex items-center gap-2 cursor-pointer shrink-0"
         >
           <div
             className="flex h-7 w-7 items-center justify-center rounded-lg font-bold text-xs"
@@ -557,68 +600,64 @@ export function App() {
 
         {stage === 'studio' && spec && (
           <>
-            <span className="opacity-30">/</span>
-            <span className="truncate text-sm font-semibold" style={{ color: theme.colors.text }}>
+            <span className="hidden sm:inline opacity-30 shrink-0">/</span>
+            <span className="hidden sm:inline truncate text-sm font-semibold max-w-[180px] lg:max-w-[260px]" style={{ color: theme.colors.text }}>
               {spec.title}
             </span>
           </>
         )}
       </div>
 
-      <div className="flex items-center gap-2">
-        {stage === 'studio' && spec && (
+      {/* Center: Cmd+K Quick Trigger */}
+      <button
+        type="button"
+        onClick={() => {
+          setViewMenuOpen(false);
+          setAddMenuOpen(false);
+          setCmdOpen(true);
+        }}
+        className="hidden md:inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs transition hover:opacity-85 cursor-pointer"
+        style={{
+          borderColor: theme.colors.border,
+          backgroundColor: theme.colors.canvas,
+          color: theme.colors.textMuted,
+        }}
+        title="Open Command Palette (⌘K)"
+      >
+        <Search className="h-3.5 w-3.5" />
+        <span>{stage === 'studio' ? 'Commands, themes, layout…' : 'Quick jump, showcase, upload…'}</span>
+        <kbd
+          className="rounded border px-1.5 py-0.5 font-mono-num text-[10px] font-semibold"
+          style={{
+            borderColor: theme.colors.border,
+            backgroundColor: theme.colors.surface,
+            color: theme.colors.textSecondary,
+          }}
+        >
+          ⌘K
+        </kbd>
+      </button>
+
+      {/* Hidden file input used by Upload actions */}
+      <input
+        ref={headerFileRef}
+        type="file"
+        accept={SUPPORTED_UPLOAD_ACCEPT}
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) handleHeaderFileUpload(f);
+        }}
+      />
+
+      {/* Right: Consolidated Studio / Onboarding Controls */}
+      <div ref={headerControlsRef} className="relative flex items-center gap-1.5 sm:gap-2">
+        {stage === 'studio' && spec ? (
           <>
-            {/* Theme Switcher Pill */}
-            <div className="hidden lg:flex items-center gap-1 rounded-xl border p-1" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>
-              {THEME_LIST.map((t) => {
-                const active = spec.themeId === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => pushSpecChange({ ...spec, themeId: t.id })}
-                    className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition cursor-pointer"
-                    style={{
-                      backgroundColor: active ? theme.colors.surface : 'transparent',
-                      color: active ? theme.colors.text : theme.colors.textMuted,
-                      boxShadow: active ? '0 1px 2px rgba(0,0,0,0.08)' : 'none',
-                    }}
-                    title={t.name}
-                  >
-                    <span className="h-2.5 w-2.5 rounded-full border border-black/10" style={{ backgroundColor: t.colors.primary }} />
-                    <span className="hidden xl:inline">{t.name.split(' ')[0]}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Responsive Preview */}
-            <div className="hidden md:flex items-center rounded-lg border p-0.5" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>
-              {([
-                { id: 'desktop', Icon: Monitor },
-                { id: 'tablet', Icon: Tablet },
-                { id: 'mobile', Icon: Smartphone },
-              ] as const).map(({ id, Icon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setPreviewMode(id)}
-                  className="rounded-md p-1.5 cursor-pointer"
-                  style={{
-                    backgroundColor: previewMode === id ? theme.colors.surface : 'transparent',
-                    color: previewMode === id ? theme.colors.primary : theme.colors.textMuted,
-                  }}
-                  title={`${id} preview`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                </button>
-              ))}
-            </div>
-
             <button
               type="button"
               onClick={() => setEditing((v) => !v)}
-              className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium cursor-pointer"
+              className="inline-flex h-8 items-center gap-1 rounded-xl border px-2.5 text-xs font-medium cursor-pointer transition"
               style={{
                 borderColor: editing ? theme.colors.primary : theme.colors.border,
                 backgroundColor: editing ? theme.colors.primarySoft : theme.colors.surface,
@@ -627,10 +666,10 @@ export function App() {
               title="Toggle drag & resize editing"
             >
               {editing ? <Unlock className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
-              <span className="hidden sm:inline">{editing ? 'Editing' : 'Locked'}</span>
+              <span className="hidden lg:inline">{editing ? 'Editing' : 'Locked'}</span>
             </button>
 
-            <div className="hidden sm:flex items-center gap-0.5">
+            <div className="hidden sm:flex items-center gap-0.5 rounded-xl border p-0.5" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>
               <button
                 type="button"
                 disabled={undoStack.length === 0}
@@ -653,10 +692,281 @@ export function App() {
               </button>
             </div>
 
+            {/* Consolidated View Popover (Themes, Viewport, Density, Reorganise) */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setAddMenuOpen(false);
+                  setViewMenuOpen((v) => !v);
+                }}
+                aria-expanded={viewMenuOpen}
+                className="inline-flex h-8 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold cursor-pointer transition"
+                style={{
+                  borderColor: viewMenuOpen ? theme.colors.primary : theme.colors.border,
+                  backgroundColor: viewMenuOpen ? theme.colors.primarySoft : theme.colors.surface,
+                  color: viewMenuOpen ? theme.colors.primary : theme.colors.textSecondary,
+                }}
+                title="Theme, viewport preview, grid density & layout"
+              >
+                <Palette className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">View</span>
+                <ChevronDown className="h-3 w-3 opacity-70" />
+              </button>
+
+              {viewMenuOpen && (
+                <div
+                  className="prism-animate-in absolute right-0 top-10 z-50 w-72 rounded-2xl border p-3 space-y-3"
+                  style={{
+                    borderColor: theme.colors.border,
+                    backgroundColor: theme.colors.surface,
+                    boxShadow: 'var(--d-shadow-elevated)',
+                  }}
+                >
+                  <div>
+                    <div className="mb-1.5 text-[10px] font-bold uppercase tracking-wider" style={{ color: theme.colors.textMuted }}>
+                      Color Theme
+                    </div>
+                    <div className="grid grid-cols-1 gap-1">
+                      {THEME_LIST.map((t) => {
+                        const active = spec.themeId === t.id;
+                        return (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => pushSpecChange({ ...spec, themeId: t.id })}
+                            className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs font-medium transition"
+                            style={{
+                              backgroundColor: active ? theme.colors.primarySoft : 'transparent',
+                              color: active ? theme.colors.primary : theme.colors.text,
+                            }}
+                          >
+                            <span className="flex items-center gap-2">
+                              <span className="flex items-center gap-0.5">
+                                {t.previewSwatches.slice(0, 3).map((hex, i) => (
+                                  <span
+                                    key={i}
+                                    className="h-2.5 w-2.5 rounded-full border border-black/10"
+                                    style={{ backgroundColor: hex }}
+                                  />
+                                ))}
+                              </span>
+                              <span>{t.name}</span>
+                            </span>
+                            {active && <Check className="h-3.5 w-3.5" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="border-t pt-2.5" style={{ borderColor: theme.colors.border }}>
+                    <div className="mb-1.5 text-[10px] font-bold uppercase tracking-wider" style={{ color: theme.colors.textMuted }}>
+                      Viewport Size
+                    </div>
+                    <div className="grid grid-cols-3 gap-1 rounded-xl border p-1" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>
+                      {([
+                        { id: 'desktop', label: 'Desktop', Icon: Monitor },
+                        { id: 'tablet', label: 'Tablet', Icon: Tablet },
+                        { id: 'mobile', label: 'Mobile', Icon: Smartphone },
+                      ] as const).map(({ id, label, Icon }) => (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => setPreviewMode(id)}
+                          className="flex cursor-pointer items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] font-medium"
+                          style={{
+                            backgroundColor: previewMode === id ? theme.colors.surface : 'transparent',
+                            color: previewMode === id ? theme.colors.primary : theme.colors.textMuted,
+                          }}
+                        >
+                          <Icon className="h-3 w-3" />
+                          <span>{label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="border-t pt-2.5" style={{ borderColor: theme.colors.border }}>
+                    <div className="mb-1.5 text-[10px] font-bold uppercase tracking-wider" style={{ color: theme.colors.textMuted }}>
+                      Grid Density
+                    </div>
+                    <div className="grid grid-cols-3 gap-1 rounded-xl border p-1" style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.canvas }}>
+                      {(['compact', 'comfortable', 'spacious'] as Density[]).map((d) => (
+                        <button
+                          key={d}
+                          type="button"
+                          onClick={() => pushSpecChange({ ...spec, density: d })}
+                          className="cursor-pointer rounded-lg py-1 text-[11px] font-medium capitalize"
+                          style={{
+                            backgroundColor: spec.density === d ? theme.colors.surface : 'transparent',
+                            color: spec.density === d ? theme.colors.primary : theme.colors.textMuted,
+                          }}
+                        >
+                          {d}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="border-t pt-2.5" style={{ borderColor: theme.colors.border }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleReorganizeTab();
+                        setViewMenuOpen(false);
+                      }}
+                      className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition hover:opacity-85"
+                      style={{
+                        borderColor: theme.colors.border,
+                        backgroundColor: theme.colors.canvas,
+                        color: theme.colors.text,
+                      }}
+                    >
+                      <LayoutGrid className="h-3.5 w-3.5" style={{ color: theme.colors.primary }} />
+                      Reorganise 12-Col Grid
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Consolidated Add / Workspace Navigation Popover */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setViewMenuOpen(false);
+                  setAddMenuOpen((v) => !v);
+                }}
+                aria-expanded={addMenuOpen}
+                className="inline-flex h-8 items-center gap-1 rounded-xl border px-2.5 text-xs font-semibold cursor-pointer transition"
+                style={{
+                  borderColor: addMenuOpen ? theme.colors.primary : theme.colors.border,
+                  backgroundColor: addMenuOpen ? theme.colors.primarySoft : theme.colors.surface,
+                  color: addMenuOpen ? theme.colors.primary : theme.colors.textSecondary,
+                }}
+                title="Add widgets, browse Showcase 100, upload data, or open Library"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Menu</span>
+                <ChevronDown className="h-3 w-3 opacity-70" />
+              </button>
+
+              {addMenuOpen && (
+                <div
+                  className="prism-animate-in absolute right-0 top-10 z-50 w-60 rounded-2xl border p-1.5 space-y-0.5"
+                  style={{
+                    borderColor: theme.colors.border,
+                    backgroundColor: theme.colors.surface,
+                    boxShadow: 'var(--d-shadow-elevated)',
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAddMenuOpen(false);
+                      setShowWidgetLibrary(true);
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium hover:opacity-85"
+                    style={{ color: theme.colors.text }}
+                  >
+                    <Layers className="h-3.5 w-3.5" style={{ color: theme.colors.primary }} />
+                    Add Domain Widget
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAddMenuOpen(false);
+                      setShowTremorBlocks(true);
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium hover:opacity-85"
+                    style={{ color: theme.colors.text }}
+                  >
+                    <Code2 className="h-3.5 w-3.5" style={{ color: theme.colors.primary }} />
+                    Add Tremor Block
+                  </button>
+                  <div className="my-1 border-t" style={{ borderColor: theme.colors.border }} />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAddMenuOpen(false);
+                      setShowShowcase(true);
+                    }}
+                    className="flex w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-semibold hover:opacity-85"
+                    style={{ color: theme.colors.primary }}
+                  >
+                    <span className="flex items-center gap-2">
+                      <Sparkles className="h-3.5 w-3.5" />
+                      Showcase Library
+                    </span>
+                    <span
+                      className="rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums"
+                      style={{ backgroundColor: theme.colors.primarySoft, color: theme.colors.primary }}
+                    >
+                      {SHOWCASE_DASHBOARDS.length}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={headerUploading}
+                    onClick={() => {
+                      setAddMenuOpen(false);
+                      headerFileRef.current?.click();
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium hover:opacity-85 disabled:opacity-50"
+                    style={{ color: theme.colors.text }}
+                  >
+                    {headerUploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+                    {headerUploading ? 'Analyzing Data…' : 'Upload Data / JSON'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAddMenuOpen(false);
+                      refreshSaved();
+                      setShowGallery(true);
+                    }}
+                    className="flex w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-medium hover:opacity-85"
+                    style={{ color: theme.colors.text }}
+                  >
+                    <span className="flex items-center gap-2">
+                      <FolderOpen className="h-3.5 w-3.5" />
+                      Saved Library
+                    </span>
+                    {savedItems.length > 0 && (
+                      <span
+                        className="rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums"
+                        style={{ backgroundColor: theme.colors.surfaceMuted, color: theme.colors.text }}
+                      >
+                        {savedItems.length}
+                      </span>
+                    )}
+                  </button>
+                  <div className="my-1 border-t" style={{ borderColor: theme.colors.border }} />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAddMenuOpen(false);
+                      setChatOpen(false);
+                      setBriefScreen('home');
+                      setBriefViewKey((k) => k + 1);
+                      setStage('brief');
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium hover:opacity-85"
+                    style={{ color: theme.colors.textSecondary }}
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    New Dashboard
+                  </button>
+                </div>
+              )}
+            </div>
+
             <button
               type="button"
               onClick={handleManualSave}
-              className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium cursor-pointer"
+              className="inline-flex h-8 items-center gap-1 rounded-xl border px-2.5 text-xs font-medium cursor-pointer"
               style={{
                 borderColor: savedNotice
                   ? theme.colors.positive
@@ -676,135 +986,113 @@ export function App() {
               title="Save dashboard to Library"
             >
               <Save className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">
+              <span className="hidden lg:inline">
                 {savedNotice
                   ? 'Saved'
                   : instantUploadBanner && !instantUploadBanner.saved
-                    ? 'Save to Library'
+                    ? 'Save'
                     : 'Save'}
               </span>
             </button>
 
             <button
               type="button"
-              onClick={() => setShowExport(true)}
-              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
-              style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}
-            >
-              <Download className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Export</span>
-            </button>
-
-            <button
-              type="button"
               onClick={() => setChatOpen((v) => !v)}
               aria-expanded={chatOpen}
-              className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+              className="inline-flex h-8 items-center gap-1 rounded-xl border px-2.5 text-xs font-semibold cursor-pointer transition"
               style={{
                 borderColor: chatOpen ? theme.colors.primary : theme.colors.border,
                 backgroundColor: chatOpen ? theme.colors.primarySoft : theme.colors.surface,
                 color: chatOpen ? theme.colors.primary : theme.colors.textSecondary,
               }}
-              title="Open AI Copilot"
+              title="Open AI Copilot & Widget Inspector"
             >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">AI</span>
+              {rightPanelTab === 'inspector' ? (
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+              ) : (
+                <Sparkles className="h-3.5 w-3.5" />
+              )}
+              <span className="hidden sm:inline">
+                {rightPanelTab === 'inspector' ? 'Inspector' : 'Copilot'}
+              </span>
             </button>
 
             <button
               type="button"
-              onClick={() => {
-                setChatOpen(false);
-                setBriefScreen('home');
-                setBriefViewKey((k) => k + 1);
-                setStage('brief');
-              }}
-              className="hidden sm:inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium cursor-pointer"
+              onClick={() => setShowExport(true)}
+              className="inline-flex h-8 items-center gap-1 rounded-xl px-3 text-xs font-semibold cursor-pointer transition hover:opacity-90"
+              style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Export</span>
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              disabled={headerUploading}
+              onClick={() => headerFileRef.current?.click()}
+              className="inline-flex h-8 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-medium cursor-pointer disabled:opacity-60"
               style={{
                 borderColor: theme.colors.border,
                 backgroundColor: theme.colors.surface,
                 color: theme.colors.textSecondary,
               }}
-              title="Create a new dashboard"
+              title="Restore a Prism dashboard JSON export, or upload structured data"
             >
-              <Plus className="h-3.5 w-3.5" />
-              New
+              {headerUploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+              <span className="hidden sm:inline">{headerUploading ? 'Analyzing…' : 'Upload Data'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowShowcase(true)}
+              className="inline-flex h-8 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold cursor-pointer"
+              style={{
+                borderColor: theme.colors.primary,
+                backgroundColor: theme.colors.primarySoft,
+                color: theme.colors.primary,
+              }}
+              title="100 Best Industry Dashboards Showcase (React + Vercel Ready)"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Showcase</span>
+              <span
+                className="rounded-full px-1.5 py-0.2 text-[10px] font-bold tabular-nums"
+                style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}
+              >
+                {SHOWCASE_DASHBOARDS.length}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                refreshSaved();
+                setShowGallery(true);
+              }}
+              className="inline-flex h-8 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-medium cursor-pointer"
+              style={{
+                borderColor: theme.colors.border,
+                backgroundColor: theme.colors.surface,
+                color: theme.colors.textSecondary,
+              }}
+              title="Saved dashboards & import"
+            >
+              <FolderOpen className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Library</span>
+              {savedItems.length > 0 && (
+                <span
+                  className="rounded-full px-1.5 py-0.2 text-[10px] font-bold tabular-nums"
+                  style={{ backgroundColor: theme.colors.surfaceMuted, color: theme.colors.text }}
+                >
+                  {savedItems.length}
+                </span>
+              )}
             </button>
           </>
         )}
-
-        <input
-          ref={headerFileRef}
-          type="file"
-          accept={SUPPORTED_UPLOAD_ACCEPT}
-          className="hidden"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) handleHeaderFileUpload(f);
-          }}
-        />
-        <button
-          type="button"
-          disabled={headerUploading}
-          onClick={() => headerFileRef.current?.click()}
-          className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium cursor-pointer disabled:opacity-60"
-          style={{
-            borderColor: theme.colors.border,
-            backgroundColor: theme.colors.surface,
-            color: theme.colors.textSecondary,
-          }}
-          title="Restore a Prism dashboard JSON export, or upload XLS / XLSX / CSV / structured data for Gemini recommendations"
-        >
-          {headerUploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-          <span className="hidden sm:inline">{headerUploading ? 'Analyzing…' : 'Upload Data'}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setShowShowcase(true)}
-          className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
-          style={{
-            borderColor: theme.colors.primary,
-            backgroundColor: theme.colors.primarySoft,
-            color: theme.colors.primary,
-          }}
-          title="100 Best Industry Dashboards Showcase (React + Vercel Ready)"
-        >
-          <Sparkles className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Showcase</span>
-          <span
-            className="rounded-full px-1.5 py-0.2 text-[10px] font-bold"
-            style={{ backgroundColor: theme.colors.primary, color: theme.colors.primaryText }}
-          >
-            {SHOWCASE_DASHBOARDS.length}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            refreshSaved();
-            setShowGallery(true);
-          }}
-          className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium cursor-pointer"
-          style={{
-            borderColor: theme.colors.border,
-            backgroundColor: theme.colors.surface,
-            color: theme.colors.textSecondary,
-          }}
-          title="Saved dashboards & import"
-        >
-          <FolderOpen className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Library</span>
-          {savedItems.length > 0 && (
-            <span
-              className="rounded-full px-1.5 py-0.2 text-[10px] font-bold"
-              style={{ backgroundColor: theme.colors.surfaceMuted, color: theme.colors.text }}
-            >
-              {savedItems.length}
-            </span>
-          )}
-        </button>
       </div>
     </header>
   );
@@ -876,7 +1164,7 @@ export function App() {
       )}
 
       {stage === 'studio' && spec && activeTab && (
-        <div className="relative flex flex-1 min-h-[calc(100vh-3.5rem)] w-full flex-col">
+        <div className="relative flex flex-1 min-h-[calc(100vh-3.5rem)] w-full flex-col prism-dot-canvas">
           {/* Full-Width Single-Page Dashboard Workspace */}
           <main className="print-full-width w-full flex-1 px-4 py-5 sm:px-6 lg:px-8">
             {spec.tabs.length > 1 && (
@@ -887,10 +1175,14 @@ export function App() {
                     <button
                       key={t.id}
                       type="button"
-                      onClick={() => setActiveTabId(t.id)}
-                      className="rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer"
+                      onClick={() => {
+                        setActiveTabId(t.id);
+                        setSelectedWidgetId(null);
+                      }}
+                      className="rounded-xl px-3 py-1.5 text-xs font-semibold transition cursor-pointer"
                       style={{
-                        backgroundColor: active ? theme.colors.primary : theme.colors.surfaceMuted,
+                        backgroundColor: active ? theme.colors.primary : theme.colors.surface,
+                        border: `1px solid ${active ? theme.colors.primary : theme.colors.border}`,
                         color: active ? theme.colors.primaryText : theme.colors.textSecondary,
                       }}
                     >
@@ -930,6 +1222,7 @@ export function App() {
                       className="rounded-full border px-2 py-0.5 text-[10px] font-medium"
                       style={{
                         borderColor: theme.colors.border,
+                        backgroundColor: theme.colors.surface,
                         color: theme.colors.textSecondary,
                       }}
                     >
@@ -948,7 +1241,7 @@ export function App() {
                   type="button"
                   onClick={handleReorganizeTab}
                   disabled={activeTab.widgets.length === 0}
-                  className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition hover:opacity-90 disabled:opacity-45 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition hover:opacity-90 disabled:opacity-45 cursor-pointer"
                   style={{
                     borderColor: reorganisedNotice ? theme.colors.positive : theme.colors.border,
                     backgroundColor: reorganisedNotice ? theme.colors.positiveSoft : theme.colors.surface,
@@ -972,7 +1265,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => setShowTremorBlocks(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition hover:opacity-90 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition hover:opacity-90 cursor-pointer"
                   style={{
                     borderColor: theme.colors.border,
                     backgroundColor: theme.colors.surface,
@@ -985,7 +1278,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => setShowWidgetLibrary(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition hover:opacity-90 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition hover:opacity-90 cursor-pointer"
                   style={{
                     borderColor: theme.colors.primary,
                     backgroundColor: theme.colors.primarySoft,
@@ -995,17 +1288,6 @@ export function App() {
                   <Layers className="h-3.5 w-3.5" />
                   Add Widget
                 </button>
-                <span className="hidden sm:inline">Density:</span>
-                <select
-                  value={spec.density}
-                  onChange={(e) => pushSpecChange({ ...spec, density: e.target.value as DashboardSpec['density'] })}
-                  className="rounded-lg border px-2 py-1 text-[11px] font-medium outline-none cursor-pointer"
-                  style={{ borderColor: theme.colors.border, backgroundColor: theme.colors.surface, color: theme.colors.text }}
-                >
-                  <option value="compact">Compact</option>
-                  <option value="comfortable">Comfortable</option>
-                  <option value="spacious">Spacious</option>
-                </select>
               </div>
             </div>
 
@@ -1111,8 +1393,19 @@ export function App() {
               editing={editing}
               previewMode={previewMode}
               filterValues={filterValues}
+              selectedWidgetId={selectedWidgetId}
               canvasRef={canvasRef}
               onLayoutChange={handleLayoutChange}
+              onSelectWidget={(id) => {
+                setSelectedWidgetId(id);
+                if (chatOpen) setRightPanelTab('inspector');
+              }}
+              onInspectWidget={(id) => {
+                setSelectedWidgetId(id);
+                setRightPanelTab('inspector');
+                setChatOpen(true);
+              }}
+              onResetFilters={() => setFilterValues({})}
               onEditWidget={(w) => setEditingWidget(w)}
               onDuplicateWidget={(id) => {
                 updateActiveTab((tab) => {
@@ -1130,6 +1423,7 @@ export function App() {
               }}
               onDeleteWidget={(id) => {
                 if (activeTab.widgets.length <= 1) return;
+                if (selectedWidgetId === id) setSelectedWidgetId(null);
                 updateActiveTab((tab) => {
                   const nextWidgets = tab.widgets.filter((w) => w.id !== id);
                   const nextLayout = tab.layout.filter((l) => l.i !== id);
@@ -1151,7 +1445,7 @@ export function App() {
             />
           </main>
 
-          {/* On-demand AI Copilot drawer — opens only when the header AI button is clicked */}
+          {/* Unified Copilot + Widget Inspector drawer */}
           {chatOpen && (
             <>
               <div
@@ -1167,6 +1461,63 @@ export function App() {
                   canUndo={undoStack.length > 0}
                   theme={theme}
                   activeTabLabel={activeTab.label}
+                  activePanel={rightPanelTab}
+                  onPanelChange={setRightPanelTab}
+                  selectedWidget={
+                    selectedWidgetId
+                      ? activeTab.widgets.find((w) => w.id === selectedWidgetId) ?? null
+                      : null
+                  }
+                  selectedLayout={
+                    selectedWidgetId
+                      ? activeTab.layout.find((l) => l.i === selectedWidgetId) ?? null
+                      : null
+                  }
+                  onUpdateWidget={(updated) => {
+                    updateActiveTab((tab) => ({
+                      ...tab,
+                      widgets: tab.widgets.map((w) => (w.id === updated.id ? updated : w)),
+                    }));
+                  }}
+                  onUpdateWidgetSize={(widgetId, nextW, nextH) => {
+                    updateActiveTab((tab) => ({
+                      ...tab,
+                      layout: tab.layout.map((l) =>
+                        l.i === widgetId ? { ...l, w: nextW, h: nextH } : l
+                      ),
+                    }));
+                  }}
+                  onOpenFullEditor={(w) => {
+                    setChatOpen(false);
+                    setEditingWidget(w);
+                  }}
+                  onDuplicateWidget={(id) => {
+                    updateActiveTab((tab) => {
+                      const target = tab.widgets.find((w) => w.id === id);
+                      const layoutItem = tab.layout.find((l) => l.i === id);
+                      if (!target || !layoutItem) return tab;
+                      const newId = `w_dup_${Date.now()}`;
+                      const maxY = tab.layout.reduce((a, b) => Math.max(a, b.y + b.h), 0);
+                      return {
+                        ...tab,
+                        widgets: [...tab.widgets, { ...structuredClone(target), id: newId, title: `${target.title} (Copy)` }],
+                        layout: [...tab.layout, { ...layoutItem, i: newId, x: 0, y: maxY }],
+                      };
+                    });
+                  }}
+                  onDeleteWidget={(id) => {
+                    if (activeTab.widgets.length <= 1) return;
+                    if (selectedWidgetId === id) setSelectedWidgetId(null);
+                    updateActiveTab((tab) => {
+                      const nextWidgets = tab.widgets.filter((w) => w.id !== id);
+                      const nextLayout = tab.layout.filter((l) => l.i !== id);
+                      return {
+                        ...tab,
+                        widgets: nextWidgets,
+                        layout: reflowLayoutAfterDelete(nextWidgets, nextLayout),
+                      };
+                    });
+                  }}
                   onSend={handleRefine}
                   onUndo={handleUndo}
                   onClose={() => setChatOpen(false)}
@@ -1282,6 +1633,48 @@ export function App() {
           onClose={() => setShowShowcase(false)}
         />
       )}
+
+      <CommandPaletteModal
+        open={cmdOpen}
+        onClose={() => setCmdOpen(false)}
+        theme={theme}
+        inStudio={stage === 'studio' && Boolean(spec && activeTab)}
+        editing={editing}
+        previewMode={previewMode}
+        currentThemeId={spec?.themeId}
+        currentDensity={spec?.density}
+        tabs={spec?.tabs.map((t) => ({ id: t.id, label: t.label, active: t.id === activeTab?.id }))}
+        canUndo={undoStack.length > 0}
+        canRedo={redoStack.length > 0}
+        onToggleEditing={() => setEditing((v) => !v)}
+        onUndo={handleUndo}
+        onRedo={handleRedo}
+        onSave={handleManualSave}
+        onReorganize={handleReorganizeTab}
+        onSetPreviewMode={setPreviewMode}
+        onSetTheme={(id) => spec && pushSpecChange({ ...spec, themeId: id })}
+        onSetDensity={(d) => spec && pushSpecChange({ ...spec, density: d })}
+        onSelectTab={(id) => {
+          setActiveTabId(id);
+          setSelectedWidgetId(null);
+        }}
+        onOpenAddWidget={() => setShowWidgetLibrary(true)}
+        onOpenTremorBlocks={() => setShowTremorBlocks(true)}
+        onOpenShowcase={() => setShowShowcase(true)}
+        onOpenLibrary={() => {
+          refreshSaved();
+          setShowGallery(true);
+        }}
+        onOpenExport={() => setShowExport(true)}
+        onOpenCopilot={() => setChatOpen((v) => !v)}
+        onTriggerUpload={() => headerFileRef.current?.click()}
+        onGoHome={() => {
+          setChatOpen(false);
+          setBriefScreen('home');
+          setBriefViewKey((k) => k + 1);
+          setStage('brief');
+        }}
+      />
     </div>
   );
 }

@@ -2,11 +2,14 @@ import React from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
+  Calendar,
   Database,
+  Hash,
   Loader2,
   Plus,
   Sparkles,
   Trash2,
+  Type,
   Zap,
 } from 'lucide-react';
 import {
@@ -23,6 +26,7 @@ import {
   type ThemeId,
   type WidgetType,
 } from '@shared/index.js';
+import { BriefStepper } from '../brief/BriefStepper.js';
 
 interface PlanReviewViewProps {
   plan: DashboardPlan;
@@ -47,6 +51,8 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
   datasetProfile,
   onRenderInstant,
 }) => {
+  const totalWidgets = plan.tabs.reduce((sum, t) => sum + t.widgets.length, 0);
+
   const updateTab = (tabId: string, updater: (t: DashboardPlan['tabs'][number]) => DashboardPlan['tabs'][number]) => {
     onChange({
       ...plan,
@@ -84,30 +90,83 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium cursor-pointer"
-          style={{
-            borderColor: 'var(--d-border)',
-            backgroundColor: 'var(--d-surface)',
-            color: 'var(--d-text-secondary)',
-          }}
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Edit Brief
-        </button>
-        <div className="inline-flex items-center gap-2 text-xs font-medium" style={{ color: 'var(--d-text-muted)' }}>
-          <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--d-primary)' }} />
-          {source === 'gemini'
-            ? datasetProfile
-              ? 'Dataset analyzed & plan recommended by Gemini'
-              : 'Plan proposed by Gemini'
-            : datasetProfile
-              ? 'Dataset analyzed & plan recommended by Demo Architect'
-              : 'Plan proposed by Demo Architect'}
+    <div className="prism-animate-in mx-auto max-w-5xl px-4 py-7 sm:px-6">
+      <BriefStepper
+        currentStep={4}
+        mode={datasetProfile ? 'upload' : 'plan'}
+        onStepClick={(step) => {
+          if (step < 4) onBack();
+        }}
+      />
+
+      {/* Sticky Top Action Bar */}
+      <div
+        className="sticky top-[62px] z-20 mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 prism-glass-bar"
+        style={{
+          borderColor: 'var(--d-border)',
+          boxShadow: 'var(--d-shadow)',
+        }}
+      >
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold cursor-pointer transition hover:opacity-85"
+            style={{
+              borderColor: 'var(--d-border)',
+              backgroundColor: 'var(--d-surface)',
+              color: 'var(--d-text-secondary)',
+            }}
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            {datasetProfile ? 'Back to Upload' : 'Edit Brief'}
+          </button>
+          <div className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium" style={{ color: 'var(--d-text-muted)' }}>
+            <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--d-primary)' }} />
+            <span>
+              {source === 'gemini' ? 'Gemini Architect' : 'Demo Architect'} ·{' '}
+              <strong className="tabular-nums" style={{ color: 'var(--d-text)' }}>
+                {totalWidgets} widgets
+              </strong>
+            </span>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {onRenderInstant && (
+            <button
+              type="button"
+              onClick={onRenderInstant}
+              className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition hover:opacity-85 cursor-pointer"
+              style={{
+                borderColor: 'var(--d-border)',
+                backgroundColor: 'var(--d-surface)',
+                color: 'var(--d-text)',
+              }}
+            >
+              <Zap className="h-3.5 w-3.5" style={{ color: 'var(--d-primary)' }} />
+              Render Instantly
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onGenerate}
+            disabled={loading}
+            className="inline-flex items-center gap-1.5 rounded-xl px-4 py-1.5 text-xs font-semibold transition hover:opacity-90 disabled:opacity-50 cursor-pointer"
+            style={{ backgroundColor: 'var(--d-primary)', color: 'var(--d-primary-text)' }}
+          >
+            {loading ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                Generating…
+              </>
+            ) : (
+              <>
+                <Sparkles className="h-3.5 w-3.5" />
+                Generate Studio
+              </>
+            )}
+          </button>
         </div>
       </div>
 
@@ -120,7 +179,7 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
           <section
             className="mb-6 rounded-2xl border p-5"
             style={{
-              borderColor: 'var(--d-primary)',
+              borderColor: 'color-mix(in srgb, var(--d-primary) 45%, var(--d-border))',
               backgroundColor: 'var(--d-surface)',
               boxShadow: 'var(--d-shadow)',
             }}
@@ -130,12 +189,12 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
               <div>
                 <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--d-primary)' }}>
                   <Database className="h-3.5 w-3.5" />
-                  Dataset Analyzed
+                  Schema Health &amp; Dataset Analyzed
                 </div>
                 <h2 className="mt-1 text-base font-bold" style={{ color: 'var(--d-text)' }}>
                   {datasetProfile.filename}
                 </h2>
-                <p className="mt-0.5 text-xs" style={{ color: 'var(--d-text-secondary)' }}>
+                <p className="mt-0.5 text-xs tabular-nums" style={{ color: 'var(--d-text-secondary)' }}>
                   {datasetProfile.rowCount.toLocaleString()} rows · {datasetProfile.columnCount} columns ·{' '}
                   {numericCols.length} numeric, {categoryCols.length} categorical
                   {dateCols.length > 0 ? `, ${dateCols.length} date` : ''}
@@ -160,22 +219,33 @@ export const PlanReviewView: React.FC<PlanReviewViewProps> = ({
             </div>
 
             <div className="mt-3 flex flex-wrap gap-1.5">
-              {datasetProfile.columns.slice(0, 14).map((col) => (
-                <span
-                  key={col.name}
-                  className="inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] font-medium"
-                  style={{
-                    borderColor: 'var(--d-border)',
-                    backgroundColor: 'var(--d-canvas)',
-                    color: 'var(--d-text)',
-                  }}
-                >
-                  <span>{col.name}</span>
-                  <span className="text-[10px] opacity-65">({col.inferredType})</span>
-                </span>
-              ))}
+              {datasetProfile.columns.slice(0, 14).map((col) => {
+                const isNum = ['number', 'currency', 'percent'].includes(col.inferredType);
+                const isDate = col.inferredType === 'date';
+                return (
+                  <span
+                    key={col.name}
+                    className="inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] font-medium"
+                    style={{
+                      borderColor: 'var(--d-border)',
+                      backgroundColor: 'var(--d-canvas)',
+                      color: 'var(--d-text)',
+                    }}
+                  >
+                    {isNum ? (
+                      <Hash className="h-2.5 w-2.5" style={{ color: 'var(--d-primary)' }} />
+                    ) : isDate ? (
+                      <Calendar className="h-2.5 w-2.5" style={{ color: 'var(--d-accent)' }} />
+                    ) : (
+                      <Type className="h-2.5 w-2.5" style={{ color: 'var(--d-text-muted)' }} />
+                    )}
+                    <span className="font-mono-num">{col.name}</span>
+                    <span className="text-[10px] opacity-60">{col.inferredType}</span>
+                  </span>
+                );
+              })}
               {datasetProfile.columns.length > 14 && (
-                <span className="self-center px-1 text-[11px]" style={{ color: 'var(--d-text-muted)' }}>
+                <span className="self-center px-1 text-[11px] tabular-nums" style={{ color: 'var(--d-text-muted)' }}>
                   +{datasetProfile.columns.length - 14} more
                 </span>
               )}

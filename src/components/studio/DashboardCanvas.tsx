@@ -18,8 +18,12 @@ interface DashboardCanvasProps {
   editing: boolean;
   previewMode: 'desktop' | 'tablet' | 'mobile';
   filterValues: ActiveFilterValues;
+  selectedWidgetId?: string | null;
   canvasRef?: React.RefObject<HTMLDivElement | null>;
   onLayoutChange: (layout: GridItem[]) => void;
+  onSelectWidget?: (widgetId: string) => void;
+  onInspectWidget?: (widgetId: string) => void;
+  onResetFilters?: () => void;
   onEditWidget: (widget: WidgetSpec) => void;
   onDuplicateWidget: (widgetId: string) => void;
   onDeleteWidget: (widgetId: string) => void;
@@ -33,8 +37,12 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
   editing,
   previewMode,
   filterValues,
+  selectedWidgetId = null,
   canvasRef,
   onLayoutChange,
+  onSelectWidget,
+  onInspectWidget,
+  onResetFilters,
   onEditWidget,
   onDuplicateWidget,
   onDeleteWidget,
@@ -146,8 +154,13 @@ export const DashboardCanvas: React.FC<DashboardCanvasProps> = ({
                 <WidgetCard
                   widget={widget}
                   rows={filteredRows}
+                  hasRawDataset={rawRows.length > 0}
                   theme={theme}
                   editing={editing && !isMobileStack}
+                  selected={selectedWidgetId === widget.id}
+                  onSelect={onSelectWidget ? () => onSelectWidget(widget.id) : undefined}
+                  onInspect={onInspectWidget ? () => onInspectWidget(widget.id) : undefined}
+                  onResetFilters={onResetFilters}
                   onEdit={() => onEditWidget(widget)}
                   onDuplicate={() => onDuplicateWidget(widget.id)}
                   onDelete={() => onDeleteWidget(widget.id)}
